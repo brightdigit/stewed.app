@@ -1,0 +1,24 @@
+# Agent Notes
+
+Running log of the maintainer’s corrections and standing always/never directives for this repo.
+
+How to use this file:
+- **Read it at the start of every session, before doing any work.**
+- **Append proactively.** Whenever the maintainer corrects you or gives an always/never instruction, add one line here without being asked.
+- One line per entry. Newest entries go at the bottom.
+- When a directive supersedes an earlier one, update or remove the stale line. Don’t leave both.
+- Project facts and context (not directives) go in `.agents/memory/` instead. See `.agents/memory/MEMORY.md`.
+
+Format: `- YYYY-MM-DD: <directive>`
+
+---
+
+- 2026-10-31: `.agents/` is the real directory and `.claude` is a symlink to it; `AGENTS.md` is the real file and `CLAUDE.md` a symlink to it. The spec is `.agents/WEBSITE.md`, designs are `.agents/designs/`. Never store project memory in a native or global memory store; use `.agents/memory/`.
+- 2026-10-31: No analytics on the site for now. Keep the `ANALYTICS` switch in `src/config.ts` off, and don’t add the Plausible script. If analytics are ever turned on, update the privacy page in the same PR.
+- 2026-10-31: The site launches in the beta state. Keep the coming-soon state working, but never make it the default.
+- 2026-10-31: Agents open PRs and never merge them. One branch per issue (`<issue#>-<slug>`); stack dependent PRs on their parent issue’s branch; independent ones target `v0.26.1101`.
+- 2026-10-31: Never add Claude/agent GitHub workflows (`claude.yml`, `claude-code-review.yml`).
+- 2026-10-31: stewed.app is Stewed’s Sparkle appcast host. Stewed’s release CI writes only `src/data/releases.json`; the site generates `/appcast.xml`, `/releases` and the download CTA from it. Never hard-code a version, build or download URL elsewhere.
+- 2026-10-31: Help URLs the app uses (WEBSITE.md §9.1) must never 404 and must keep their anchors. Rename only with a redirect page at the old path.
+- 2026-10-31: Never overclaim. Everything the site says about the app must be true of the app SPEC’s v1 scope (brightdigit/Stewed `docs/SPEC.md`).
+- 2026-10-31: DMG/zip hosting is undecided. Keep download URLs opaque in releases.json and never assume GitHub Releases.

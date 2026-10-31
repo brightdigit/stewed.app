@@ -1,0 +1,919 @@
+# stewed.app — Website Spec
+
+> Owner: Leo Dion / BrightDigit · Spec date: 2026-10-31 · Status: ready to build.
+> Integration branch: `v0.26.1101`. Designs: `.agents/designs/`. App spec: `docs/SPEC.md` in [brightdigit/Stewed](https://github.com/brightdigit/Stewed) (“the app SPEC”).
+
+How to read this spec:
+
+- **Requirements** say what must be true and why. They’re binding. Anything written as “must”, “never” or “always” is a requirement.
+- **Mechanisms** say one way to meet them. They’re marked *(non-normative)*. Use them unless a simpler approach still meets every requirement, and then update this file in the same PR.
+- **Where a design PNG/HTML disagrees with this spec, this spec wins.** §5.6 lists the known differences.
+- **Where this spec disagrees with the app SPEC about the app, the app SPEC wins.** Open an issue here and fix the page.
+
+---
+
+## 1. Overview
+
+### 1.1 What the site is for
+
+Stewed is a free, MIT-licensed Mac app (macOS 27+) that lists simulator runtimes and simulators and safely deletes old beta runtimes. It ships outside the Mac App Store, signed with Developer ID and notarized, and updates with Sparkle.
+
+The site has four jobs, in priority order:
+
+1. **Update feed.** Serve `/appcast.xml`, which every shipped build of Stewed checks for updates (Sparkle `SUFeedURL = https://stewed.app/appcast.xml`). A broken feed strands users on old builds, so this is the most important page on the site.
+2. **Help the app links to.** Serve the `/help/…` pages that the app’s Help (?) buttons and help states open (§9.1). They must never 404.
+3. **Download.** Explain what Stewed does and get people to the right build (beta or stable) and, for stable, to Homebrew.
+4. **Trust.** Privacy, terms, support and a press kit.
+
+### 1.2 Audience
+
+Apple-platform developers who run Xcode betas and are short on disk space. They know what a simulator is, read release notes, and distrust tools that delete things. Copy is plain, exact and calm. It explains the rules Stewed uses rather than asking for trust.
+
+### 1.3 Launch state
+
+The site launches in the **beta** state: betas exist and no stable release does yet (§7). The coming-soon state stays supported but isn’t expected at launch.
+
+---
+
+## 2. Domain, email and company
+
+| Item | Value |
+|---|---|
+| Domain | `https://stewed.app` (apex). `www.stewed.app` redirects to it (GitHub Pages does this when both DNS records exist) |
+| Hosting | GitHub Pages, from this repo’s GitHub Actions workflow. `public/CNAME` contains `stewed.app` |
+| Support email | `support@stewed.app` |
+| Press email | The same address. There’s no `press@` |
+| Company | BrightDigit. Legal name **BrightDigit, LLC**, a Michigan company |
+| Copyright | © 2026 BrightDigit |
+| App repo | `https://github.com/brightdigit/Stewed` (private until go-live; links gated by `REPO_PUBLIC`, §4) |
+| Website repo | `https://github.com/brightdigit/stewed.app` (private until go-live) |
+| Homebrew | Tap repo `brightdigit/homebrew-tap`. Install: `brew install --cask brightdigit/tap/stewed`. Stable releases only |
+| Appcast | `https://stewed.app/appcast.xml` |
+
+---
+
+## 3. Stack and configuration
+
+### 3.1 Versions
+
+Copy atleast.app’s setup (`/home/user/brightdigit/atleast.app`, or brightdigit/atleast.app):
+
+| Tool | Version |
+|---|---|
+| Node | 24, pinned in `.mise.toml` (`[tools] node = "24"`) |
+| Astro | `^7.3` (static output, the default) |
+| Tailwind CSS | `^4.3` with `@tailwindcss/vite` `^4.3` (no `tailwind.config.*`; theme in CSS with `@theme`) |
+| `@astrojs/sitemap` | `^3.7` |
+| `@astrojs/mdx` | current major compatible with Astro 7 (help articles may need components) |
+| `zod` | Astro’s bundled `astro/zod` (or `zod` `^4` if a direct dependency is needed for tests) |
+| `vitest` | current major (unit tests) |
+| `@lhci/cli` | `^0.15` (dev) |
+| `archiver` | `^7` (dev; press-kit zip) |
+| `sharp` | `^0.35` (dev; favicons/OG from the icon) |
+| `marked` | current major, only if needed to render release-note Markdown from JSON (§6.4) |
+
+TypeScript strict: `tsconfig.json` extends `astro/tsconfigs/strict`. No UI framework (React, Vue…). Interactivity is HTML first; the only scripts are the copy buttons and the `/releases` filter, each small and inline or in `public/`.
+
+### 3.2 `astro.config.mjs`
+
+```js
+// @ts-check
+import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
+
+export default defineConfig({
+  site: 'https://stewed.app',
+  // Directory output: /help/icloud is dist/help/icloud/index.html. GitHub Pages answers
+  // /help/icloud with a 301 to /help/icloud/, so the app's slash-less URLs keep working.
+  build: { format: 'directory' },
+  // Same reason as atleast.app: keep whitespace between inline elements in prose.
+  compressHTML: true,
+  integrations: [
+    mdx(),
+    sitemap({
+      // Machine-readable and per-release notes pages aren't for search.
+      filter: (page) => !page.includes('/releases/v') && !page.endsWith('/404'),
+    }),
+  ],
+  vite: { plugins: [tailwindcss()] },
+});
+```
+
+### 3.3 Make targets
+
+`Makefile` is the front door, like atleast.app (`NPM := mise exec -- npm`):
+
+| Target | Runs | Notes |
+|---|---|---|
+| `make install` | `npm ci` (`SHARP_IGNORE_GLOBAL_LIBVIPS=1`) | |
+| `make dev` | `npm run dev` | |
+| `make build` | `npm run build` | `prebuild` generates favicons and the press-kit zip. The build fails on invalid `releases.json` or config |
+| `make preview` | `npm run preview` | |
+| `make test` | `npm test` → `vitest run` | |
+| `make check-links` | `npm run check:links` | After `make build` |
+| `make lighthouse` | `npm run lighthouse` → `lhci autorun` | After `make build` |
+
+### 3.4 Repository layout
+
+```
+.agents/                         (real dir; .claude -> .agents)
+  WEBSITE.md  agent-notes.md  memory/  designs/
+AGENTS.md                        (real file; CLAUDE.md -> AGENTS.md)
+.github/workflows/deploy.yml  .github/workflows/lighthouse.yml
+.mise.toml  Makefile  package.json  package-lock.json  astro.config.mjs  tsconfig.json  lighthouserc.json
+public/CNAME  public/robots.txt  public/favicon.svg  public/og.png  public/press/…  public/screenshots/…
+scripts/check-links.js  scripts/generate-press-kit-zip.js  scripts/generate-favicons.js
+src/config.ts
+src/data/releases.json
+src/lib/releases.ts  src/lib/releases.test.ts
+src/lib/appcast.ts   src/lib/appcast.test.ts
+src/content.config.ts
+src/content/help/*.md(x)  src/content/legal/{privacy,terms}.md(x)
+src/layouts/BaseLayout.astro  ContentLayout.astro  HelpLayout.astro  NotesLayout.astro
+src/components/  Nav, Footer, BaseHead, Schema, LaunchBanner, DownloadCta, CommandBox, Kbd, StatusDot,
+                 FeatureRow, HelpCard, OpensFromBadge, Breadcrumb, BlueprintGrid, BrightDigitLogo, Swatch
+src/pages/index.astro  help/index.astro  help/[slug].astro  releases/index.astro  releases/[tag].astro
+          appcast.xml.ts  privacy.astro  terms.astro  support.astro  press.astro  404.astro
+src/styles/global.css
+```
+
+---
+
+## 4. `src/config.ts`
+
+Every switch and constant lives here, with a comment saying who changes it and when. Nothing else hard-codes these values.
+
+```ts
+export const APP_NAME = 'Stewed';
+export const SITE_URL = 'https://stewed.app';
+export const APP_REPO_URL = 'https://github.com/brightdigit/Stewed';
+export const SITE_REPO_URL = 'https://github.com/brightdigit/stewed.app';
+
+// Flip to true at go-live, when brightdigit/Stewed is public (maintainer issue).
+// While false, every GitHub link (nav, footer, "Report an issue", "Suggest an edit",
+// "All releases on GitHub", per-release "On GitHub") is omitted, and open-source copy
+// reads "MIT licensed, source coming soon."
+export const REPO_PUBLIC = false;
+
+export const SUPPORT_EMAIL = 'support@stewed.app';   // also the press contact
+
+export const COMPANY_NAME = 'BrightDigit';
+export const COMPANY_LEGAL_NAME = 'BrightDigit, LLC';
+export const COMPANY_URL = 'https://brightdigit.com';
+export const COPYRIGHT_YEAR = '2026';
+export const MIN_MACOS = '27';                       // display; appcast uses releases.json
+
+export const HOMEBREW = {
+  tap: 'brightdigit/homebrew-tap',
+  install: 'brew install --cask brightdigit/tap/stewed',
+  upgrade: 'brew upgrade --cask stewed',
+  uninstall: 'brew uninstall --cask stewed',
+} as const;
+
+// Where "Follow BrightDigit for news" points in the coming-soon state.
+export const NEWS_URL = COMPANY_URL;
+
+// Analytics are off. Turning them on is a one-line change here plus a privacy-page
+// update in the same PR (agent-notes). BaseHead renders the Plausible script only
+// when provider === 'plausible'.
+export const ANALYTICS: { provider: null | 'plausible'; domain: string } = {
+  provider: null,
+  domain: 'stewed.app',
+};
+
+// Hosts that serve the DMG/zip files. Undecided (WEBSITE.md §24). Every download URL
+// in releases.json must use one of these hostnames, so the privacy page always names
+// the real download host. Set at go-live.
+export const DOWNLOAD_HOSTS: ReadonlyArray<{
+  name: string;            // shown on the privacy page, e.g. "GitHub"
+  hostnames: string[];     // exact hostnames used in releases.json URLs
+  privacyUrl: string | null;
+}> = [
+  { name: 'Sample download host', hostnames: ['downloads.example.invalid'], privacyUrl: null },
+];
+
+// The app's hard-coded help URLs (§9.1). check-links fails if any is missing.
+export const APP_HELP_URLS = [
+  '/help', '/help/deleting-runtimes', '/help/simctl-errors', '/help/icloud', '/help/xcode',
+  '/help/release-data', '/help/runtime-status', '/help/runtime-status#cant-delete',
+  '/help/simulators', '/help/install', '/help/keyboard-shortcuts', '/help/copy-and-export',
+] as const;
+```
+
+Requirements:
+
+- **R4.1** The build fails if a release URL’s hostname isn’t in `DOWNLOAD_HOSTS` (§6.3).
+- **R4.2** The deploy job fails if `DOWNLOAD_HOSTS` still contains `downloads.example.invalid` or `releases.json` has `"sample": true` (§20.3). Placeholders never reach `stewed.app`.
+- **R4.3** `REPO_PUBLIC === false` means no rendered page links to `github.com/brightdigit/Stewed` or `github.com/brightdigit/stewed.app`. (Links to `github.com/brightdigit/SimulatorServices` and other public BrightDigit repos are fine.)
+- There’s no hand-set release state. It’s derived from `releases.json` (§7).
+
+---
+
+## 5. Design system and layout
+
+Build from the designs in `.agents/designs/` (see its `README.md` for the screen list, palette, type, grid and components). Use the HTML files for structure and copy and the PNGs for appearance. Use semantic HTML and Tailwind; don’t paste the mockups’ inline CSS.
+
+### 5.1 Theme tokens
+
+Light and dark follow `prefers-color-scheme` only. There’s no toggle. Define tokens as CSS variables in `src/styles/global.css` and expose them to Tailwind 4 with `@theme inline` *(mechanism non-normative; the values are normative)*:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--color-accent` | `#C8372D` | `#C8372D` | Buttons (white text, 5.2:1) |
+| `--color-accent-text` | `#C8372D` | `#DA4B3E` | Links, eyebrows |
+| `--color-rim` | `#8F211B` | `#8F211B` | Button shadow, swatches |
+| `--color-bp-1` / `--color-bp-2` | `#2468B8` / `#164784` | `#1B4F8F` / `#0F335F` | Blueprint gradient (“How Stewed decides”, launch banner) |
+| `--color-bp-link` | `#2468B8` | `#8AB6EE` | Secondary links on dark |
+| `--color-paper` | `#EAF2FF` | `#EAF2FF` | Grid lines on blue |
+| `--color-grid` | `rgb(36 104 184 / 0.08)` | `rgb(138 182 238 / 0.07)` | Blueprint grid lines on page background |
+| `--color-leaf` | `#74BF4F` | `#74BF4F` | Reserved |
+| `--color-bg` / `--color-bg-alt` | `#FFFFFF` / `#F5F5F7` | `#0B0D12` / `#12151C` | Page / alternate section |
+| `--color-text` / `--color-muted` | `#1D1D1F` / `#6E6E73` | `#F5F5F7` / `#98989D` | Text |
+| `--color-border` | `#D2D2D7` | `#2C2F36` | Hairlines |
+| `--color-dot-orange` | `#FF9500` | `#FF9F0A` | Status dots |
+| `--color-dot-grey` | `#8E8E93` | `#8E8E93` | Status dots |
+| `--color-dot-green` | `#28A745` | `#30D158` | Status dots (Booted) |
+| `--color-dot-accent` | `#007AFF` | `#0A84FF` | Status dots the app draws in the system accent colour |
+
+```css
+@import "tailwindcss";
+:root { --bg: #fff; /* … light values … */ color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0B0D12; /* … dark values … */ } }
+@theme inline {
+  --color-bg: var(--bg);
+  /* … one line per token … */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+}
+body { background: var(--color-bg); color: var(--color-text); letter-spacing: -0.011em; }
+```
+
+- Red is the brand colour. **Never use red to mean danger** on the site (the delete-sheet screenshots are the only exception, because they show the app).
+- No web fonts. System stack only.
+- Type scale, container (`max-w-6xl px-6`, `px-4` under 640), prose width (`max-w-3xl`), section spacing (`py-24`, `py-16` on mobile) and headings (`font-bold tracking-tight`) are as in the design README.
+
+### 5.2 Blueprint grid
+
+A decorative background of 32 px minor and 160 px major lines in `--color-grid`, faded at the edges with a mask. Pure CSS (`background-image` with `linear-gradient`s plus `mask-image`); no images. Used in the hero, page headers, the requirements section and 404, and at full strength (in `--color-paper` at low alpha) on the blue “How Stewed decides” section. It’s `aria-hidden` decoration and must not reduce text contrast below AA.
+
+### 5.3 Nav
+
+- Left: 30 px app icon + “Stewed” (links to `/`).
+- Links: Help, Releases, Press, Support, then GitHub (only when `REPO_PUBLIC`), then a pill CTA whose label and target follow the release state (§7.3).
+- Sticky, with a translucent blurred background.
+- Below 820 px the links collapse into a `<details>`/`<summary>` menu button. No JavaScript.
+- The current page’s link has `aria-current="page"`.
+
+### 5.4 Footer
+
+Centred, after atleast.app’s Footer:
+
+1. App icon.
+2. “Stewed is developed by [BrightDigit logo]” (logo SVG copied from atleast.app’s `BrightDigitLogo`, linking to `COMPANY_URL`).
+3. Link row: Help, Release Notes, Press Kit, Support, Privacy Policy, Terms of Use, GitHub (only when `REPO_PUBLIC`), brightdigit.com.
+4. “© 2026 BrightDigit.” followed by “Stewed is free and open source under the MIT License.” when `REPO_PUBLIC`, or “Stewed is free. MIT licensed, source coming soon.” when not.
+5. “Xcode, macOS and iCloud are trademarks of Apple Inc. Stewed isn’t affiliated with or endorsed by Apple.”
+
+### 5.5 Shared components
+
+- **BaseLayout**: `<html lang="en">`, BaseHead (§17), skip link (“Skip to content”), Nav, optional LaunchBanner, `<main id="content">`, Footer.
+- **ContentLayout** (month.bar): breadcrumb (Stewed / Page), page header on the blueprint grid, prose column. Used by privacy, terms, support.
+- **HelpLayout**: breadcrumb (Stewed / Help / Topic), left topic sidebar (232 px), article (fluid), right “On this page” TOC (200 px) built from `h2`s, collapsing to one column under 1024 px with the TOC as a `<details>`.
+- **NotesLayout**: a bare page (no nav, no footer, no banner) used by `/releases/<tag>` for Sparkle’s update window (§14.2).
+- **LaunchBanner** (month.bar): a full-width blueprint-blue bar under the nav, shown only in the beta state (§7.3).
+- **DownloadCta**: renders the CTA for the current release state (§7.3), used in the hero and the closing section.
+- **CommandBox**: a shell command in SF Mono with a non-selectable `$` prompt and a **Copy** button. Without JS the command is still selectable text, and the button is hidden. After copying, the button reads “Copied” for 2 s and announces it through an `aria-live="polite"` region.
+- **Kbd**: `<kbd>` with Mac glyphs.
+- **StatusDot**: a coloured dot always followed by its text label (never colour alone).
+- **OpensFromBadge**: the “(?) Opens from …” marker on help cards and articles that the app links to.
+- **FeatureRow** (atleast.app): text beside a screenshot, alternating sides, stacking on mobile.
+
+### 5.6 Known differences from the designs
+
+The designs were made before some decisions. Build these, not the mockups:
+
+1. **No help search field** on `/help` in v1. Drop it and the “Popular” row stays.
+2. **No `press@` address.** The press kit contact is `support@stewed.app`.
+3. **GitHub links are gated by `REPO_PUBLIC`** (§4): nav GitHub, footer GitHub, “All releases on GitHub”, “Older releases are on GitHub”, per-release “On GitHub”, “Suggest an edit on GitHub”, support’s “Open an issue on GitHub”, home’s “View on GitHub” / “Report an issue”, press “Source” row.
+4. **Downloads aren’t assumed to be on GitHub.** The privacy page names the download host from `DOWNLOAD_HOSTS` (§11), not “GitHub”, and download links come only from `releases.json`.
+5. **No “build it yourself” block.** The home page’s terminal shows only the Homebrew install (stable state). Remove `git clone … && make xcode`: only BrightDigit-team builds can pass the app’s iCloud gate (app SPEC §10.2), and `make xcode` doesn’t exist.
+6. **Terms** name BrightDigit, LLC and Michigan law, and have no “Draft” banner (the maintainer reviews the wording in the PR).
+7. **Help card “Runtimes you can’t delete”** links to `/help/runtime-status#cant-delete` (a section, not its own page).
+8. **Release notes text** in the designs is invented and partly beyond v1 (for example “Also used by” in the inspector). Real notes come from `releases.json`.
+9. **Press “Release date”** reads “In public beta” in the beta state and the first stable release’s date once one exists (§15).
+10. **The delete-sheet screenshot** says “Also delete the 5 simulators”, which conflicts with the app’s shared-simulator rule (see memory `stale-app-mockups.md`). Use it as an interim image only, never quote its count in copy, and replace it in the real-assets issue.
+11. **Press “About the developer”** says Stewed is built on BrightDigit’s open-source SimulatorServices and BushelCatalog packages, with release data synced by BushelCloud.
+
+---
+
+## 6. Release data
+
+### 6.1 Requirements
+
+- **R6.1** `src/data/releases.json` is the single source for every version, build, date, download URL, size, signature and release note on the site, including `/appcast.xml`. Nothing else hard-codes them.
+- **R6.2** Stewed’s release CI writes it (§21). People and agents edit it only to replace sample data.
+- **R6.3** The build **fails** on invalid data, with a message that names the entry and the field. An invalid push from CI must never produce a deployed site with a broken appcast. (A failed build leaves the previous Pages deployment live.)
+- **R6.4** Download URLs are opaque absolute `https` URLs. The site never builds them from a pattern, never parses a tag out of them, and never assumes GitHub Releases.
+- **R6.5** The schema is versioned by this spec. Changing it is a breaking change for the app’s release job (§21.4).
+
+### 6.2 Schema
+
+```jsonc
+{
+  "$schema": "./releases.schema.json",   // optional, ignored by the site
+  "sample": false,                        // true only for placeholder data (§6.5)
+  "releases": [ Release, … ]              // any order; the site sorts by build
+}
+```
+
+`Release`:
+
+| Field | Type | Rule |
+|---|---|---|
+| `version` | string | `MARKETING_VERSION` / `CFBundleShortVersionString`. `^\d+\.\d+\.\d+$` |
+| `build` | integer | `CFBundleVersion` (`CURRENT_PROJECT_VERSION`). ≥ 1. Unique across the file |
+| `channel` | `"beta"` \| `"stable"` | Sparkle channel. Betas are GitHub pre-releases in the app SPEC’s terms |
+| `betaNumber` | integer | Required and ≥ 1 for `beta`; must be absent for `stable` |
+| `tag` | string | Must equal `v{version}-beta.{betaNumber}` for betas and `v{version}` for stable. Unique |
+| `date` | string | ISO 8601 date-time with offset, e.g. `2026-11-03T15:04:05Z`. Publication time |
+| `minimumSystemVersion` | string | `^\d+(\.\d+){0,2}$`. `"27.0"` for every v1 build |
+| `dmg.url` | string | Absolute `https:` URL, hostname in `DOWNLOAD_HOSTS` |
+| `dmg.length` | integer | Bytes, > 0 |
+| `zip.url` | string | Absolute `https:` URL, hostname in `DOWNLOAD_HOSTS`. This is the Sparkle enclosure |
+| `zip.length` | integer | Bytes, > 0 |
+| `zip.edSignature` | string | Sparkle EdDSA (Ed25519) signature of the zip, base64: `^[A-Za-z0-9+/]{86}==$` |
+| `notes` | string | Release notes, Markdown. Non-empty. Rendered with raw HTML disabled |
+| `notesUrl` | string, optional | Absolute `https:` URL to longer notes elsewhere (shown as “More details”) |
+
+Cross-entry rules (all checked at build):
+
+- `build` and `tag` are unique.
+- Within one `version`, betas’ `betaNumber`s are unique, and a higher `betaNumber` has a higher `build`.
+- If a `version` has a stable entry, its `build` is higher than every beta of that version (app SPEC §10.2: the stable gets its own build one above the last beta, and the next PR must bump the version).
+- At most one stable per `version`.
+- Unknown fields are an error (strict objects), so a typo in CI fails loudly.
+
+### 6.3 Validation *(mechanism non-normative)*
+
+- `src/lib/releases.ts` exports a zod schema (`ReleasesFile`), the cross-entry checks (`superRefine`), and `loadReleases(json, config)`, which validates and returns entries sorted by `build` descending. Hostname checks take `DOWNLOAD_HOSTS` as a parameter so tests can pass their own.
+- Pages and the appcast endpoint import `src/data/releases.json` and call `loadReleases` at module load, so `astro build` throws on invalid data. (A content collection with the `file()` loader and a schema is an acceptable alternative, provided the cross-entry rules still run.)
+- `scripts/export-releases-schema.js` *(optional)* writes `src/data/releases.schema.json` from the zod schema (`z.toJSONSchema`) so the release job and editors can validate too.
+- `src/lib/releases.test.ts` covers: the sample file is valid; each field rule rejects a bad value; each cross-entry rule; unknown fields; the hostname rule.
+
+### 6.4 Rendering notes
+
+Release notes are Markdown from CI. Render them to HTML at build time with raw HTML disabled (escape it) and links kept. Headings in notes are demoted so they never exceed `h3`. Allowed prefixes like `**New:**`, `**Improved:**`, `**Fixed:**` render as the small labels in the releases design; anything else renders as plain list items.
+
+### 6.5 Sample data (initial commit)
+
+Until the first real release, the file holds **clearly fake, beta-only** sample data. It drives the beta state, the releases page and the appcast in development and PR builds. The maintainer (or the first real release job) replaces it, and the deploy guard (R4.2) refuses to publish it.
+
+```json
+{
+  "sample": true,
+  "releases": [
+    {
+      "version": "1.0.0",
+      "build": 9,
+      "channel": "beta",
+      "betaNumber": 2,
+      "tag": "v1.0.0-beta.2",
+      "date": "2026-11-06T17:00:00Z",
+      "minimumSystemVersion": "27.0",
+      "dmg": { "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.dmg", "length": 18900000 },
+      "zip": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.zip",
+        "length": 17800000,
+        "edSignature": "U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="
+      },
+      "notes": "- **Fixed:** Sample note. Replace this file with real release data before going live."
+    },
+    {
+      "version": "1.0.0",
+      "build": 8,
+      "channel": "beta",
+      "betaNumber": 1,
+      "tag": "v1.0.0-beta.1",
+      "date": "2026-11-03T17:00:00Z",
+      "minimumSystemVersion": "27.0",
+      "dmg": { "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.1/Stewed-1.0.0-beta.1.dmg", "length": 18800000 },
+      "zip": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.1/Stewed-1.0.0-beta.1.zip",
+        "length": 17700000,
+        "edSignature": "U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="
+      },
+      "notes": "- **New:** Sample note. The first beta. Replace this file with real release data before going live."
+    }
+  ]
+}
+```
+
+(The signature is base64 of the repeated word “SAMPLE”, padded to 64 bytes; it isn’t a real signature. Builds 8 and 9 follow the app SPEC §10.2 numbering with `BETA_BASE_BUILD = 7`. Tests also use fixtures for the stable and coming-soon states, kept under `src/lib/__fixtures__/`, not in `src/data/`.)
+
+---
+
+## 7. Release state and the download CTA
+
+### 7.1 Derivation
+
+Derived at build time from the validated releases (`deriveReleaseState(releases)` in `src/lib/releases.ts`, unit-tested):
+
+| State | When | `latestStable` | `latestBeta` |
+|---|---|---|---|
+| `comingSoon` | no releases | — | — |
+| `beta` | releases exist, none stable | — | the beta with the highest `build` |
+| `released` | at least one stable | the stable with the highest `build` | the beta with the highest `build` **only if** its build is higher than `latestStable.build`, else none |
+
+“Newest” always means highest `build`, never latest `date` or highest version string.
+
+### 7.2 Requirements
+
+- **R7.1** Every CTA on the site (nav pill, hero, closing section, launch banner, support FAQ links, press kit) reads the derived state. None is hand-set.
+- **R7.2** In the `beta` state the page never implies a stable build exists, never shows the Homebrew command, and always tells people to turn on **Stewed ▸ Settings… ▸ Include beta updates**, because that setting is off by default (app SPEC §4.5) and without it a beta user stops getting betas.
+- **R7.3** Homebrew appears only in the `released` state (the cask follows stable releases only).
+- **R7.4** Download buttons link straight to `dmg.url` of the release they name.
+
+### 7.3 States
+
+| Element | `comingSoon` | `beta` | `released` |
+|---|---|---|---|
+| Launch banner | none | “Stewed is in public beta. **Download {v} beta {n} →**” → `latestBeta.dmg.url` | none |
+| Nav pill | hidden | “Get the Beta” → `/#download` | “Download” → `/#download` |
+| Hero chip | “Coming soon to the Mac” | none | none |
+| Primary button | disabled “Not available yet”, sub “Free · Open source · macOS 27” (“Free · macOS 27” if not `REPO_PUBLIC`) | **Download the Beta**, sub “Version {v} beta {n} · Pre-release” → `latestBeta.dmg.url` | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
+| Beside the button | “Follow BrightDigit for news” → `NEWS_URL` | Note box: “Homebrew arrives with 1.0. To get each new beta, turn on **Stewed ▸ Settings… ▸ Include beta updates**.” | CommandBox `HOMEBREW.install` |
+| Requirements line | macOS 27 or later · Xcode · iCloud account required · [Why?](/help/icloud) | same | same |
+| Secondary line | — | Notarized by Apple · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | Notarized by Apple · [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
+
+“{v} beta {n}” is `version` + “ beta ” + `betaNumber` (e.g. “1.0.0 beta 2”). Tags (`v1.0.0-beta.2`) appear only in monospace labels and anchors.
+
+The `#download` anchor is the hero CTA block.
+
+---
+
+## 8. `/appcast.xml`
+
+### 8.1 Requirements
+
+- **R8.1** Served at exactly `https://stewed.app/appcast.xml`, the URL baked into every shipped build’s `SUFeedURL`. It must never move, and it must be valid XML in every state, including `comingSoon` (an empty channel).
+- **R8.2** Sparkle 2 format. One `<item>` per release in `releases.json`, both channels, **newest first by `build`**.
+- **R8.3** Beta items carry `<sparkle:channel>beta</sparkle:channel>`. Stable items carry no channel element (the default channel). This is what makes the app’s “Include beta updates” setting work.
+- **R8.4** The enclosure is the **zip** (Sparkle and Homebrew use the zip; people use the DMG).
+- **R8.5** Generation is pure and unit-tested, and the tests parse the output as XML.
+- **R8.6** Republishing a build (same `build`) replaces only its own item. The feed never loses a newer item because of an older one.
+- **R8.7** The feed contains no tracking parameters and no system-profiling URLs.
+
+### 8.2 Item format
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Stewed</title>
+    <link>https://stewed.app</link>
+    <description>Updates for Stewed.</description>
+    <language>en</language>
+    <item>
+      <title>Stewed 1.0.0 beta 2</title>
+      <pubDate>Fri, 06 Nov 2026 17:00:00 +0000</pubDate>
+      <sparkle:version>9</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <sparkle:channel>beta</sparkle:channel>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://stewed.app/releases/v1.0.0-beta.2/</sparkle:releaseNotesLink>
+      <enclosure url="https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.zip"
+                 length="17800000"
+                 type="application/octet-stream"
+                 sparkle:edSignature="U0FN…UA=="/>
+    </item>
+  </channel>
+</rss>
+```
+
+| Element | Source |
+|---|---|
+| `title` | “Stewed {version}” or “Stewed {version} beta {betaNumber}” |
+| `pubDate` | `date`, RFC 2822 in UTC |
+| `sparkle:version` | `build` (what Sparkle compares) |
+| `sparkle:shortVersionString` | `version`, matching the app’s `CFBundleShortVersionString = $(MARKETING_VERSION)` |
+| `sparkle:channel` | `beta` for betas; omitted for stable |
+| `sparkle:minimumSystemVersion` | `minimumSystemVersion` |
+| `sparkle:releaseNotesLink` | `https://stewed.app/releases/{tag}/` (§14.2; trailing slash avoids a redirect) |
+| `enclosure` | `zip.url`, `zip.length`, `type="application/octet-stream"`, `sparkle:edSignature` = `zip.edSignature` |
+
+All text is XML-escaped. No `sparkle:criticalUpdate`, phased rollout, delta or `informationalUpdate` elements in v1.
+
+### 8.3 Mechanism *(non-normative)*
+
+- `src/lib/appcast.ts` exports `renderAppcast(releases, { siteUrl })` → string.
+- `src/pages/appcast.xml.ts` is a static endpoint (`export const GET`) that returns it with `Content-Type: application/xml; charset=utf-8` (GitHub Pages serves `.xml` as `application/xml` regardless).
+- `src/lib/appcast.test.ts` (vitest) checks: well-formed XML (parse with a small XML parser such as `fast-xml-parser` as a dev dependency, or `DOMParser` from `linkedom`); order by build; channel present on betas only; every required element and attribute; escaping of `&`, `<`, quotes in notes/URLs; the empty feed; a republished build doesn’t duplicate items; output for the sample file matches a committed snapshot.
+
+---
+
+## 9. Help
+
+### 9.1 URL contract (requirement)
+
+The app links to these paths. They are an API: **they must exist, keep their anchors, and never 404.** `scripts/check-links.js` fails the build check if any path in `APP_HELP_URLS` (or its `#fragment` id) is missing from `dist/`. An article may be renamed only if its old path keeps a page that redirects (`<meta http-equiv="refresh">` plus a link).
+
+| Path | Opened from in the app | Title |
+|---|---|---|
+| `/help` | Help ▸ Stewed Help | Stewed Help |
+| `/help/deleting-runtimes` | Delete confirmation, Help (?) button (app SPEC §4.2) | Deleting runtimes safely |
+| `/help/simctl-errors` | `simctl` failure alert, Help (?) button (§4.4) | When a delete fails |
+| `/help/icloud` | Sign In to iCloud screen (§4.4) | Why Stewed needs iCloud |
+| `/help/xcode` | Xcode Is Required screen (§4.4) and Settings ▸ Xcode | Xcode and the Command Line Tools |
+| `/help/release-data` | Offline banner and “Release data unavailable” in the sidebar/inspector (§4.4) | Release data unavailable |
+| `/help/runtime-status` | Inspector status, info bar. `#cant-delete` covers Bundled with Xcode and Legacy | How runtime statuses work |
+| `/help/simulators` | Simulators screen | Managing simulators |
+| `/help/install` | Not linked from the app yet; Support and Releases link to it | Installing and updating Stewed |
+| `/help/keyboard-shortcuts` | Reference | Keyboard shortcuts |
+| `/help/copy-and-export` | Reference (⌘C, Export List…, drag out) | Copying and exporting lists |
+
+### 9.2 Content requirements
+
+- **R9.1** Every article is faithful to the app SPEC (v1). Don’t describe out-of-scope features (app SPEC §6): no in-app download of runtimes, no Move to Runtime, no New Simulator, no deleting legacy runtimes, no multiple windows, no AppleScript/Shortcuts.
+- **R9.2** Never imply a delete can be skipped past confirmation. Every delete confirms, Cancel is the default (Return and Esc cancel), and Delete has no key equivalent.
+- **R9.3** Never imply release data alone marks a beta safe to delete, or that a later version supersedes an earlier one.
+- **R9.4** Don’t quote `simctl` stderr text or JSON field names; they’re not stable. Say “exactly what `simctl` reported”.
+- **R9.5** Don’t mention a “Last Booted” value for simulators (real `simctl` data doesn’t provide it).
+- **R9.6** Each article that the app opens shows an OpensFromBadge naming where.
+- **R9.7** Each article has: title, one-sentence lede, “Updated {date}”, an “In short” box (2–4 bullets), `h2` sections (feeding the TOC), and Related links. “Suggest an edit on GitHub” → the file in `SITE_REPO_URL` only when `REPO_PUBLIC`.
+
+### 9.3 Content collection
+
+`src/content.config.ts` defines `help` (glob `src/content/help/*.{md,mdx}`), schema:
+
+```ts
+z.object({
+  title: z.string(),
+  description: z.string().max(160),   // meta description and index card text
+  topic: z.enum(['getting-started', 'runtimes', 'simulators', 'troubleshooting', 'reference']),
+  order: z.number(),
+  opensFrom: z.string().optional(),    // e.g. "Delete confirmation (?)"
+  updated: z.coerce.date(),
+  related: z.array(z.string()).default([]),  // slugs; the build fails if one doesn't exist
+})
+```
+
+The slug is the file name. `/help/[slug].astro` renders each with HelpLayout. `legal` holds `privacy` and `terms` with `title`, `description`, `updated`.
+
+### 9.4 Help index (`/help`) — design `04-help`
+
+Header “Stewed Help”, lede “How Stewed decides what’s safe to delete, and what to do when something goes wrong.” A “Popular” row: Deleting runtimes safely, Why iCloud?, Statuses, A delete failed. Topic chips (anchors). Cards grouped by topic in this order:
+
+- **Getting started:** Installing and updating Stewed (`install`), Why Stewed needs iCloud (`icloud`), Xcode and the Command Line Tools (`xcode`).
+- **Runtimes:** How runtime statuses work (`runtime-status`), Deleting runtimes safely (`deleting-runtimes`), Runtimes you can’t delete (→ `/help/runtime-status#cant-delete`).
+- **Simulators:** Managing simulators (`simulators`).
+- **Troubleshooting:** When a delete fails (`simctl-errors`), Release data unavailable (`release-data`).
+- **Reference:** Keyboard shortcuts (`keyboard-shortcuts`), Copying and exporting lists (`copy-and-export`).
+
+Footer line: “Can’t find an answer? Visit [Support](/support).” plus “or open an issue” only when `REPO_PUBLIC`.
+
+### 9.5 Articles
+
+Each outline is the required content. Wording may be tightened; facts may not change.
+
+**`deleting-runtimes` — Deleting runtimes safely** (designed: `05-help-article`, `14-help-article-mobile-dark`). Build the design’s copy, which is faithful to the app SPEC and the shared-simulator rule:
+- What gets deleted: a runtime is the disk image that lets Xcode run one version of iOS, watchOS, tvOS or visionOS in Simulator; several GB each; Stewed deletes it with `xcrun simctl runtime delete`. Doesn’t touch Xcode, projects or other runtimes. Bundled with Xcode and Legacy runtimes are listed but Delete is off (→ `runtime-status#cant-delete`).
+- Choosing: Runtime ▸ Select Superseded Betas ⌥⌘B or the info bar’s Select selects exactly “Release installed” and “Newer beta installed”. Or click / ⌘-click / ⇧-click. Then Edit ▸ Delete Runtimes… ⌘⌫, the toolbar trash button, or the context menu. “Release available” and “Newer beta available” are never auto-selected.
+- The confirmation: always shown, no setting or shortcut skips it; lists name, build, size and the total; “Also delete the N simulators that use them” (on by default); booted-simulator warning (shut down first); Cancel is default, Return and Esc cancel, click Delete or Tab to it and press Space. Callout: “Why doesn’t Return delete?”
+- Simulators that go with it: deletes only simulators that **no remaining installed runtime** can run. A beta and the final of the same version share simulators, so deleting a beta whose final is installed usually deletes none, and N is often 0 (the checkbox is hidden then). Turning it off keeps every simulator; ones that can’t boot move to Unavailable, where Delete Unavailable… removes them.
+- After you delete: rows disappear; the status bar reports e.g. “Deleted 2 runtimes — 12.7 GB freed.” with Done; decimal GB like Finder. On failure → `simctl-errors`.
+- Getting a runtime back: Xcode ▸ Settings… ⌘, ▸ Components ▸ Get; or CommandBox `xcodebuild -downloadPlatform iOS`. Stewed notices new runtimes on its own.
+- Related: runtime-status, simctl-errors, simulators, keyboard-shortcuts.
+
+**`runtime-status` — How runtime statuses work.**
+- One status per runtime, from the first rule that matches. Table with StatusDot + label + meaning, in the app’s order: Deleting… (spinner); Bundled with Xcode / Legacy (grey); Installed (grey, a final); Release installed (orange); Newer beta installed (orange); Release available (orange); Newer beta available (accent); Latest beta (accent). Note: accent dots use your system accent colour; the site shows them in blue.
+- The rules in plain words: same platform and same version (`X.Y`) only; something newer must be **installed on this Mac** to supersede a beta; release data alone never does; a later version never does (27.2 doesn’t supersede a 27.1 beta); versions compare numerically (27.9 < 27.10).
+- “Release available” vs “Release installed”, with the tip to download the final in Xcode first. If both a newer beta and the final exist in release data, “Release available” wins.
+- Pills: “Beta N” and “RC” come from release data; a pill is hidden when Stewed can’t be sure which beta it is. Some RCs become the final: when Apple ships an RC’s build unchanged, the runtime turns **Installed**, with nothing new downloaded.
+- Offline: Release installed, Newer beta installed and Latest beta still work from your Mac alone. There’s no “Unknown” status (→ `release-data`).
+- Inspector fields Shipped with (Xcode), Released and Replaced by show “—” when unknown.
+- `## Runtimes you can’t delete` with `id="cant-delete"`: runtimes bundled with Xcode and legacy runtimes that aren’t disk images are listed but can’t be deleted; Delete is disabled, Select Superseded Betas skips them, and the inspector says why. Stewed doesn’t delete legacy runtimes (that would need administrator access). A final bundled with Xcode still counts as installed for superseding a downloaded beta.
+- Related: deleting-runtimes, release-data.
+
+**`simctl-errors` — When a delete fails.**
+- Stewed runs `simctl` once per runtime and simulator, so one failure doesn’t stop the rest.
+- The alert names the runtime that failed, says what still succeeded (“The other 3 runtimes were deleted.”), and shows “simctl reported:” with the exact output in a monospaced box. Buttons: Help, a fix when there is one, and OK (default).
+- Booted simulator: **Shut Down & Retry** shuts it down and retries only the runtimes that failed. Stewed shuts down booted simulators before deleting anyway; this covers a shutdown that failed.
+- Other causes, phrased generally: the runtime is in use or changed while deleting; try again after quitting Simulator, or restart the Mac. If it keeps failing, contact support with what `simctl` reported (copy it from the alert).
+- Related: deleting-runtimes, simulators, `/support`.
+
+**`icloud` — Why Stewed needs iCloud.**
+- Stewed reads release data (which Xcode shipped a runtime, when a final came out, what replaced it) from a public CloudKit database run by BrightDigit. Only signed-in iCloud users can read it, which keeps out anonymous abuse and means no key ships in the app.
+- The whole app needs a signed-in account, including deleting runtimes. Until you sign in, Stewed shows “Sign In to iCloud” and nothing else. (If Xcode is missing, “Xcode Is Required” comes first.)
+- What Stewed does with it: checks that you’re signed in, then reads public records. It never writes to your iCloud and doesn’t ask for your name, email or contacts.
+- Fixing it: click **Open System Settings** and sign in to your Apple Account. The message differs if there’s no account, iCloud is restricted (for example by Screen Time or a management profile), or iCloud is temporarily unavailable. Stewed notices the change on its own; no relaunch.
+- Related: release-data, `/privacy`.
+
+**`xcode` — Xcode and the Command Line Tools.**
+- Stewed needs a full copy of Xcode. The Command Line Tools on their own don’t include simulators.
+- “Xcode Is Required” screen: **Get Xcode** (default) and **Choose Xcode…**. Stewed notices when Xcode appears (in `/Applications` or via `xcode-select`) and opens its main window, no relaunch.
+- Settings ▸ Xcode: **Automatic** (default) uses the Xcode selected with `xcode-select` when it’s a full Xcode, otherwise the newest installed Xcode, betas included. Or pick one to pin it. If a pinned Xcode is deleted, Stewed goes back to Automatic. The chosen Xcode runs every `simctl` command and decides “Shipped with” in the inspector. Choose Xcode… on the required screen sets the same setting.
+- Related: icloud, install.
+
+**`release-data` — Release data unavailable.**
+- What release data adds: “Release available”, “Newer beta available”, Beta N/RC pills, Shipped with, Released, Replaced by.
+- Freshness: the sidebar’s bottom bar shows “Release data updated {time} ago”. Stewed refreshes when it launches and when you come back to it, at most once an hour; View ▸ Refresh ⌘R forces it.
+- Offline: Stewed keeps the last data it loaded and ships with a recent copy, so usually it just shows the data’s age. Only when it has neither does it show “Can’t load release data. Statuses use only the runtimes installed on this Mac.” with **Retry**, and the sidebar shows “Release data unavailable”.
+- What still works: deleting, Select Superseded Betas, and the statuses Release installed, Newer beta installed and Latest beta. Nothing shows “Unknown”.
+- If it persists: check your connection and that you’re signed in to iCloud (→ `icloud`).
+
+**`simulators` — Managing simulators.**
+- Simulators screen (sidebar ▸ All Simulators or Unavailable): grouped by runtime, with state (Booted has a green dot) and data size; “Unavailable — runtime not installed” last.
+- Commands (act on the selection): Boot ⌘B, Shut Down ⇧⌘B, Show Data in Finder ⇧⌘R, Copy UDIDs ⌥⌘C, Copy Data Paths, Erase Contents… (confirms), Delete N Simulators… ⌘⌫ (confirms, Cancel default).
+- Unavailable: the info bar counts simulators whose runtime isn’t installed; **Delete Unavailable…** confirms, then removes exactly those.
+- Inspector: a summary and **Show Runtime**.
+- Deleting a simulator deletes its apps and data. It can’t be undone.
+- Related: deleting-runtimes, keyboard-shortcuts.
+
+**`install` — Installing and updating Stewed.**
+- Requirements: macOS 27 or later, a full Xcode, a signed-in iCloud account.
+- Download: the DMG from the home page; open it and drag Stewed to Applications. It’s signed with Developer ID and notarized by Apple. Text follows the release state: in `beta`, “Homebrew arrives with 1.0”; in `released`, CommandBox `HOMEBREW.install` and `HOMEBREW.upgrade`.
+- Updates: Sparkle checks on its own; Stewed ▸ Check for Updates… checks now.
+- Betas: turn on Stewed ▸ Settings… ▸ Include beta updates (off by default). Leaving the beta: turn it off; Stewed never downgrades, so you stay on your beta until the next stable release, which is newer.
+- Why not the Mac App Store: Stewed runs `xcrun simctl`, which a sandboxed app can’t.
+- Uninstall: quit Stewed and move it to the Trash (or `HOMEBREW.uninstall` if you installed with Homebrew). Your runtimes and simulators aren’t affected.
+- Related: `/releases`, icloud, xcode.
+
+**`keyboard-shortcuts` — Keyboard shortcuts.** Tables from app SPEC §5, grouped by menu, glyphs in `<kbd>`: Settings… ⌘,; Export List… ⇧⌘E; Close Window ⌘W; Copy ⌘C; Copy Paths / Copy UDIDs ⌥⌘C; Delete… ⌘⌫ (always confirms); Select All ⌘A; Find ⌘F; Hide/Show Sidebar ⌃⌘S; Hide/Show Inspector ⌥⌘I; Refresh ⌘R; Select Superseded Betas ⌥⌘B; Show in Finder / Show Data in Finder ⇧⌘R; Boot ⌘B; Shut Down ⇧⌘B; Window ▸ Stewed ⌘0. Plus selection: click, ⌘-click, ⇧-click; in the delete confirmation Return/Esc/⌘. cancel and Tab then Space deletes. Note that Edit ▸ Copy, Delete and Show in Finder follow the focused table.
+
+**`copy-and-export` — Copying and exporting lists.**
+- ⌘C copies one line per selected row: runtimes as `iOS 27.0 Beta 5 (24A5318c) <path>`, simulators as `iPhone 17 Pro (iOS 27.0) Booted <UDID>` (examples).
+- ⌥⌘C copies runtime paths or simulator UDIDs, following the focused table. Copy Data Paths is in the Simulator menu and the context menu.
+- File ▸ Export List… ⇧⌘E saves the current table as CSV or JSON.
+- Dragging rows out drops the same plain text as Copy.
+
+---
+
+## 10. Home page (`/`) — designs `01-home`, `02-home-dark`, `03-home-mobile`, `12-home-beta-only`, `13-home-coming-soon`
+
+Sections in order:
+
+1. **Launch banner** (beta state only, §7.3).
+2. **Hero** on the blueprint grid: icon (128 px) → “Stewed” → “Safely delete old beta simulator runtimes.” → lede “Every Xcode beta leaves simulator runtimes behind, and each one can take several gigabytes. Stewed shows which betas have something newer installed on your Mac, and removes them after you confirm.” → DownloadCta (§7.3, `id="download"`) → requirements line → secondary line → main-window screenshot (`runtimes-light`/`runtimes-dark` via `<picture>` and `prefers-color-scheme`) with the delete sheet overlapping (desktop only).
+3. **How Stewed decides what’s safe** (blue blueprint section): “A beta is only superseded when something newer is already on your Mac.” Three example cards and four rules, as designed. Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
+4. **Features**: “A Mac app for a messy folder.” FeatureRow “Every delete is confirmed.” (with the delete screenshot, see §5.6.10), FeatureRow “Simulators, too.” (context-menu screenshot), then six cards: Runtimes at a glance, Superseded detection, The whole story, Copy and export, Stays current, Made for the Mac. Copy as designed; “Also deletes the simulators that only those runtimes could run.” stays exactly that.
+5. **Requirements**: “What you need.” macOS 27 or later; Xcode (→ `/help/xcode`); An iCloud account (Required) with the two design paragraphs (→ `/help/icloud`). Then: Free · Signed with Developer ID and notarized · Updates with Sparkle, with an optional beta channel. “Why not the Mac App Store? Stewed runs `xcrun simctl`, which a sandboxed app can’t do.”
+6. **Open source**: “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and BushelCloud (“Syncs Apple’s release data into the public CloudKit database.”), linking to their public repos. The terminal panel shows the Homebrew install only in the `released` state; otherwise it’s omitted (§5.6.5).
+7. **Closing CTA**: icon, “Clear out the old betas.”, “Free for macOS 27 and later.”, DownloadCta again (no `id`).
+
+Requirement: every version and link in 1–7 comes from the derived state; nothing is hard-coded.
+
+---
+
+## 11. Privacy (`/privacy`) — design `07-privacy`
+
+### 11.1 Requirements
+
+The privacy page must match the app’s real network surface (app SPEC v1) and this site:
+
+- **R11.1** **No analytics, cookies, ads or embedded third-party content** on the site. No analytics, ads or crash-reporting SDK in the app.
+- **R11.2** **iCloud is read-only for public release data.** Stewed checks the account status, then queries BrightDigit’s public CloudKit database. It never writes to the user’s iCloud and doesn’t request name, email or contacts. The data is about Apple’s software releases, not the user.
+- **R11.3** **Runtime and simulator information stays on the Mac.** Stewed runs `xcrun simctl` and reads the Xcode settings it needs, and sends none of it anywhere. A release-data cache lives in its Application Support folder.
+- **R11.4** **Sparkle**: update checks fetch `https://stewed.app/appcast.xml`, which exposes the IP address and Stewed version (user agent) like any request. **No system profile is sent** (Sparkle system profiling stays off; tracked in brightdigit/Stewed). Update downloads come from the download host(s) in `DOWNLOAD_HOSTS`, named by `name` with a link to `privacyUrl`.
+- **R11.5** The site and the appcast are hosted on **GitHub Pages**; GitHub may keep server logs (link to GitHub’s privacy statement).
+- **R11.6** Homebrew’s own analytics policy applies to Homebrew (only if you install with `brew`).
+- **R11.7** If anything in the app or site changes these facts (analytics turned on, a new service, a different download host), the page changes in the same PR or release.
+
+### 11.2 Content
+
+Header: “Privacy Policy”, lede “Stewed doesn’t track you. iCloud is used only to read public release data.”, “Last updated {date}”. Three summary cards (No tracking; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Homebrew — only if you install with `brew`), “We don’t sell or share data, because we don’t have any.”, Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
+
+---
+
+## 12. Terms of Use (`/terms`) — design `09-terms`
+
+Plain-English terms adapted from month.bar’s and atleast.app’s, minus month.bar’s non-commercial limit:
+
+- Covers the Stewed app for Mac and stewed.app. Effective/last updated date.
+- **The app is open source:** free, MIT License; the licence governs the software and wins on any conflict. Link to the licence text (repo `LICENSE` when `REPO_PUBLIC`, otherwise the standard MIT text at `https://opensource.org/license/mit`).
+- **Provided as is:** no warranty, as the MIT License says; BrightDigit, LLC isn’t liable for any claim, damages or other liability from using it.
+- **Deleting is permanent:** Stewed deletes runtimes and simulators only when you confirm; deletes can’t be undone; simulator data is lost; runtimes can be downloaded again from Xcode ▸ Settings ▸ Components; you’re responsible for what you delete.
+- **iCloud and Apple services:** a signed-in iCloud account is required; Apple’s terms apply; release data is informational and may be incomplete or late.
+- **Names and trademarks:** Stewed and its icon are BrightDigit’s; Xcode, macOS and iCloud are Apple’s; not affiliated with Apple.
+- **This website:** you may link to and quote it; screenshots and the press kit may be used to write about Stewed.
+- **Governing law:** Michigan, USA, without regard to conflict-of-law rules.
+- **Changes and contact:** we update the date when terms change; `SUPPORT_EMAIL`.
+
+No “Draft” banner. The maintainer reviews the wording in the PR.
+
+---
+
+## 13. Support (`/support`) — design `08-support`
+
+- Header “Support”, lede “Answers to common questions, and how to reach us.”
+- Contact cards: “Report a bug or request a feature” → GitHub issues (`REPO_PUBLIC` only), “Include your macOS, Xcode and Stewed versions.”; “Email support” → `mailto:` `SUPPORT_EMAIL`. Without `REPO_PUBLIC`, email is the only card.
+- FAQ (`<details>`, each with an `id` for deep links), as designed: Is it safe to delete a beta runtime?; Why does Stewed need iCloud?; A beta says “Release available”. Why isn’t it selected?; Can I use Stewed with just the Command Line Tools?; Why isn’t Stewed on the Mac App Store?; How do I get beta versions?; How do I uninstall Stewed? (the `brew` line only mentions Homebrew “if you installed with Homebrew”). Each links to its help article.
+- Closing card → `/help`.
+
+---
+
+## 14. Releases
+
+### 14.1 `/releases` — design `06-releases`
+
+- **R14.1** Lists every release from `releases.json`, newest first by `build`, each with `id="{tag}"` for deep links from the CTA and appcast.
+- Header “Release Notes”, lede “What’s new in each version of Stewed. Stable releases go to everyone. Betas are for people who opt in.”
+- Filter: All / Stable / Beta as a segmented control. Works without JS by showing everything; with JS it filters and updates `?channel=`.
+- Each entry: date (`<time>`), tag (mono), “Stewed {version}[ beta {n}] ({build})”, badge Beta or Stable, “Latest” on `latestStable` (and on `latestBeta` in the beta state), rendered notes, and links **DMG** (`dmg.url`, with size in decimal MB) and **Zip** (`zip.url`), plus “More details” (`notesUrl`) and “On GitHub” (`{APP_REPO_URL}/releases/tag/{tag}`) only when `REPO_PUBLIC`.
+- Empty state (`comingSoon`): “No releases yet.”
+- Sidebar: **Getting updates** (Check for Updates…; Stable — everyone; Beta — Stewed ▸ Settings… ▸ Include beta updates), **Homebrew** (`released` only: “The cask follows stable releases.” + `HOMEBREW.upgrade`), **Leaving the beta** (never downgrades, as in §9.5 `install`).
+- “Older releases are on GitHub.” only when `REPO_PUBLIC`.
+
+### 14.2 `/releases/{tag}` — Sparkle release notes pages
+
+- **R14.2** One page per release at `/releases/{tag}` (e.g. `/releases/v1.0.0-beta.2`). It’s what `sparkle:releaseNotesLink` points to, so it must exist for every appcast item.
+- Uses NotesLayout: no nav, footer or banner; the title “Stewed {version}[ beta {n}]”, the date, and the rendered notes; system font; light and dark; readable in Sparkle’s small update window (about 500 px wide). A small “All release notes” link to `/releases`. `noindex`, excluded from the sitemap.
+
+---
+
+## 15. Press kit (`/press`) — design `10-press`
+
+- Header “Press Kit”, lede, **Download Press Kit (.zip)** → `/downloads/stewed-press-kit.zip`.
+- **Fact sheet:** Developer BrightDigit; Founder Leo Dion; Platform macOS 27 or later; Price Free; License MIT, open source; Release date (derived: “In public beta” in `beta`, the first stable’s date in `released`, “To be announced” in `comingSoon`); Latest version (derived); Website stewed.app; Source (only when `REPO_PUBLIC`).
+- **Descriptions:** short and long, each with a Copy button, text as designed.
+- **Key features:** six, as designed.
+- **App icon:** 1024/512/128 PNG downloads (placeholder renders from `app-icon.svg` until the real-assets issue), usage note as designed.
+- **Screenshots:** Runtimes light/dark, Simulators, Delete confirmation (interim images, §5.6.10).
+- **Brand colours:** Pot red `#C8372D`, Lid red `#DA4B3E`, Rim `#8F211B`, Blueprint `#2468B8 → #164784`.
+- **About the developer** (§5.6.11) and **Contact** (`SUPPORT_EMAIL`).
+- **Zip at build time** *(mechanism non-normative)*: `scripts/generate-press-kit-zip.js` (prebuild, like atleast.app’s) zips `public/press/icons/*`, `public/press/screenshots/*` and a generated `README.txt` (fact sheet + descriptions + contact) into `public/downloads/stewed-press-kit.zip`. The zip is gitignored and rebuilt every build.
+
+---
+
+## 16. 404 — design `11-404`
+
+`src/pages/404.astro` (GitHub Pages serves `404.html`): “404 / page not found” with a blueprint dimension line, “This page has been cleaned up.”, “We couldn’t find the page you’re looking for. It may have moved, or the link may be out of date.”, buttons Go to the home page and Browse Help. `noindex`.
+
+---
+
+## 17. SEO and metadata
+
+- `BaseHead`: `<title>` as “{Page} · Stewed” (home: “Stewed: safely delete old beta simulator runtimes”), meta description (≤ 160 chars), canonical URL (`SITE_URL` + path in the trailing-slash form Pages serves, e.g. `/help/icloud/`), `theme-color` for light and dark, favicon set and `apple-touch-icon`, `color-scheme` meta.
+- **Open Graph / Twitter:** `og:type` website (article for help), `og:title`, `og:description`, `og:url`, `og:image` `https://stewed.app/og.png` (1200 × 630; placeholder from the icon and blueprint until the real-assets issue), `og:site_name` Stewed, `twitter:card` `summary_large_image`.
+- **Sitemap:** `@astrojs/sitemap`, excluding `/releases/v*` and 404. `public/robots.txt`: allow all, `Sitemap: https://stewed.app/sitemap-index.xml`.
+- **JSON-LD** on the home page (`Schema.astro`):
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Stewed",
+  "description": "Safely delete old beta simulator runtimes.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS 27",
+  "url": "https://stewed.app",
+  "softwareVersion": "<latestStable.version, or latestBeta as “1.0.0 beta 2”; omitted in comingSoon>",
+  "downloadUrl": "<the hero button's dmg.url; omitted in comingSoon>",
+  "license": "https://opensource.org/license/mit",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "BrightDigit", "url": "https://brightdigit.com" }
+}
+```
+
+Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
+
+---
+
+## 18. Accessibility
+
+- WCAG 2.2 AA. Text contrast ≥ 4.5:1 (≥ 3:1 for large text and UI boundaries) in both schemes, including text on the blueprint sections.
+- Skip link, landmarks (`header`, `nav`, `main`, `footer`), one `h1` per page, ordered headings.
+- Every control works by keyboard with a visible focus ring (`:focus-visible`, accent outline, never removed).
+- Status dots and badges always carry text. Beta/Stable badges aren’t colour-only.
+- Screenshots have alt text describing what’s shown; decorative images and the grid are `alt=""`/`aria-hidden`.
+- `<kbd>` glyph sequences have an accessible name, e.g. `<kbd aria-label="Option Command B">⌥⌘B</kbd>`.
+- Copy buttons announce “Copied” through a live region.
+- Respect `prefers-reduced-motion` (no transitions or smooth scrolling when set).
+- No layout breaks at 200% zoom or at 320 px width; no horizontal scroll at 390.
+
+---
+
+## 19. Performance and Lighthouse
+
+- Budget, asserted in `lighthouserc.json` as errors: **Accessibility ≥ 0.95, Performance ≥ 0.9, SEO ≥ 0.9, Best Practices ≥ 0.9** (atleast.app’s thresholds), with atleast.app’s PWA/CSP audits turned off.
+- `collect.staticDistDir: "./dist"`, `numberOfRuns: 3`, `url` list: `/`, `/help`, `/help/deleting-runtimes`, `/releases`, `/privacy`, `/support`, `/press`, `/404.html`.
+- Images: screenshots as WebP/AVIF via Astro `<Image>`/`<Picture>` with `width`/`height`, lazy below the fold; the hero screenshot `fetchpriority="high"`.
+- No web fonts; total JS per page under 10 KB.
+
+---
+
+## 20. CI and deploy
+
+### 20.1 Requirements
+
+- **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, and Lighthouse.
+- **R20.2** A push to `main` builds, checks and deploys to GitHub Pages. Nothing else deploys.
+- **R20.3** The deploy refuses placeholder data (R4.2).
+- **R20.4** No Claude/agent workflows.
+- **R20.5** The workflows need no secrets except the optional `LHCI_GITHUB_APP_TOKEN`.
+
+### 20.2 Workflows *(non-normative; copy atleast.app’s)*
+
+- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false`. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `deploy` (main only): `actions/deploy-pages@v4`, environment `github-pages`.
+- `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) and `push` to `main` and `v*`; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
+- No `lfs: true` unless LFS is adopted.
+
+### 20.3 Link check
+
+`scripts/check-links.js`, adapted from atleast.app’s:
+
+- Walks `dist/**/*.html`, collects every `href`/`src` starting with `/`, and fails if the target has no file in `dist/`.
+- Also checks fragments on internal links (`/help/runtime-status#cant-delete` needs an element with that `id`).
+- Also checks that every path in `APP_HELP_URLS` resolves, with its fragment (§9.1). (Read the list from `src/config.ts` with a regex, or keep a mirrored `scripts/app-help-urls.json` and a unit test that the two match.)
+- Checks that `dist/appcast.xml` exists and every `/releases/{tag}` it links to exists.
+- `scripts/check-links.allow` for temporary exceptions (one per line). The app help URLs can never be allow-listed.
+
+`scripts/check-deploy-ready.js` fails if `releases.json` has `"sample": true` or `DOWNLOAD_HOSTS` contains `downloads.example.invalid`.
+
+### 20.4 GitHub Pages and DNS
+
+`public/CNAME` = `stewed.app`. Pages source: GitHub Actions. DNS and enabling Pages are a maintainer task at go-live (apex `A`/`AAAA` records to GitHub Pages, `www` `CNAME` to `brightdigit.github.io`, Enforce HTTPS).
+
+---
+
+## 21. Integration contract with Stewed’s release CI
+
+### 21.1 Requirements
+
+- **R21.1** For **every** shipped build, beta and stable, Stewed’s release job adds one entry to `src/data/releases.json` on `main` of brightdigit/stewed.app. This replaces two steps of the app SPEC §10.2 for this site: step 7 (“Update the appcast”) and step 9 (“Update the website download link”, which becomes both channels). The Homebrew cask (step 8) stays stable-only.
+- **R21.2** It writes only that file. The site derives the appcast, `/releases` and the CTA from it; the homepage CTA follows the derived state (§7), so a beta never replaces a stable download button.
+- **R21.3** It writes an entry only after the DMG and zip are published and downloadable at the URLs it writes, because the appcast goes live as soon as Pages deploys.
+- **R21.4** Idempotent per `build`: re-running for a build (app SPEC case C, `republish_tag`) replaces that build’s entry and never removes or changes others.
+- **R21.5** The entry passes §6.2 validation. If it doesn’t, the site build fails and the previous deployment stays live; the release job should treat a failed site deploy as a failed publish step.
+- **R21.6** Download URLs are whatever the release job published (opaque `https` URLs on a host in `DOWNLOAD_HOSTS`). The binary host is undecided (§24).
+- **R21.7** Schema changes are coordinated: a PR here that changes §6.2 links an issue in brightdigit/Stewed, and vice versa.
+
+### 21.2 Mechanism *(non-normative)*
+
+- Identity: the same **CI release GitHub App** the app SPEC uses for its other pushes, installed on brightdigit/stewed.app with `contents: write` (and as a bypass actor if `main` has rules). Never a PAT.
+- Steps: check out `main` of brightdigit/stewed.app; read `releases.json`; drop any entry with the same `build`; insert the new entry; write it back sorted by `build` descending, 2-space indent, trailing newline; if the file still says `"sample": true`, set it to `false` and remove sample entries (first real release); commit as “Release {tag} (build {build})”; push to `main`. Optionally run `make install test build` first.
+- The push triggers `deploy.yml`, which publishes `/appcast.xml` within a few minutes.
+- `zip.edSignature` and `zip.length` come from Sparkle’s `sign_update` output for the exact zip uploaded; `minimumSystemVersion` from the built app’s `LSMinimumSystemVersion`; `notes` from the release’s notes (e.g. the GitHub Release body or `fastlane` changelog).
+
+### 21.3 The app side
+
+The app must ship with `SUFeedURL = https://stewed.app/appcast.xml`, keep `SUEnableSystemProfiling` off, and link its Help buttons to §9.1. These are tracked as issues in brightdigit/Stewed.
+
+---
+
+## 22. QA checklist
+
+Run before a PR leaves draft, and fully in the Wave 2 QA issue:
+
+- [ ] `make install && make test && make build && make check-links` pass locally and in CI.
+- [ ] `make lighthouse` meets §19 on every listed URL.
+- [ ] Each page’s Playwright screenshot (1440 light, 1440 dark, 390 light, 390 dark) is compared with its design PNG; differences are intended (§5.6) or fixed. Screenshots are in the PR.
+- [ ] With the sample data: beta state everywhere (banner, “Get the Beta”, Download the Beta 1.0.0 beta 2, Include beta updates note, no brew command).
+- [ ] With test fixtures swapped in locally: `released` state (stable button, brew command, “Latest beta” link only when a newer beta exists) and `comingSoon` (chip, disabled button, no Download nav pill, empty `/releases`, empty but valid appcast).
+- [ ] `/appcast.xml` is valid XML, newest build first, betas have `sparkle:channel` beta, stable items don’t, enclosure has url/length/type/edSignature, every `releaseNotesLink` page exists.
+- [ ] Every `APP_HELP_URLS` path loads, including `#cant-delete`.
+- [ ] `REPO_PUBLIC = false`: no link to the private repos anywhere in `dist/` (`grep -r 'github.com/brightdigit/Stewed\|github.com/brightdigit/stewed.app' dist` finds nothing). `true`: the gated links appear.
+- [ ] Privacy page matches §11 and names the configured download host.
+- [ ] No page claims out-of-scope features (app SPEC §6) or contradicts the delete rules (Cancel default, every delete confirms, shared simulators kept).
+- [ ] Copy rules: curly quotes, `…`, `▸`, `<kbd>` glyphs; no straight quotes in rendered prose.
+- [ ] Keyboard-only pass: skip link, nav `<details>` menu, FAQ, filter, copy buttons; visible focus.
+- [ ] VoiceOver (Safari) pass on home, a help article and releases.
+- [ ] Mobile 390 and 320: no horizontal scroll; nav menu works without JS.
+- [ ] JS disabled: everything readable; commands selectable; releases list shows all.
+- [ ] `public/CNAME` is `stewed.app`; sitemap and robots present; OG tags render (check with a card validator after go-live).
+
+---
+
+## 23. Non-goals (v1)
+
+- Analytics of any kind (a config switch exists, off).
+- Help search (no Pagefind).
+- Localisation (English only).
+- SEO article collections or a blog.
+- Email capture, newsletters, forms, accounts or any backend.
+- Hosting the binaries on this site (unless chosen in §24).
+- Sparkle delta updates, critical updates, phased rollouts or informational updates.
+- A Mac App Store badge (Stewed isn’t on the App Store).
+- A theme toggle (system appearance only).
+- Describing app features outside the app SPEC’s v1 scope.
+
+---
+
+## 24. Open questions
+
+Resolved since the design README: Homebrew tap (`brightdigit/homebrew-tap`, `brightdigit/tap/stewed`); appcast host (this site); emails (`support@stewed.app` only, no `press@`); analytics (none); Sparkle system profiling (off); terms (plain-language, BrightDigit, LLC, Michigan; reviewed in the PR); help search (dropped in v1).
+
+Still open. None of them blocks the build; the site’s design doesn’t depend on the answers:
+
+1. **Where the DMG/zip binaries are hosted.** Options and trade-offs:
+   - *GitHub Release assets on brightdigit/Stewed*: free, already part of the release flow, but needs brightdigit/Stewed public, and downloads redirect to `objects.githubusercontent.com` / `release-assets.githubusercontent.com` (both hostnames would need listing in `DOWNLOAD_HOSTS`).
+   - *This website repo (GitHub Pages)*: same origin as the appcast, but every build bloats the site repo; Git LFS files aren’t served by Pages, so binaries must be plain files under GitHub’s 100 MB file limit and the 1 GB Pages size guidance.
+   - *A CDN or object storage* (S3/R2/Bunny…): clean URLs and no repo bloat, but a new account, cost and credentials in the release job.
+   The site only needs the answer for `DOWNLOAD_HOSTS` and the privacy page.
+2. **Delete-sheet simulator count.** The interim screenshot says “Also delete the 5 simulators”, which conflicts with the shared-simulator rule. Needs the app mockup and SPEC §4.2 fixed (issue in brightdigit/Stewed), then a re-render.
+3. **Coming-soon CTA destination.** “Follow BrightDigit for news” → brightdigit.com. A newsletter, Mastodon or the GitHub repo might be better. Rarely matters, since the site launches in beta.
+4. **Trademark note.** Is a “Stewed and the Stewed icon are trademarks of BrightDigit” line wanted in the footer, or only in the terms?
+5. **Release-notes source in the release job.** Where the Markdown in `notes` comes from (GitHub Release body, a changelog file, or the PR description). The site only needs non-empty Markdown.
+6. **Feed length.** The appcast lists every release. If it grows large, should it keep only the newest N per channel? (It must always keep the newest of each channel.)
+7. **`/help/install` in the app.** The app has no button for it yet. Should Settings ▸ Include beta updates or the About window link to it?

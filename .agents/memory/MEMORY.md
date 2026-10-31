@@ -1,0 +1,18 @@
+# Project Memory
+
+This directory is the memory store for this project. It **replaces any native or global agent memory** (for example Claude Code’s `~/.claude/projects/<project>/memory/`, Cursor “memories”, or similar). Project memories go here so they’re versioned and visible to the maintainer and every other agent.
+
+Convention:
+- One markdown file per fact worth remembering: decisions, constraints, gotchas, and context you can’t derive from the code, `.agents/WEBSITE.md` or git history.
+- Give each file a short kebab-case name and add a one-line entry to the index below: `- [Title](file.md) — one-line hook`.
+- Use absolute dates.
+- If a memory turns out to be wrong or stale, update or delete the file and its index line.
+- Corrections and always/never directives from the maintainer go in `.agents/agent-notes.md`, not here.
+
+## Index
+
+- [Reference sites](reference-sites.md) — atleast.app is the stack/CI/layout reference; month.bar gave hero order, ContentLayout, LaunchBanner, press kit and 404
+- [releases.json and the appcast](releases-appcast-contract.md) — Stewed’s release CI appends one entry per beta and stable build; the site derives /appcast.xml, /releases and the CTA; URLs are opaque
+- [Help URL contract](help-url-contract.md) — the app hard-codes 11 `/help` paths plus `#cant-delete`; check-links enforces them
+- [Stale app mockups](stale-app-mockups.md) — exported Stewed PNGs 01/03/09/10 show a removed “Don’t ask again”; designer re-rendered from .dc.html; delete sheet still says “5 simulators”
+- [Go-live plan](go-live-plan.md) — both repos public, REPO_PUBLIC on, Pages + DNS, real release data replaces the sample, SUFeedURL check
