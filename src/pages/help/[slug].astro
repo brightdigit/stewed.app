@@ -1,0 +1,20 @@
+---
+// Renders each help article (src/content/help/*.md(x)) with HelpLayout
+// (WEBSITE.md §9.3). The help issue may extend this file (JSON-LD, Related links,
+// “Suggest an edit”), but the route must keep producing every APP_HELP_URLS path.
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import HelpLayout from '../../layouts/HelpLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const articles = await getCollection('help');
+  return articles.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<HelpLayout entry={entry} headings={headings}>
+  <Content />
+</HelpLayout>
