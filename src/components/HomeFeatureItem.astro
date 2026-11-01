@@ -1,0 +1,9 @@
+---
+// One checked bullet in a FeatureRow list.
+import HomeIcon from './HomeIcon.astro';
+---
+
+<li class="flex gap-2.5 text-[15.5px] text-text-2">
+  <HomeIcon name="check" class="mt-0.5 size-[18px] text-accent-text" />
+  <span><slot /></span>
+</li>
