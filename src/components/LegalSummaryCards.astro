@@ -1,0 +1,58 @@
+---
+// The three summary cards at the top of /privacy (WEBSITE.md §11.2, design 07-privacy).
+// Not part of .prose flow styling: it lays out its own grid.
+const cards = [
+  {
+    title: 'No tracking',
+    body: 'No analytics, ads or crash reporters, in the app or on this site.',
+    tone: 'bg-[rgb(40_167_69/0.12)] text-dot-green',
+    icon: '<path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-2.5Z"/><path d="m9 12 2 2 4-4"/>',
+  },
+  {
+    title: 'iCloud reads only',
+    body: 'Stewed reads public release data. It never writes to your iCloud.',
+    tone: 'bg-badge-bg text-bp-link',
+    icon: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5Z"/>',
+  },
+  {
+    title: 'Your Mac stays yours',
+    body: 'Runtime and simulator lists never leave your Mac.',
+    tone: 'bg-accent-soft text-accent-text',
+    icon: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>',
+  },
+];
+---
+
+<ul class="legal-summary not-prose mb-12 grid list-none gap-3.5 p-0 min-[820px]:grid-cols-3" role="list">
+  {
+    cards.map((card) => (
+      <li class="m-0 rounded-[14px] border border-border-soft bg-surface px-[18px] pt-[18px] pb-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+        <span class:list={['mb-3 flex size-[34px] items-center justify-center rounded-[9px]', card.tone]} aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            class="size-[19px]"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            set:html={card.icon}
+          />
+        </span>
+        <strong class="mb-1 block text-base tracking-[-0.01em] text-text">{card.title}</strong>
+        <span class="block text-[14.5px] leading-[1.45] text-muted">{card.body}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* .prose sets list markers, indents and li spacing; the cards opt out. */
+  .legal-summary {
+    padding-left: 0;
+    list-style: none;
+  }
+  .legal-summary > li + li {
+    margin-top: 0;
+  }
+</style>
