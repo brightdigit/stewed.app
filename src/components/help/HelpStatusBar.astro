@@ -1,0 +1,19 @@
+---
+// An illustration of the app's status bar after a delete (design 05):
+// a green check, the message, and a Done button drawn as text (not a control).
+export interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+---
+
+<div class="my-3.5 flex items-center gap-2.5 rounded-[10px] border border-border-soft bg-bg-alt px-3.5 py-2.5 text-[14.5px] text-text-2">
+  <span aria-hidden="true" class="flex size-[18px] flex-none items-center justify-center rounded-full bg-dot-green text-white">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="size-3">
+      <path d="M5 12.5 10 17 19 7.5" />
+    </svg>
+  </span>
+  <span class="min-w-0">{message}</span>
+  <span aria-hidden="true" class="ml-auto rounded-md bg-surface px-3 py-[3px] text-[13px] text-text shadow-[inset_0_0_0_1px_var(--color-border)]">Done</span>
+</div>

@@ -1,0 +1,23 @@
+---
+// A term/description list (design 05 “kv”): right-aligned terms beside their
+// descriptions on wide screens, stacked on narrow ones.
+//
+//   <HelpTerms items={[{ term: 'The list', description: '…' }]} />
+// Descriptions may contain inline HTML (trusted, authored in this repo).
+export interface Props {
+  items: ReadonlyArray<{ term: string; description: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="help-terms my-[18px] grid grid-cols-1 gap-x-[18px] gap-y-0.5 text-[15.5px] min-[640px]:grid-cols-[auto_1fr] min-[640px]:gap-y-2.5">
+  {
+    items.map((item) => (
+      <>
+        <dt class="mt-2 text-muted min-[640px]:mt-0 min-[640px]:text-right min-[640px]:whitespace-nowrap">{item.term}</dt>
+        <dd class="text-text-2" set:html={item.description} />
+      </>
+    ))
+  }
+</dl>
