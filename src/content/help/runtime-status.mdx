@@ -43,7 +43,7 @@ Only the two orange “installed” statuses are selected by <span class="menu-p
 ## The rules
 
 - **Same platform, same version.** Stewed compares a beta only with runtimes of the same platform and the same `X.Y` version. An iOS final doesn’t affect a watchOS beta.
-- **Installed on this Mac.** A beta is superseded only when a newer beta or the final of its version is installed on this Mac. It doesn’t matter whether that newer runtime can be deleted itself, so a final bundled with Xcode still counts.
+- **Installed on this Mac.** A beta is superseded only when a newer beta or the final of the same version is installed on this Mac. It doesn’t matter whether that newer runtime can be deleted itself, so a final bundled with Xcode still counts.
 - **Release data alone never supersedes a beta.** Knowing that a final exists isn’t enough, because you might still need the beta until the final is on your Mac.
 - **A later version never supersedes an earlier one.** A 27.2 beta doesn’t replace a 27.1 beta. They’re different runtimes, and projects can need either.
 - **Versions compare as numbers**, part by part, so 27.9 comes before 27.10.

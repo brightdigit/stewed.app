@@ -9,18 +9,19 @@ related: [/releases, icloud, xcode]
 
 import HelpInShort from '../../components/help/HelpInShort.astro';
 import HelpInstallChannels from '../../components/help/HelpInstallChannels.astro';
+import { MIN_MACOS } from '../../config';
 
 <HelpInShort>
 
-- Stewed needs macOS 27 or later, a full copy of Xcode, and a signed-in iCloud account.
-- Updates arrive on their own through Sparkle. Betas are opt-in.
+- Stewed needs macOS {MIN_MACOS} or later, a full copy of Xcode, and a signed-in iCloud account.
+- Updates come through Sparkle. Betas are opt-in.
 - Stewed isn’t in the Mac App Store, because it runs `xcrun simctl`, which a sandboxed app can’t.
 
 </HelpInShort>
 
 ## Requirements
 
-- macOS 27 or later.
+- macOS {MIN_MACOS} or later.
 - A full copy of Xcode. The Command Line Tools on their own aren’t enough. [Xcode and the Command Line Tools](/help/xcode)
 - A signed-in iCloud account. [Why Stewed needs iCloud](/help/icloud)
 
@@ -30,7 +31,7 @@ import HelpInstallChannels from '../../components/help/HelpInstallChannels.astro
 
 ## Updates
 
-Stewed checks for updates on its own with Sparkle. To check now, choose <span class="menu-path">Stewed ▸ Check for Updates…</span>.
+Stewed updates through Sparkle. To check for a new version, choose <span class="menu-path">Stewed ▸ Check for Updates…</span>.
 
 Every release is listed in the [release notes](/releases).
 
