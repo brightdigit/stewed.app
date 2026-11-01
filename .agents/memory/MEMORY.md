@@ -18,3 +18,4 @@ Convention:
 - [Go-live plan](go-live-plan.md) — both repos public, REPO_PUBLIC on, Pages + DNS, real release data replaces the sample, SUFeedURL check
 - [Toolchain pins](toolchain-pins.md) — exact npm pins, TypeScript 6 (not 7) for @astrojs/check, Makefile falls back to npm without mise, running lhci with Playwright Chromium
 - [Accessibility gotchas](a11y-gotchas.md) — underline links in running text (red fails link-in-text-block), no aria-label on <kbd>, 404 exempt from the SEO budget
+- [Release-state fixtures](release-state-fixtures.md) — fixtures for released/comingSoon, swap one over releases.json to preview a state; `*` prefixes in check-links.allow
