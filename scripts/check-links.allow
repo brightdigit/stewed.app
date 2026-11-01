@@ -2,6 +2,3 @@
 # Use only for a page that lands in a later PR, and remove the line when it does.
 # The app's help URLs (APP_HELP_URLS in src/config.ts) can never be listed here.
 
-# Issue #2: /appcast.xml links each release's notes page, /releases/{tag}/, which
-# issue #5 adds (src/pages/releases/[tag].astro). Remove this line in #5.
-/releases/v*
