@@ -29,6 +29,7 @@ const legal = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().max(160),
+    lede: z.string().optional(), // shown under the h1 by ContentLayout
     updated: z.coerce.date(),
   }),
 });

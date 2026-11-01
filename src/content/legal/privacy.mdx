@@ -1,0 +1,68 @@
+---
+# WEBSITE.md §11. Every statement must match the app's real network surface and this
+# site. If the app or site changes (analytics, a new service, a different download
+# host), this page changes in the same PR or release (R11.7). Download hosts come from
+# DOWNLOAD_HOSTS in src/config.ts; never name one here by hand.
+title: "Privacy Policy"
+description: "Stewed doesn’t track you. iCloud is used only to read public release data, and your runtime and simulator lists never leave your Mac."
+lede: "Stewed doesn’t track you. iCloud is used only to read public release data."
+updated: 2026-11-01
+---
+
+import { COMPANY_LEGAL_NAME, REPO_PUBLIC, SITE_REPO_URL, SUPPORT_EMAIL } from '../../config';
+import { APPLE_PRIVACY_URL, GITHUB_PRIVACY_URL, HOMEBREW_ANALYTICS_URL, SPARKLE_URL } from '../../lib/legal';
+import LegalSummaryCards from '../../components/LegalSummaryCards.astro';
+import LegalServicesTable from '../../components/LegalServicesTable.astro';
+import LegalDownloadHosts from '../../components/LegalDownloadHosts.astro';
+
+<LegalSummaryCards />
+
+Stewed is made by {COMPANY_LEGAL_NAME}. This policy covers the Stewed app for Mac and this website, stewed.app. It’s short because Stewed collects nothing about you.
+
+## What Stewed reads on your Mac
+
+To list your runtimes and simulators, Stewed runs Xcode’s `xcrun simctl` and reads the Xcode settings it needs. That information is shown to you and stays on your Mac. Stewed doesn’t send it anywhere.
+
+Stewed keeps a cache of release data in its Application Support folder, so it can work offline. Deleting Stewed and that folder removes it.
+
+Stewed has no analytics, ads or crash-reporting code.
+
+## iCloud
+
+Stewed needs you to be signed in to iCloud. Here’s exactly why, and what it does with that:
+
+- Release data, such as which Xcode shipped a runtime and when a final was released, is stored in a **public CloudKit database** run by BrightDigit. Only signed-in iCloud users can read it.
+- Stewed checks that you’re signed in, then **reads** those public records. It doesn’t write anything to your iCloud, and it doesn’t ask CloudKit for your name, email address or contacts.
+- Apple handles your sign-in. Apple’s own <a href={APPLE_PRIVACY_URL}>privacy policy</a> covers your Apple Account.
+
+The public data is about Apple’s software releases. It contains nothing about you or your Mac.
+
+## Updates
+
+Stewed uses <a href={SPARKLE_URL}>Sparkle</a> to check for updates. When it checks, it downloads the update feed from `stewed.app/appcast.xml`. Like any web request, this shows the host your IP address and the version of Stewed you’re running. Stewed doesn’t send a system profile with it.
+
+Stewed itself, and its updates, download from <LegalDownloadHosts />. That request also shows the host your IP address.
+
+If you install with Homebrew, Homebrew’s own <a href={HOMEBREW_ANALYTICS_URL}>analytics policy</a> applies to Homebrew.
+
+## This website
+
+stewed.app has no analytics, cookies, ads or embedded third-party content. It’s hosted on GitHub Pages, and GitHub may keep server logs, such as IP addresses, for security. See <a href={GITHUB_PRIVACY_URL}>GitHub’s privacy statement</a>.
+
+## Services involved
+
+<LegalServicesTable />
+
+We don’t sell or share data, because we don’t have any.
+
+## Changes
+
+{REPO_PUBLIC ? (
+  <p>If this policy changes, we’ll update this page and the date at the top. The history of this page is public on <a href={`${SITE_REPO_URL}/commits/main/src/content/legal/privacy.mdx`}>GitHub</a>.</p>
+) : (
+  <p>If this policy changes, we’ll update this page and the date at the top.</p>
+)}
+
+## Contact
+
+Questions about privacy? Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
