@@ -9,6 +9,7 @@
 //   The app hard-codes these, so they can never be allow-listed.
 // - Once src/pages/appcast.xml.ts exists, checks dist/appcast.xml exists and
 //   every /releases/<tag>/ page it links to exists.
+// - Checks every REQUIRED_FILES build output exists in dist/ (press-kit zip).
 // - scripts/check-links.allow lists temporary exceptions (one path per line).
 //
 // Usage: make check-links  (after make build)
@@ -122,6 +123,14 @@ for (const [key, sources] of [...broken].sort()) {
 for (const url of appHelpUrls) {
   const problem = problemWith(normalizePath(url), fragmentOf(url));
   if (problem) failures.push(`${url} — ${problem} (app help URL from APP_HELP_URLS; it must never 404)`);
+}
+
+// Build outputs that must exist even if no page links to them yet.
+const REQUIRED_FILES = [
+  '/downloads/stewed-press-kit.zip', // scripts/generate-press-kit-zip.js (prebuild), WEBSITE.md §15
+];
+for (const path of REQUIRED_FILES) {
+  if (!fileFor(path)) failures.push(`${path} — not in dist/ (required build output)`);
 }
 
 // 3. The appcast and its release-notes pages, once the endpoint exists (issue #2).
