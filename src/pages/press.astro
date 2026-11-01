@@ -16,7 +16,7 @@ import {
   SITE_URL,
   SUPPORT_EMAIL,
 } from '../config';
-import { getReleaseState } from '../lib/releases';
+import { getReleases, getReleaseState } from '../lib/releases';
 import { latestVersionLabel, releaseDateLabel } from '../lib/press';
 import {
   PRESS_ABOUT,
@@ -32,9 +32,8 @@ import {
 } from '../lib/press-kit.js';
 
 const releaseState = getReleaseState();
-// TODO(#2): pass every release (loadReleases()) so “Release date” is the first
-// stable's date, not the latest stable's.
-const knownReleases = [releaseState.latestStable, releaseState.latestBeta].filter((r) => r !== null);
+// Every release, so “Release date” is the first stable’s date, not the latest stable’s.
+const knownReleases = getReleases();
 
 const [developer, founder, platform, price, license, website, source] = staticFacts({
   companyName: COMPANY_NAME,

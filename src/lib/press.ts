@@ -1,14 +1,10 @@
 // Press-kit fact-sheet values derived from the release state (WEBSITE.md §15).
 // Pure; tested in press.test.ts.
-import type { Release, ReleaseState } from './releases';
+import { releaseVersionLabel, type Release, type ReleaseState } from './releases';
 import { formatLongDate } from './help';
 
-/** “Stewed 1.0.0”, or “1.0.0 beta 2” for a beta. */
-export function versionLabel(release: Release): string {
-  return release.channel === 'beta' && release.betaNumber !== undefined
-    ? `${release.version} beta ${release.betaNumber}`
-    : release.version;
-}
+/** “1.0.0”, or “1.0.0 beta 2” for a beta (same as releases.ts’s releaseVersionLabel). */
+export const versionLabel = releaseVersionLabel;
 
 /**
  * Fact-sheet “Release date”: “To be announced” before any release, “In public beta”
