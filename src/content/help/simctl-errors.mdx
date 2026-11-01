@@ -1,13 +1,60 @@
 ---
-# STUB (issue #1). The help issue replaces this file with the real article (WEBSITE.md §9.5).
 title: "When a delete fails"
-description: "What Stewed shows when simctl can’t delete a runtime or simulator, and what to try next."
+description: "Read what simctl reported, and fix the common causes, like a booted simulator."
 topic: troubleshooting
 order: 1
 opensFrom: "the alert when a delete fails"
 updated: 2026-11-01
+related: [deleting-runtimes, simulators, /support]
 ---
 
-## Coming soon
+import HelpInShort from '../../components/help/HelpInShort.astro';
+import HelpTerms from '../../components/help/HelpTerms.astro';
 
-This article is being written. Until it’s ready, see [Support](/support).
+<HelpInShort>
+
+- One failure doesn’t stop the rest. The alert names the runtime that failed and says what still worked.
+- If a simulator couldn’t be shut down, click **Shut Down & Retry**.
+- If it keeps failing, contact support with exactly what `simctl` reported.
+
+</HelpInShort>
+
+## How Stewed deletes
+
+Stewed deletes with Xcode’s own `simctl` tool. It runs `simctl` once for each runtime and each simulator, so if one of them fails, Stewed still deletes the rest.
+
+Before it deletes a runtime, Stewed shuts down any simulator that’s running on it.
+
+## What the alert shows
+
+When something can’t be deleted, Stewed shows an alert:
+
+<HelpTerms
+  items={[
+    { term: 'Title', description: 'The runtime that couldn’t be deleted.' },
+    { term: 'Message', description: 'What still worked, for example “The other 3 runtimes were deleted.”' },
+    { term: 'simctl reported', description: 'Exactly what <code>simctl</code> reported, in a monospaced box.' },
+    { term: 'Buttons', description: '<strong>Help</strong> opens this page. A button that fixes the problem appears when there is one. <strong>OK</strong> is the default.' },
+  ]}
+/>
+
+The runtimes and simulators that were deleted are gone from the list. The one that failed stays, so you can try again.
+
+## A booted simulator
+
+Stewed shuts down running simulators before it deletes their runtime. If shutting one down fails, Stewed doesn’t delete the runtimes that simulator uses, and the alert offers **Shut Down & Retry**.
+
+**Shut Down & Retry** shuts the simulator down again, then retries only the runtimes that failed. Runtimes that were already deleted aren’t touched.
+
+## Other causes
+
+The message comes from `simctl`, and it changes between Xcode versions, so Stewed shows it exactly as `simctl` reported it. The usual causes are:
+
+- **The runtime is in use.** Quit Simulator, and any app or test that’s running a simulator, then delete again.
+- **The runtime changed while Stewed was deleting it**, for example because Xcode was installing or updating runtimes at the same time. Wait for Xcode to finish, then try again.
+
+If it still fails, restart your Mac and try once more.
+
+## Getting help
+
+If a delete keeps failing, [contact support](/support). Include the runtime’s name and build, your Xcode version, and exactly what `simctl` reported in the alert.

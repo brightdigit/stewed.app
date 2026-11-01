@@ -1,13 +1,58 @@
 ---
-# STUB (issue #1). The help issue replaces this file with the real article (WEBSITE.md §9.5).
 title: "Why Stewed needs iCloud"
-description: "Stewed reads public release data from BrightDigit’s CloudKit database, which needs a signed-in iCloud account."
+description: "Release data comes from a public CloudKit database that only signed-in iCloud users can read."
 topic: getting-started
 order: 2
 opensFrom: "the Sign In to iCloud screen"
 updated: 2026-11-01
+related: [release-data, xcode, /privacy]
 ---
 
-## Coming soon
+import HelpInShort from '../../components/help/HelpInShort.astro';
+import HelpSteps from '../../components/help/HelpSteps.astro';
 
-This article is being written. Until it’s ready, see [Support](/support).
+<HelpInShort>
+
+- Stewed reads public release data from a CloudKit database. Only signed-in iCloud users can read it.
+- Stewed needs a signed-in iCloud account for everything, including deleting runtimes.
+- It never writes to your iCloud, and it doesn’t ask for your name, email or contacts.
+
+</HelpInShort>
+
+## What Stewed uses iCloud for
+
+Stewed reads **release data** from a public CloudKit database run by BrightDigit: which Xcode shipped a runtime, when a final release came out, and what replaced it. That’s how it can tell you, for example, that the final release of a beta is available.
+
+Only signed-in iCloud users can read that database. That keeps out anonymous abuse, and it means no key or password has to ship inside the app.
+
+## What you see when you’re not signed in
+
+Stewed needs a signed-in iCloud account for the whole app, including deleting runtimes. Until you sign in, it shows a **Sign In to iCloud** screen and nothing else.
+
+If Xcode isn’t installed, you see **Xcode Is Required** first, because Stewed can’t do anything without Xcode. After you install Xcode, you see the iCloud screen. [Xcode and the Command Line Tools](/help/xcode)
+
+## What Stewed does with your account
+
+Stewed checks that you’re signed in, then reads public records. That’s all:
+
+- It never writes to your iCloud.
+- It doesn’t ask for your name, email or contacts.
+
+The [Privacy Policy](/privacy) has the details.
+
+## Signing in
+
+<HelpSteps>
+
+1. On the Sign In to iCloud screen, click **Open System Settings**.
+2. Sign in to your Apple Account.
+
+</HelpSteps>
+
+Stewed notices the change on its own and opens its main window. You don’t need to relaunch it.
+
+The message on the screen depends on why iCloud isn’t available:
+
+- **No account.** Sign in to an Apple Account in System Settings.
+- **iCloud is restricted**, for example by Screen Time or by a management profile from your organization. Whoever set the restriction can lift it.
+- **iCloud is temporarily unavailable.** Wait a moment. Stewed checks again on its own.
