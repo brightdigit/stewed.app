@@ -1,0 +1,112 @@
+---
+// Open source (WEBSITE.md §10.6). GitHub links only when REPO_PUBLIC (R4.3). The
+// terminal panel shows the Homebrew install only in the released state (R7.3);
+// there’s no “build it yourself” block (§5.6.5).
+import { APP_REPO_URL, HOMEBREW, REPO_PUBLIC } from '../config';
+import { CONTAINER, EYEBROW, SECTION_H2, SECTION_PAD, WINDOW_SHADOW } from '../lib/home-classes';
+import type { ReleaseState } from '../lib/releases';
+
+export interface Props {
+  state: ReleaseState['state'];
+}
+
+const { state } = Astro.props;
+const showTerminal = state === 'released';
+
+const deps = [
+  {
+    name: 'SimulatorServices',
+    href: 'https://github.com/brightdigit/SimulatorServices',
+    text: 'The Swift package Stewed uses to run',
+    code: 'simctl',
+  },
+  {
+    name: 'BushelCloud',
+    href: 'https://github.com/brightdigit/BushelCloud',
+    text: 'Syncs Apple’s release data into the public CloudKit database.',
+  },
+];
+
+const secondaryButton =
+  'inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-surface px-5 text-base font-semibold text-text no-underline shadow-[inset_0_0_0_1px_var(--color-border)] hover:bg-bg-alt';
+---
+
+<section id="open-source" aria-labelledby="open-source-title" class={SECTION_PAD}>
+  <div
+    class:list={[
+      CONTAINER,
+      'grid items-center gap-9',
+      showTerminal ? 'min-[820px]:grid-cols-2 min-[820px]:gap-16' : 'max-w-3xl! text-center',
+    ]}
+  >
+    <div class="min-w-0">
+      <p class={EYEBROW}>Open source</p>
+      <h2 id="open-source-title" class={SECTION_H2}>Free, and MIT licensed.</h2>
+      <p class="mt-4 text-[17px] leading-[1.55] text-muted min-[820px]:text-lg">
+        {
+          REPO_PUBLIC
+            ? 'Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.'
+            : 'Stewed is MIT licensed. The source is coming soon.'
+        }
+      </p>
+      <ul class:list={['mt-[22px] grid gap-2.5 text-left', !showTerminal && 'mx-auto w-fit']}>
+        {
+          deps.map((dep) => (
+            <li class="flex flex-col gap-0.5 text-[15px] text-text-2 min-[820px]:flex-row min-[820px]:items-baseline min-[820px]:gap-3">
+              <a href={dep.href} class="font-semibold underline decoration-current/40 decoration-1 underline-offset-[0.18em] hover:decoration-current min-[820px]:min-w-40">
+                {dep.name}
+              </a>
+              <span>
+                {dep.text}
+                {dep.code && (
+                  <>
+                    {' '}
+                    <code class="text-[0.88em]">{dep.code}</code>.
+                  </>
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        REPO_PUBLIC && (
+          <div class:list={['mt-7 flex flex-wrap gap-3', !showTerminal && 'justify-center']}>
+            <a href={APP_REPO_URL} class={secondaryButton}>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="size-[18px]">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+              </svg>
+              View on GitHub
+            </a>
+            <a href={`${APP_REPO_URL}/issues`} class={secondaryButton}>
+              Report an issue
+            </a>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      showTerminal && (
+        <figure
+          class:list={[
+            'min-w-0 overflow-hidden rounded-[14px] bg-[#0E1117] font-mono text-[13.5px] text-[#E6E8EE]',
+            WINDOW_SHADOW,
+          ]}
+        >
+          <div aria-hidden="true" class="flex gap-[7px] border-b border-[#262B35] bg-[#191D25] px-3.5 py-3">
+            <i class="size-[11px] rounded-full bg-[#FF5F57]" />
+            <i class="size-[11px] rounded-full bg-[#FEBC2E]" />
+            <i class="size-[11px] rounded-full bg-[#28C840]" />
+          </div>
+          <figcaption class="sr-only">Installing Stewed with Homebrew</figcaption>
+          <pre class="m-0 px-5 pt-[18px] pb-[22px] leading-[1.75] break-all whitespace-pre-wrap"><span class="text-[#8B949E]"># Install with Homebrew</span>
+<span class="text-[#FF7B72] select-none">$ </span>{HOMEBREW.install}
+<span class="text-[#7EE29A]">==&gt;</span> Installing Cask stewed
+<span class="text-[#7EE29A]">==&gt;</span> Moving App 'Stewed.app' to '/Applications/Stewed.app'
+<span class="text-[#7EE29A]">🍺</span>  stewed was successfully installed!</pre>
+        </figure>
+      )
+    }
+  </div>
+</section>

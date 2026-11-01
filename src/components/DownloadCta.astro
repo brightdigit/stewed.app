@@ -1,0 +1,96 @@
+---
+// The download CTA for the current release state (WEBSITE.md §5.5, §7.3): the
+// primary button and what sits beside it. Used in the home hero (inside the
+// `#download` block) and again in the closing section.
+//
+//   comingSoon  disabled “Not available yet” + “Follow BrightDigit for news”
+//   beta        “Download the Beta” → latestBeta.dmg.url + Include beta updates note
+//   released    “Download for Mac” → latestStable.dmg.url + Homebrew CommandBox
+//
+// `betaNote={false}` drops the beta note (the closing section; the hero keeps it).
+import CommandBox from './CommandBox.astro';
+import HomeIcon from './HomeIcon.astro';
+import type { DownloadCtaModel } from '../lib/home';
+
+export interface Props {
+  cta: DownloadCtaModel;
+  betaNote?: boolean;
+  class?: string;
+}
+
+const { cta, betaNote = true, class: className } = Astro.props;
+const { primary, beside } = cta;
+
+const bigButton =
+  'inline-flex h-14 items-center justify-center gap-2.5 rounded-[14px] px-[26px] text-lg font-semibold whitespace-nowrap no-underline';
+---
+
+<div
+  class:list={[
+    'flex flex-col items-stretch justify-center gap-3 min-[820px]:flex-row min-[820px]:flex-wrap min-[820px]:items-center min-[820px]:gap-3.5',
+    className,
+  ]}
+>
+  {
+    primary.kind === 'download' ? (
+      <a
+        href={primary.href}
+        class:list={[
+          bigButton,
+          'bg-accent text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(143_33_27/0.35)] transition-colors hover:bg-accent-hover',
+        ]}
+      >
+        <HomeIcon name="download" class="size-[18px]" />
+        <span class="flex flex-col items-start leading-[1.15]">
+          {primary.label}
+          <small class="text-[12.5px] font-medium tracking-normal opacity-90">{primary.sub}</small>
+        </span>
+      </a>
+    ) : (
+      <span
+        aria-disabled="true"
+        class:list={[bigButton, 'cursor-default bg-bg-alt text-muted shadow-[inset_0_0_0_1px_var(--color-border)]']}
+      >
+        <HomeIcon name="download" class="size-[18px]" />
+        <span class="flex flex-col items-start leading-[1.15]">
+          {primary.label}
+          <small class="text-[12.5px] font-medium tracking-normal">{primary.sub}</small>
+        </span>
+      </span>
+    )
+  }
+
+  {
+    beside.kind === 'news' && (
+      <a
+        href={beside.href}
+        class:list={[bigButton, 'bg-surface text-text shadow-[inset_0_0_0_1px_var(--color-border)] hover:bg-bg-alt']}
+      >
+        {beside.label}
+        <HomeIcon name="chevron" class="size-[18px]" />
+      </a>
+    )
+  }
+
+  {
+    beside.kind === 'betaNote' && betaNote && (
+      <p class="flex gap-3 rounded-xl border border-border-soft bg-bg-alt px-[18px] py-4 text-left text-sm leading-normal text-text-2 min-[820px]:max-w-[440px]">
+        <HomeIcon name="info" class="mt-px size-5 text-bp-link" />
+        <span>
+          Homebrew arrives with 1.0. To get each new beta, turn on{' '}
+          <span class="menu-path">Stewed ▸ Settings… ▸ Include beta updates</span>.
+        </span>
+      </p>
+    )
+  }
+
+  {
+    beside.kind === 'homebrew' && (
+      <CommandBox
+        command={beside.command}
+        copyLabel="Copy the Homebrew command"
+        class="w-full min-[820px]:w-[500px]"
+      />
+    )
+  }
+</div>

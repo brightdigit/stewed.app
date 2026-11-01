@@ -1,0 +1,122 @@
+---
+// Features (WEBSITE.md §10.4): two FeatureRows and six cards. Copy as designed,
+// all within the app SPEC’s v1 scope. The delete screenshot still shows “Also
+// delete the 5 simulators”; it’s an interim image, and the copy never quotes a
+// count (§5.6.10).
+import FeatureRow from './FeatureRow.astro';
+import HomeFeatureItem from './HomeFeatureItem.astro';
+import HomeIcon, { type IconName } from './HomeIcon.astro';
+import HomeScreenshot from './HomeScreenshot.astro';
+import Kbd from './Kbd.astro';
+import { CARD, CONTAINER, EYEBROW, GLYPH, LEDE, SECTION_H2, SECTION_PAD, WINDOW_SHADOW } from '../lib/home-classes';
+import deleteLight from '../assets/home/delete-light.png';
+import deleteDark from '../assets/home/delete-dark.png';
+import simulatorsMenu from '../assets/home/simulators-context-menu.png';
+
+const cards: Array<{ icon: IconName; title: string }> = [
+  { icon: 'table', title: 'Runtimes at a glance' },
+  { icon: 'checkCircle', title: 'Superseded detection' },
+  { icon: 'book', title: 'The whole story' },
+  { icon: 'clipboard', title: 'Copy and export' },
+  { icon: 'refresh', title: 'Stays current' },
+  { icon: 'keyboard', title: 'Made for the Mac' },
+];
+---
+
+<section id="features" aria-labelledby="features-title" class={SECTION_PAD}>
+  <div class={CONTAINER}>
+    <div class="text-center">
+      <p class={EYEBROW}>Features</p>
+      <h2 id="features-title" class={SECTION_H2}>A Mac app for a messy folder.</h2>
+      <p class:list={[LEDE, 'mx-auto']}>
+        Stewed is a front end for <code class="text-[0.88em]">simctl</code>. It shows what’s installed, what it costs in
+        disk space, and what you can let go.
+      </p>
+    </div>
+
+    <FeatureRow title="Every delete is confirmed.">
+      <Fragment slot="intro">
+        Deleting a runtime can’t be undone, so Stewed always asks first, and <b class="font-semibold text-text"
+          >Cancel</b
+        > is the default button. There’s no “Don’t ask again”.
+      </Fragment>
+      <HomeFeatureItem>Lists each runtime with its build and size, and the total you’ll free.</HomeFeatureItem>
+      <HomeFeatureItem>Also deletes the simulators that only those runtimes could run.</HomeFeatureItem>
+      <HomeFeatureItem>Warns you when a booted simulator will be shut down first.</HomeFeatureItem>
+      <HomeFeatureItem>
+        Reminds you that runtimes can be downloaded again from <span class="menu-path"
+          >Xcode ▸ Settings ▸ Components</span
+        >.
+      </HomeFeatureItem>
+      <Fragment slot="media">
+        <HomeScreenshot
+          light={deleteLight}
+          dark={deleteDark}
+          width={440}
+          widths={[440, 840]}
+          sizes="(min-width: 440px) 440px, calc(100vw - 32px)"
+          alt="Delete confirmation for two simulator runtimes, with Cancel as the default button."
+          class:list={['h-auto w-full max-w-[440px] rounded-xl', WINDOW_SHADOW]}
+        />
+      </Fragment>
+    </FeatureRow>
+
+    <FeatureRow title="Simulators, too." flip>
+      <Fragment slot="intro">
+        See every simulator grouped by runtime, with its state and how much data it holds. Simulators whose runtime is
+        gone are grouped at the bottom.
+      </Fragment>
+      <HomeFeatureItem>
+        Boot <Kbd keys="⌘B" /> and shut down <Kbd keys="⇧⌘B" /> from the menu bar.
+      </HomeFeatureItem>
+      <HomeFeatureItem>Erase contents, or delete simulators you no longer need.</HomeFeatureItem>
+      <HomeFeatureItem>Delete Unavailable… removes simulators that can’t boot.</HomeFeatureItem>
+      <Fragment slot="media">
+        <HomeScreenshot
+          light={simulatorsMenu}
+          width={620}
+          widths={[620, 1240, 1860]}
+          sizes="(min-width: 1152px) 620px, (min-width: 820px) 54vw, calc(100vw - 32px)"
+          alt="The Simulators screen with a context menu open on two selected simulators."
+          class:list={['h-auto w-full rounded-xl', WINDOW_SHADOW]}
+        />
+      </Fragment>
+    </FeatureRow>
+
+    <ul class="mt-14 grid gap-3.5 min-[820px]:mt-20 min-[820px]:grid-cols-3 min-[820px]:gap-5">
+      {
+        cards.map((card, index) => (
+          <li
+            class:list={[
+              CARD,
+              'grid min-w-0 grid-cols-[40px_1fr] gap-x-4 p-5 min-[820px]:block min-[820px]:p-6',
+            ]}
+          >
+            <div class:list={[GLYPH, 'row-span-2 min-[820px]:mb-4']}>
+              <HomeIcon name={card.icon} class="size-[22px]" />
+            </div>
+            <h3 class="mb-1.5 text-lg tracking-[-0.015em]">{card.title}</h3>
+            <p class="text-[15px] leading-normal text-muted">
+              {index === 0 && <>Name, build, status, simulators and size, grouped by platform. Sizes match Finder.</>}
+              {index === 1 && <>An info bar shows how much space superseded betas use. One click selects them.</>}
+              {index === 2 && <>The inspector shows where a runtime lives, which Xcode shipped it, and what replaced it.</>}
+              {index === 3 && (
+                <>
+                  <Kbd keys="⌘C" /> copies one line per row. <span class="menu-path">File ▸ Export List…</span> saves CSV
+                  or JSON. Drag rows out as text.
+                </>
+              )}
+              {index === 4 && (
+                <>
+                  Runtimes Xcode downloads in the background appear on their own. Release data refreshes automatically,
+                  and works offline from a cache.
+                </>
+              )}
+              {index === 5 && <>Full menus, keyboard shortcuts, Dark Mode and VoiceOver. One window, no clutter.</>}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
