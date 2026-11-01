@@ -20,3 +20,4 @@ Convention:
 - [Accessibility gotchas](a11y-gotchas.md) — underline links in running text (red fails link-in-text-block), no aria-label on <kbd>, 404 exempt from the SEO budget
 - [Release-state fixtures](release-state-fixtures.md) — fixtures for released/comingSoon, swap one over releases.json to preview a state; `*` prefixes in check-links.allow
 - [Releases pages](releases-pages.md) — notes rendering in lib/release-notes.ts; GitHub URLs can’t live in src/lib (guard test); filter hidden without JS; fixture-swap for screenshots
+- [Help MDX headings](help-mdx-headings.md) — JSX `<h2 id>` isn’t collected by Astro; `helpToc()` adds it to the TOC; `related` is validated by `resolveRelated()`

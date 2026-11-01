@@ -1,0 +1,84 @@
+---
+title: "Keyboard shortcuts"
+description: "Every menu command and its shortcut."
+topic: reference
+order: 1
+updated: 2026-11-01
+related: [copy-and-export, deleting-runtimes, simulators]
+---
+
+import Kbd from '../../components/Kbd.astro';
+import HelpInShort from '../../components/help/HelpInShort.astro';
+
+<HelpInShort>
+
+- Copy, Delete, and Show in Finder follow the list that has focus: runtimes or simulators.
+- Delete <Kbd keys="⌘⌫" /> always asks first. In the confirmation, Return cancels.
+- Select Superseded Betas <Kbd keys="⌥⌘B" /> selects every beta that’s safe to delete.
+
+</HelpInShort>
+
+## Stewed and File
+
+| Command | Shortcut |
+| --- | --- |
+| <span class="menu-path">Stewed ▸ Settings…</span> | <Kbd keys="⌘," /> |
+| <span class="menu-path">File ▸ Export List…</span> | <Kbd keys="⇧⌘E" /> |
+| <span class="menu-path">File ▸ Close Window</span> | <Kbd keys="⌘W" /> |
+
+## Edit
+
+| Command | Shortcut |
+| --- | --- |
+| Copy | <Kbd keys="⌘C" /> |
+| Copy Paths (runtimes) or Copy UDIDs (simulators) | <Kbd keys="⌥⌘C" /> |
+| Delete N Runtimes… or Delete N Simulators… (always asks first) | <Kbd keys="⌘⌫" /> |
+| Select All | <Kbd keys="⌘A" /> |
+| Find | <Kbd keys="⌘F" /> |
+
+Copy, Copy Paths or UDIDs, and Delete act on the list that has focus, and their names change to match.
+
+## View
+
+| Command | Shortcut |
+| --- | --- |
+| Hide or Show Sidebar | <Kbd keys="⌃⌘S" /> |
+| Hide or Show Inspector | <Kbd keys="⌥⌘I" /> |
+| Refresh | <Kbd keys="⌘R" /> |
+
+Refresh re-reads your runtimes and simulators and loads release data again.
+
+## Runtime and Simulator
+
+| Command | Shortcut |
+| --- | --- |
+| <span class="menu-path">Runtime ▸ Select Superseded Betas</span> | <Kbd keys="⌥⌘B" /> |
+| <span class="menu-path">Runtime ▸ Show in Finder</span> (runtimes) or Show Data in Finder (simulators) | <Kbd keys="⇧⌘R" /> |
+| <span class="menu-path">Simulator ▸ Boot</span> | <Kbd keys="⌘B" /> |
+| <span class="menu-path">Simulator ▸ Shut Down</span> | <Kbd keys="⇧⌘B" /> |
+
+Show in Finder follows the list that has focus, like the Edit commands.
+
+## Window
+
+| Command | Shortcut |
+| --- | --- |
+| <span class="menu-path">Window ▸ Stewed</span> (reopens the main window) | <Kbd keys="⌘0" /> |
+
+## Selecting
+
+| Action | How |
+| --- | --- |
+| Select one row | Click |
+| Add or remove a row | <Kbd keys="⌘" />-click |
+| Select a range | <Kbd keys="⇧" />-click |
+| Select every row | <Kbd keys="⌘A" /> |
+
+## In the delete confirmation
+
+| Action | Keys |
+| --- | --- |
+| Cancel (the default button) | <Kbd keys={['Return']} />, <Kbd keys={['Esc']} label="Escape" /> or <Kbd keys="⌘." /> |
+| Delete | <Kbd keys={['Tab']} /> to move to Delete, then <Kbd keys={['Space']} /> |
+
+Delete has no keyboard shortcut of its own, so a stray key press never deletes anything. [Deleting runtimes safely](/help/deleting-runtimes)

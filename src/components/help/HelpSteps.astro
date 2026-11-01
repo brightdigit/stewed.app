@@ -1,0 +1,40 @@
+---
+// Numbered steps with accent counters (design 05). Wrap a Markdown ordered list.
+//
+//   <HelpSteps>
+//     1. First step.
+//     2. Second step.
+//   </HelpSteps>
+---
+
+<div class="help-steps"><slot /></div>
+
+<style>
+  .help-steps :global(ol) {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+  }
+  .help-steps :global(ol > li) {
+    counter-increment: step;
+    position: relative;
+    padding-left: 40px;
+    margin-top: 14px;
+  }
+  .help-steps :global(ol > li::before) {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+title: "Deleting runtimes safely"
+description: "Deleting a simulator runtime frees its disk space for good. You can’t undo it, but you can always download the runtime again from Xcode."
+topic: runtimes
+order: 2
+opensFrom: "the delete confirmation"
+updated: 2026-11-01
+related: [runtime-status, simctl-errors, simulators, keyboard-shortcuts]
+---
+
+import Kbd from '../../components/Kbd.astro';
+import CommandBox from '../../components/CommandBox.astro';
+import HelpInShort from '../../components/help/HelpInShort.astro';
+import HelpCallout from '../../components/help/HelpCallout.astro';
+import HelpSteps from '../../components/help/HelpSteps.astro';
+import HelpTerms from '../../components/help/HelpTerms.astro';
+import HelpStatusBar from '../../components/help/HelpStatusBar.astro';
+import HelpDeleteSheetFigure from '../../components/help/HelpDeleteSheetFigure.astro';
+
+<HelpInShort>
+
+- Stewed only suggests betas that have a newer beta or the final of the same version installed.
+- Every delete asks first. **Cancel** is the default, so pressing Return never deletes.
+- Get a runtime back from <span class="menu-path">Xcode ▸ Settings ▸ Components</span>.
+
+</HelpInShort>
+
+## What gets deleted
+
+A simulator runtime is the disk image that lets Xcode run one version of iOS, watchOS, tvOS or visionOS in Simulator. Each one can take several gigabytes. Stewed deletes it with Xcode’s own `xcrun simctl runtime delete` command.
+
+Deleting a runtime doesn’t touch Xcode, your projects, or other runtimes.
+
+<HelpCallout>
+  <strong>Some runtimes can’t be deleted.</strong> Runtimes bundled with Xcode, and older legacy runtimes that aren’t disk images, show “Bundled with Xcode” or “Legacy”. Stewed lists them, but Delete is turned off for them. <a href="/help/runtime-status#cant-delete">Runtimes you can’t delete</a>
+</HelpCallout>
+
+## Choosing what to delete
+
+<HelpSteps>
+
+1. To pick the safe ones automatically, choose <span class="menu-path">Runtime ▸ Select Superseded Betas</span> <Kbd keys="⌥⌘B" />, or click **Select** in the info bar. This selects every beta marked “Release installed” or “Newer beta installed”, and nothing else.
+2. Or select runtimes yourself. Click to select, <Kbd keys="⌘" />-click to add or remove one, and <Kbd keys="⇧" />-click to select a range.
+3. Choose <span class="menu-path">Edit ▸ Delete Runtimes…</span> <Kbd keys="⌘⌫" />, click the trash button in the toolbar, or Control-click the selection and choose Delete.
+
+</HelpSteps>
+
+A beta marked “Release available” or “Newer beta available” isn’t selected automatically. The newer runtime exists, but it isn’t on your Mac yet, so you might still need the beta. [How runtime statuses work](/help/runtime-status)
+
+## The confirmation
+
+Stewed always asks before deleting. There’s no setting or shortcut that skips this.
+
+<HelpDeleteSheetFigure />
+
+<HelpTerms
+  items={[
+    { term: 'The list', description: 'Each runtime’s name, build and size, and the total space you’ll free.' },
+    { term: 'Simulators', description: '“Also delete the N simulators that use them”, on by default. It’s hidden when there are none to delete. See below.' },
+    { term: 'Booted simulators', description: 'A warning names any simulator that’s running. Stewed shuts it down first.' },
+    { term: 'Buttons', description: '<strong>Cancel</strong> is the default button, so Return and Esc both cancel. To delete, click <strong>Delete</strong>, or press Tab to move to it and press Space.' },
+  ]}
+/>
+
+<HelpCallout variant="warn">
+  <strong>Why doesn’t Return delete?</strong> A delete can’t be undone. Making Cancel the default means a stray Return never removes anything.
+</HelpCallout>
+
+## Simulators that go with it
+
+With “Also delete the N simulators that use them” turned on, Stewed also deletes simulators that **no remaining installed runtime** can run. Their apps and data go with them.
+
+A beta and the final of the same version share their simulators. So when you delete a beta whose final is installed, its simulators usually stay, because the final still runs them. In that case N is often 0, and the checkbox is hidden.
+
+Turn the option off to keep every simulator. Ones that can no longer boot move to the **Unavailable** group, where <span class="menu-path">Delete Unavailable…</span> removes them later. [Managing simulators](/help/simulators)
+
+## After you delete
+
+The runtimes disappear from the list, and the status bar tells you what happened:
+
+<HelpStatusBar message="Deleted 2 runtimes — 12.7 GB freed." />
+
+Sizes are in decimal gigabytes, the same as Finder.
+
+If a runtime can’t be deleted, Stewed tells you which one, what still worked, and exactly what `simctl` reported. [When a delete fails](/help/simctl-errors)
+
+## Getting a runtime back
+
+Deleted runtimes can be downloaded again at any time:
+
+<HelpSteps>
+
+1. In Xcode, choose <span class="menu-path">Xcode ▸ Settings…</span> <Kbd keys="⌘," /> and click **Components**.
+2. Find the platform and version you need, and click **Get**.
+
+</HelpSteps>
+
+Or download the newest runtime for a platform from Terminal:
+
+<CommandBox command="xcodebuild -downloadPlatform iOS" copyLabel="Copy the xcodebuild command" />
+
+Stewed notices new runtimes on its own. You don’t need to refresh.

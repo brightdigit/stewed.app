@@ -1,0 +1,55 @@
+---
+// The parts of /help/install that follow the release state (WEBSITE.md §9.5).
+//   part="download"   nothing to download yet / the DMG, plus “Homebrew arrives
+//                     with 1.0” (beta) or the Homebrew commands (released)
+//   part="uninstall"  the Homebrew uninstall command, only once Homebrew exists
+import CommandBox from '../CommandBox.astro';
+import HelpSteps from './HelpSteps.astro';
+import { HOMEBREW } from '../../config';
+import { getReleaseState } from '../../lib/releases';
+
+export interface Props {
+  part: 'download' | 'uninstall';
+}
+
+const { part } = Astro.props;
+const { state } = getReleaseState();
+---
+
+{
+  part === 'uninstall' && state === 'released' && (
+    <>
+      <p>If you installed Stewed with Homebrew, uninstall it with:</p>
+      <CommandBox command={HOMEBREW.uninstall} copyLabel="Copy the Homebrew uninstall command" />
+    </>
+  )
+}
+
+{
+  part === 'download' && state === 'comingSoon' ? (
+    <p>Stewed isn’t available to download yet. The <a href="/">home page</a> will link to it when the first build ships.</p>
+  ) : part === 'download' ? (
+    <>
+      <HelpSteps>
+        <ol>
+          <li>
+            Download the DMG from the <a href="/#download">home page</a>.
+          </li>
+          <li>Open it and drag Stewed to your Applications folder.</li>
+          <li>Open Stewed from Applications.</li>
+        </ol>
+      </HelpSteps>
+      <p>Stewed is signed with a Developer ID and notarized by Apple.</p>
+      {state === 'released' ? (
+        <>
+          <p>Or install it with Homebrew:</p>
+          <CommandBox command={HOMEBREW.install} copyLabel="Copy the Homebrew install command" />
+          <p>Homebrew gets stable releases only. If you installed with Homebrew, you can also upgrade with:</p>
+          <CommandBox command={HOMEBREW.upgrade} copyLabel="Copy the Homebrew upgrade command" />
+        </>
+      ) : (
+        <p>Stewed is in public beta. Homebrew arrives with 1.0, the first stable release.</p>
+      )}
+    </>
+  ) : null
+}
