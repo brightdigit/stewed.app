@@ -1,0 +1,32 @@
+---
+// Decorative blueprint grid layer (WEBSITE.md §5.2). Place it inside a
+// `relative` (and usually `isolate`/`overflow-hidden`) container; it fills it,
+// sits behind the content and is hidden from assistive tech.
+//
+//   <section class="relative isolate overflow-hidden">
+//     <BlueprintGrid />                       page grid, faded towards the bottom
+//     <BlueprintGrid variant="paper" />       paper lines on a blue section
+//     …content…
+//   </section>
+export interface Props {
+  /** `page` = --color-grid on the page background; `paper` = --color-paper on blue. */
+  variant?: 'page' | 'paper';
+  /** Mask: fade towards the bottom, towards the edges, or none (full strength). */
+  fade?: 'bottom' | 'edges' | 'none';
+  class?: string;
+}
+
+const { variant = 'page', fade = 'bottom', class: className } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute inset-0 -z-10',
+    variant === 'paper' ? 'blueprint-grid-paper' : 'blueprint-grid',
+    fade === 'bottom' && 'blueprint-fade-bottom',
+    fade === 'edges' && 'blueprint-fade-edges',
+    className,
+  ]}
+>
+</div>
