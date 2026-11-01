@@ -154,3 +154,6 @@ dist/
 .lighthouseci/
 public/downloads/
 .DS_Store
+
+# Press-kit zip, rebuilt every build by scripts/generate-press-kit-zip.js
+public/downloads/stewed-press-kit.zip

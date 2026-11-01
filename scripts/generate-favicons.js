@@ -38,6 +38,11 @@ for (const size of [64, 128, 256, 512]) {
   await output(`app-icon-${size}.png`, png(size));
 }
 
+// Press-kit icon downloads (WEBSITE.md §15): placeholders until the real-assets issue.
+for (const size of [1024, 512, 128]) {
+  await output(`press/icons/stewed-icon-${size}.png`, png(size));
+}
+
 // Placeholder Open Graph image (1200 × 630): the blueprint gradient and grid,
 // the icon, and the name. Replaced in the real-assets issue.
 await output('og.png', async (target) => {
