@@ -10,16 +10,16 @@ const beta = release.state === 'beta' ? release.latestBeta : null;
 
 {
   beta && (
-    <div class="bg-bp-2 text-white">
+    <aside aria-label="Beta announcement" class="bg-bp-2 text-white">
       <p class="mx-auto max-w-6xl px-4 py-3 text-center text-sm leading-snug font-medium sm:px-6">
         Stewed is in public beta.{' '}
         <a
           href={beta.dmg.url}
-          class="ml-1 inline-block font-semibold whitespace-nowrap text-white underline decoration-1 underline-offset-2 hover:decoration-2"
+          class="ml-1 inline-block font-semibold whitespace-nowrap link-underline text-white"
         >
           Download {releaseVersionLabel(beta)} →
         </a>
       </p>
-    </div>
+    </aside>
   )
 }
