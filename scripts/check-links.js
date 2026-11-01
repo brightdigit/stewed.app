@@ -9,14 +9,23 @@
 //   The app hard-codes these, so they can never be allow-listed.
 // - Once src/pages/appcast.xml.ts exists, checks dist/appcast.xml exists and
 //   every /releases/<tag>/ page it links to exists.
-// - scripts/check-links.allow lists temporary exceptions (one path per line).
+// - scripts/check-links.allow lists temporary exceptions (one path per line; a
+//   trailing `*` makes it a prefix, e.g. /releases/v*).
 //
 // Usage: make check-links  (after make build)
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fragmentOf, idsIn, linkKind, linksIn, normalizePath, readStringArray } from './lib/site-checks.js';
+import {
+  allowMatcher,
+  fragmentOf,
+  idsIn,
+  linkKind,
+  linksIn,
+  normalizePath,
+  readStringArray,
+} from './lib/site-checks.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -73,17 +82,18 @@ function problemWith(path, fragment) {
 const appHelpUrls = readStringArray(readFileSync(CONFIG, 'utf8'), 'APP_HELP_URLS');
 const appHelpPaths = new Set(appHelpUrls.map(normalizePath));
 
-const allow = new Set();
+const allowEntries = [];
 if (existsSync(ALLOW_FILE)) {
   for (const line of readFileSync(ALLOW_FILE, 'utf8').split('\n')) {
     const entry = line.replace(/#.*$/, '').trim();
-    if (entry) allow.add(normalizePath(entry));
+    if (entry) allowEntries.push(entry);
   }
 }
+const isAllowed = allowMatcher(allowEntries);
 
 const failures = [];
-for (const path of allow) {
-  if (appHelpPaths.has(path)) {
+for (const path of appHelpPaths) {
+  if (isAllowed(path)) {
     failures.push(`${path} is an app help URL (APP_HELP_URLS) and can't be allow-listed in scripts/check-links.allow`);
   }
 }
@@ -104,7 +114,7 @@ for (const file of htmlFiles(DIST)) {
       problem = idsOf(file).has(fragment) ? null : `no element with id="${fragment}"`;
     } else {
       const path = normalizePath(value);
-      if (allow.has(path)) continue;
+      if (isAllowed(path)) continue;
       target = value;
       problem = problemWith(path, fragmentOf(value));
     }
@@ -138,6 +148,7 @@ if (existsSync(join(ROOT, 'src', 'pages', 'appcast.xml.ts'))) {
         failures.push(`${url} — releaseNotesLink in /appcast.xml isn't on ${SITE_URL}`);
         continue;
       }
+      if (isAllowed(path)) continue;
       const problem = problemWith(normalizePath(path), null);
       if (problem) failures.push(`${url} — ${problem} (linked from /appcast.xml)`);
     }
