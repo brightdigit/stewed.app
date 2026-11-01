@@ -9,7 +9,7 @@
 // Download URLs are opaque absolute https URLs (R6.4). Nothing here builds a URL
 // from a tag or version, parses one, or assumes where binaries are hosted.
 import { z } from 'zod';
-import { DOWNLOAD_HOSTS } from '../config';
+import { APP_NAME, DOWNLOAD_HOSTS } from '../config';
 import releasesData from '../data/releases.json';
 
 /** An absolute `https:` URL. */
@@ -253,7 +253,7 @@ export function releaseVersionLabel(release: Pick<Release, 'version' | 'channel'
 
 /** “Stewed 1.0.0 beta 2” or “Stewed 1.0.0”. */
 export function releaseTitle(release: Pick<Release, 'version' | 'channel' | 'betaNumber'>): string {
-  return `Stewed ${releaseVersionLabel(release)}`;
+  return `${APP_NAME} ${releaseVersionLabel(release)}`;
 }
 
 /** The release-notes page path, `/releases/{tag}/` (WEBSITE.md §14.2), with a trailing slash. */
