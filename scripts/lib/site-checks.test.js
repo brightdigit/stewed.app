@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  allowMatcher,
   constBlock,
   deployProblems,
   fragmentOf,
@@ -94,5 +95,20 @@ describe('deployProblems', () => {
   });
   it('fails on invalid JSON', () => {
     expect(deployProblems({ configSource: realConfig, releasesJson: '{' })).toHaveLength(1);
+  });
+});
+
+describe('allowMatcher', () => {
+  it('matches exact paths, normalized', () => {
+    const allowed = allowMatcher(['/press/']);
+    expect(allowed('/press')).toBe(true);
+    expect(allowed('/press/#kit')).toBe(true);
+    expect(allowed('/pressure')).toBe(false);
+  });
+  it('matches prefixes ending in *', () => {
+    const allowed = allowMatcher(['/releases/v*']);
+    expect(allowed('/releases/v1.0.0-beta.2/')).toBe(true);
+    expect(allowed('/releases')).toBe(false);
+    expect(allowed('/releases/')).toBe(false);
   });
 });
