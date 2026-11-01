@@ -1,12 +1,81 @@
 ---
-// STUB (issue #1). The releases issue replaces this file (WEBSITE.md §14.1).
-import ContentLayout from '../../layouts/ContentLayout.astro';
+// /releases (WEBSITE.md §14.1, design 06-releases): every release in releases.json,
+// newest build first, each with id="{tag}" for deep links from the CTA, the launch
+// banner and the appcast. getReleases() validates the data, so invalid data fails
+// the build (R6.3).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BlueprintGrid from '../../components/BlueprintGrid.astro';
+import ReleaseArticle from '../../components/ReleaseArticle.astro';
+import ReleaseFilter from '../../components/ReleaseFilter.astro';
+import ReleaseIcon from '../../components/ReleaseIcon.astro';
+import ReleaseSidebar from '../../components/ReleaseSidebar.astro';
+import { APP_NAME, APP_REPO_URL, REPO_PUBLIC } from '../../config';
+import { isLatestRelease } from '../../lib/release-notes';
+import { deriveReleaseState, getReleases } from '../../lib/releases';
+
+const releases = getReleases();
+const state = deriveReleaseState(releases);
+const title = 'Release Notes';
+const lede = 'What’s new in each version of Stewed. Stable releases go to everyone. Betas are for people who opt in.';
 ---
 
-<ContentLayout
-  title="Release Notes"
-  description="What’s new in each version of Stewed."
-  lede="What’s new in each version of Stewed. Stable releases go to everyone. Betas are for people who opt in."
->
-  <p>Release notes are coming soon.</p>
-</ContentLayout>
+<BaseLayout title={title} description="What’s new in each version of Stewed, stable releases and betas, with downloads.">
+  <header class="relative isolate overflow-hidden border-b border-border-soft bg-bg-alt">
+    <BlueprintGrid fade="none" />
+    <div class="mx-auto max-w-6xl px-4 pt-10 pb-7 sm:px-6 min-[820px]:pt-16 min-[820px]:pb-10">
+      <Breadcrumb items={[{ label: APP_NAME, href: '/' }, { label: title }]} />
+      <h1 class="mt-[18px] text-[34px] min-[820px]:text-5xl">{title}</h1>
+      <p class="mt-2.5 max-w-[640px] text-[17px] text-muted min-[820px]:text-xl">{lede}</p>
+      {
+        (releases.length > 0 || REPO_PUBLIC) && (
+          <div class="mt-7 flex flex-wrap items-center justify-between gap-5">
+            {releases.length > 0 ? <ReleaseFilter /> : <span />}
+            {REPO_PUBLIC && (
+              <a
+                href={`${APP_REPO_URL}/releases`}
+                class="inline-flex items-center gap-1 text-sm font-medium no-underline hover:underline"
+              >
+                <ReleaseIcon name="github" class="size-3.5" />
+                All releases on GitHub
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </header>
+
+  <div
+    class="mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-16 sm:px-6 min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:gap-14 min-[1024px]:pt-12 min-[1024px]:pb-24"
+  >
+    <div class="min-w-0">
+      {
+        releases.length === 0 ? (
+          <p class="text-lg text-muted">No releases yet.</p>
+        ) : (
+          <>
+            {releases.map((release) => (
+              <ReleaseArticle release={release} latest={isLatestRelease(release, state)} />
+            ))}
+            <p data-release-filter-empty hidden class="py-8 text-muted">
+              No <span data-channel-name>stable releases</span> yet.
+            </p>
+          </>
+        )
+      }
+      {
+        REPO_PUBLIC && (
+          <p class="mt-8 text-[15px] text-muted">
+            Older releases are on{' '}
+            <a href={`${APP_REPO_URL}/releases`} class="underline decoration-1 underline-offset-2">
+              GitHub
+            </a>
+            .
+          </p>
+        )
+      }
+    </div>
+    <ReleaseSidebar state={state} />
+  </div>
+</BaseLayout>

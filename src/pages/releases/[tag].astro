@@ -1,0 +1,45 @@
+---
+// /releases/{tag}/ (WEBSITE.md §14.2): the page every appcast item’s
+// sparkle:releaseNotesLink points to (releaseNotesPath() in lib/releases.ts), so
+// one must exist for every release. NotesLayout: no nav, footer or banner;
+// readable in Sparkle’s update window (about 500 px wide); noindex and excluded
+// from the sitemap (astro.config.mjs).
+import type { GetStaticPaths } from 'astro';
+import NotesLayout from '../../layouts/NotesLayout.astro';
+import ReleaseBadge from '../../components/ReleaseBadge.astro';
+import ReleaseNotesBody from '../../components/ReleaseNotesBody.astro';
+import { formatReleaseDate } from '../../lib/release-notes';
+import { getReleases, releaseTitle, type Release } from '../../lib/releases';
+
+export const getStaticPaths = (() =>
+  getReleases().map((release) => ({ params: { tag: release.tag }, props: { release } }))) satisfies GetStaticPaths;
+
+interface Props {
+  release: Release;
+}
+
+const { release } = Astro.props;
+const title = releaseTitle(release);
+---
+
+<NotesLayout title={title} description={`Release notes for ${title}.`}>
+  <header>
+    <h1 class="text-[22px]">{title}</h1>
+    <p class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted">
+      <time datetime={release.date}>{formatReleaseDate(release)}</time>
+      <span class="font-mono text-[12.5px] text-text-2">{release.tag}</span>
+      <ReleaseBadge kind={release.channel === 'stable' ? 'stable' : 'beta'} />
+    </p>
+  </header>
+  <ReleaseNotesBody notes={release.notes} topHeadingLevel={2} compact class="mt-5" />
+  <p class="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-t border-border-soft pt-4 text-sm">
+    {
+      release.notesUrl && (
+        <a href={release.notesUrl} class="underline decoration-1 underline-offset-2">
+          More details
+        </a>
+      )
+    }
+    <a href={`/releases#${release.tag}`} class="underline decoration-1 underline-offset-2">All release notes</a>
+  </p>
+</NotesLayout>
