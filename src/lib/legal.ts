@@ -2,6 +2,8 @@
 // config values through these so the copy always matches DOWNLOAD_HOSTS, ANALYTICS
 // and REPO_PUBLIC.
 
+import { GITHUB_PRIVACY_URL } from '../config';
+
 export interface DownloadHost {
   name: string;
   hostnames: string[];
@@ -16,8 +18,8 @@ export interface ServiceRow {
 }
 
 export const APPLE_PRIVACY_URL = 'https://www.apple.com/legal/privacy/';
-export const GITHUB_PRIVACY_URL =
-  'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+// Lives in config.ts so src/lib stays free of GitHub URLs (guard test in releases.test.ts).
+export { GITHUB_PRIVACY_URL } from '../config';
 export const HOMEBREW_ANALYTICS_URL = 'https://docs.brew.sh/Analytics';
 export const SPARKLE_URL = 'https://sparkle-project.org';
 
