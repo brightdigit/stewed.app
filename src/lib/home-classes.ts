@@ -31,8 +31,7 @@ export const SECTION_PAD = 'py-16 min-[820px]:py-24';
 export const CONTAINER = 'mx-auto max-w-6xl px-4 sm:px-6';
 
 /** A link inside a sentence outside .prose: underlined, not colour alone (§18). */
-export const INLINE_LINK =
-  'font-medium underline decoration-current/40 decoration-1 underline-offset-[0.18em] hover:decoration-current';
+export const INLINE_LINK = 'link-underline font-medium';
 
 /** A standalone “More →” link. */
 export const TEXT_LINK = 'inline-flex items-center gap-[3px] font-semibold no-underline hover:underline';
