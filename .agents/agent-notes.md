@@ -22,3 +22,4 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-10-31: Help URLs the app uses (WEBSITE.md §9.1) must never 404 and must keep their anchors. Rename only with a redirect page at the old path.
 - 2026-10-31: Never overclaim. Everything the site says about the app must be true of the app SPEC’s v1 scope (brightdigit/Stewed `docs/SPEC.md`).
 - 2026-10-31: DMG/zip hosting is undecided. Keep download URLs opaque in releases.json and never assume GitHub Releases.
+- 2026-11-02: Visual direction is the round-2 A1 System Blueprint hybrid per REVIEW.md: system fonts, blue only for hero / How Stewed decides / closing CTA, blur on nav only; no fake Xcode chrome or console (A2) and no glass bands (A3).

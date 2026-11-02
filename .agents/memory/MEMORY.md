@@ -23,3 +23,4 @@ Convention:
 - [Help MDX headings](help-mdx-headings.md) — JSX `<h2 id>` isn’t collected by Astro; `helpToc()` adds it to the TOC; `related` is validated by `resolveRelated()`
 - [MDX inline component whitespace](mdx-inline-component-whitespace.md) — an inline Astro component in MDX prose leaks spaces before punctuation; render it as one expression on one line
 - [QA screenshots and checks](qa-screenshots.md) — scroll before full-page shots (lazy images), axe in dark mode via node_modules/axe-core, Lighthouse on non-listed pages
+- [System Blueprint designs](system-blueprint-designs.md) — issue #19 hybrid, render-only fonts, the tight 640/760 fold budget, generator not in repo
