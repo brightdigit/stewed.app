@@ -1,5 +1,7 @@
 # stewed.app design mockups
 
+> **Superseded on 2026-11-02 (issue #19).** These are the original v1 mockups, kept for reference. The current designs are the System Blueprint set in `../`. Images load from the shared `../assets/` folder.
+>
 > These mockups predate the spec. Where they disagree with `.agents/WEBSITE.md` (see its §5.6 and §24), the spec wins.
 
 Static mockups for the Stewed marketing, help and download site. Each screen is one standalone HTML file with inline CSS. There are no external requests: the only images are the local files in `assets/`. Each PNG is a Playwright render of its HTML. These are design references for the Astro + Tailwind build on GitHub Pages, not the site itself.
