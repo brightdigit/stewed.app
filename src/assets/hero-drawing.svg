@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Stewed hero construction drawing (System Blueprint, issue #19). Decorative: use aria-hidden="true".
+     280 × 160 user units. Place the 128 px app icon at x = 76, y = 8 (the rounded rect is its outline).
+     Strokes and the label use currentColor: white-ish (#EAF2FF) on the blueprint bands. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160" width="280" height="160" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1">
+    <g opacity=".55">
+      <circle cx="140" cy="72" r="70"/>
+      <line x1="0" y1="72" x2="280" y2="72" stroke-dasharray="2 4"/>
+      <line x1="140" y1="0" x2="140" y2="146" stroke-dasharray="2 4"/>
+      <rect x="76" y="8" width="128" height="128" rx="29"/>
+    </g>
+    <line x1="76" y1="152" x2="204" y2="152"/><line x1="76" y1="147" x2="76" y2="157"/><line x1="204" y1="147" x2="204" y2="157"/>
+    <line x1="226" y1="8" x2="226" y2="136"/><line x1="221" y1="8" x2="231" y2="8"/><line x1="221" y1="136" x2="231" y2="136"/>
+  </g>
+  <text x="212" y="156" fill="currentColor" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing=".4">1024 pt</text>
+</svg>

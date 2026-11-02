@@ -41,7 +41,8 @@ check-deploy:
 lighthouse:
 	$(NPM) run lighthouse
 
-# Regenerate favicons, app-icon PNGs and og.png from src/assets/app-icon.svg.
+# Regenerate favicons, the apple-touch icon, press icons and og.png from the real
+# Icon Composer exports in src/assets/icons/ and src/assets/og-image.png.
 generate-favicons:
 	$(NPM) run generate:favicons -- --force
 

@@ -77,3 +77,26 @@ describe('reading src/config.ts text', () => {
     expect(() => readStringConst(source, 'SUPPORT_EMAIL')).toThrow(/SUPPORT_EMAIL/);
   });
 });
+
+describe('icon appearances (WEBSITE.md §15)', () => {
+  it('lists the six Icon Composer appearances, each with its own press PNG', async () => {
+    const { PRESS_ICON_APPEARANCES, pressAppearancePath } = await import('./press-kit.js');
+    expect(PRESS_ICON_APPEARANCES.map((a) => a.label)).toEqual([
+      'Default',
+      'Dark',
+      'Clear light',
+      'Clear dark',
+      'Tinted light',
+      'Tinted dark',
+    ]);
+    const paths = PRESS_ICON_APPEARANCES.map(pressAppearancePath);
+    expect(new Set(paths).size).toBe(6);
+    for (const path of paths) expect(path).toMatch(/^\/press\/icons\/stewed-icon-[a-z-]+-1024\.png$/);
+  });
+
+  it('names the appearances in the zip README', () => {
+    const readme = buildPressReadme(config);
+    expect(readme).toContain('6 Icon Composer appearances');
+    expect(readme).toMatch(/tinted\s+dark/);
+  });
+});
