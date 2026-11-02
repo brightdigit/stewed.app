@@ -1,80 +1,121 @@
 @import "tailwindcss";
 
+/* The spec and the design mockups mention CSS property names in prose; don't let
+   Tailwind turn those words into unused utilities (.claude is a symlink to .agents). */
+@source not "../../.agents";
+@source not "../../.claude";
+
 /*
- * Theme tokens (WEBSITE.md §5.1). Values are normative; light and dark follow
- * prefers-color-scheme only (no toggle). Raw values live on :root and are exposed
- * to Tailwind with @theme inline, so `bg-bg`, `text-muted`, `border-border`,
- * `text-accent-text`, `bg-dot-orange` etc. switch with the scheme.
+ * System Blueprint (WEBSITE.md §5, issue #19).
  *
- * The first block is the spec's table. The second block holds extra tokens the
- * designs use (surfaces, secondary text, soft hairlines, nav glass, code
- * background); they aren't in the spec table, so change them freely.
+ * Theme tokens (§5.1). The values in the spec table are normative; light and dark
+ * follow prefers-color-scheme only (no toggle). Raw values live on :root and are
+ * exposed to Tailwind with @theme inline, so `bg-bg`, `text-muted`,
+ * `text-accent-text`, `bg-bp-2` etc. switch with the scheme.
+ *
+ * The last group in each block holds extras the designs use that aren’t in the
+ * spec table (hover, soft accent, code background, card shadow); change them freely.
+ *
+ * System fonts only (R5.3): no @font-face anywhere. The mockups’ RENDER-ONLY Inter /
+ * JetBrains Mono block is deliberately not here.
  */
 :root {
   color-scheme: light dark;
 
-  /* Spec table (§5.1) */
+  /* Brand */
   --accent: #C8372D;
   --accent-text: #C8372D;
   --rim: #8F211B;
+  --leaf: #74BF4F;
+
+  /* Blueprint bands */
   --bp-1: #2468B8;
   --bp-2: #164784;
-  --bp-link: #2468B8;
+  --bp-deep: #123A6E;
+  --on-bp: #FFFFFF;
+  --on-bp-2: #EAF2FF;
+  --bp-line: rgb(234 242 255 / 0.5);
+  --bp-line-soft: rgb(234 242 255 / 0.24);
+  --bp-grid-minor: rgb(234 242 255 / 0.065);
+  --bp-grid-major: rgb(234 242 255 / 0.14);
+  --bp-panel: rgb(6 22 50 / 0.3);
+  --bp-panel-2: rgb(6 22 50 / 0.46);
+  --nav-bg: rgb(22 71 132 / 0.86);
+  --bp-dot-orange: #FF9F0A;
+  --bp-dot-grey: #C3CCD8;
+  --bp-dot-accent: #6CB8FF;
   --paper: #EAF2FF;
-  --grid: rgb(36 104 184 / 0.08);
-  --leaf: #74BF4F;
+
+  /* Paper */
   --bg: #FFFFFF;
   --bg-alt: #F5F5F7;
+  --surface: #FFFFFF;
   --text: #1D1D1F;
+  --text-2: #424245;
   --muted: #6E6E73;
   --border: #D2D2D7;
+  --border-soft: #E5E5EA;
+  --grid: rgb(36 104 184 / 0.055);
+  --grid-major: rgb(36 104 184 / 0.1);
+  --tint: rgb(36 104 184 / 0.09);
+  --tint-text: #1D5DA6;
+  --bp-link: #2468B8;
   --dot-orange: #FF9500;
   --dot-grey: #8E8E93;
   --dot-green: #28A745;
   --dot-accent: #007AFF;
 
-  /* Design extras */
-  --grid-major: rgb(36 104 184 / 0.13);
-  --surface: #FFFFFF;
-  --text-2: #424245;
-  --border-soft: #E8E8ED;
+  /* Design extras (not in the spec table) */
   --accent-hover: #B02F26;
   --accent-soft: rgb(200 55 45 / 0.08);
-  --nav-bg: rgb(255 255 255 / 0.78);
   --code-bg: #F5F5F7;
-  --badge-bg: rgb(36 104 184 / 0.1);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.04);
+
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Helvetica Neue", sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --accent: #C8372D;
-    --accent-text: #DA4B3E;
+    --accent-text: #E05A4C;
     --rim: #8F211B;
-    --bp-1: #1B4F8F;
-    --bp-2: #0F335F;
-    --bp-link: #8AB6EE;
-    --paper: #EAF2FF;
-    --grid: rgb(138 182 238 / 0.07);
-    --leaf: #74BF4F;
+
+    --bp-1: #163F78;
+    --bp-2: #0B2448;
+    --bp-deep: #081B38;
+    --on-bp-2: #C9DAF2;
+    --bp-line: rgb(150 190 240 / 0.42);
+    --bp-line-soft: rgb(150 190 240 / 0.2);
+    --bp-grid-minor: rgb(140 180 235 / 0.06);
+    --bp-grid-major: rgb(140 180 235 / 0.12);
+    --bp-panel: rgb(0 0 0 / 0.24);
+    --bp-panel-2: rgb(0 0 0 / 0.38);
+    --nav-bg: rgb(11 36 72 / 0.8);
+
     --bg: #0B0D12;
     --bg-alt: #12151C;
+    --surface: #171A21;
     --text: #F5F5F7;
+    --text-2: #D1D1D6;
     --muted: #98989D;
     --border: #2C2F36;
+    --border-soft: #232730;
+    --grid: rgb(138 182 238 / 0.045);
+    --grid-major: rgb(138 182 238 / 0.085);
+    --tint: rgb(138 182 238 / 0.14);
+    --tint-text: #8AB6EE;
+    --bp-link: #8AB6EE;
     --dot-orange: #FF9F0A;
     --dot-grey: #8E8E93;
     --dot-green: #30D158;
     --dot-accent: #0A84FF;
 
-    --grid-major: rgb(138 182 238 / 0.11);
-    --surface: #171A21;
-    --text-2: #D1D1D6;
-    --border-soft: #232730;
-    --accent-hover: #D9443A;
+    --accent-hover: #E86A5C;
     --accent-soft: rgb(218 75 62 / 0.14);
-    --nav-bg: rgb(11 13 18 / 0.72);
     --code-bg: #171A21;
-    --badge-bg: rgb(138 182 238 / 0.14);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   }
 }
 
@@ -84,13 +125,18 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-rim: var(--rim);
+  --color-leaf: var(--leaf);
   --color-bp-1: var(--bp-1);
   --color-bp-2: var(--bp-2);
-  --color-bp-link: var(--bp-link);
+  --color-bp-deep: var(--bp-deep);
+  --color-on-bp: var(--on-bp);
+  --color-on-bp-2: var(--on-bp-2);
+  --color-bp-line: var(--bp-line);
+  --color-bp-line-soft: var(--bp-line-soft);
+  --color-bp-panel: var(--bp-panel);
+  --color-bp-panel-2: var(--bp-panel-2);
+  --color-nav-bg: var(--nav-bg);
   --color-paper: var(--paper);
-  --color-grid: var(--grid);
-  --color-grid-major: var(--grid-major);
-  --color-leaf: var(--leaf);
   --color-bg: var(--bg);
   --color-bg-alt: var(--bg-alt);
   --color-surface: var(--surface);
@@ -99,73 +145,86 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-border-soft: var(--border-soft);
-  --color-nav-bg: var(--nav-bg);
+  --color-grid: var(--grid);
+  --color-grid-major: var(--grid-major);
+  --color-tint: var(--tint);
+  --color-tint-text: var(--tint-text);
+  --color-bp-link: var(--bp-link);
   --color-code-bg: var(--code-bg);
-  --color-badge-bg: var(--badge-bg);
   --color-dot-orange: var(--dot-orange);
   --color-dot-grey: var(--dot-grey);
   --color-dot-green: var(--dot-green);
   --color-dot-accent: var(--dot-accent);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-code);
 }
 
 /* ---------------------------------------------------------------- base */
 
 @layer base {
   html {
+    background: var(--bg);
     -webkit-text-size-adjust: 100%;
     /* Keep anchored headings clear of the sticky nav. */
     scroll-padding-top: 5rem;
   }
 
   body {
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-text);
     font-size: 17px;
-    line-height: 1.55;
-    letter-spacing: -0.011em;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  @media (max-width: 819.98px) {
-    body {
-      font-size: 16px;
-    }
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--text);
   }
 
   a {
-    color: var(--color-accent-text);
+    color: var(--accent-text);
+  }
+
+  a:hover {
+    color: var(--accent-hover);
   }
 
   code,
   kbd,
   samp,
   pre {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     letter-spacing: 0;
+  }
+
+  code {
+    font-size: 0.88em;
   }
 
   /* Visible focus everywhere (§18). Never remove it. */
   :focus-visible {
-    outline: 2px solid var(--color-accent-text);
-    outline-offset: 2px;
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
   summary {
     cursor: pointer;
+  }
+
+  @media (max-width: 820px) {
+    body {
+      font-size: 16px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -180,141 +239,510 @@
   }
 }
 
-/* ------------------------------------------------------ blueprint grid */
-
+/* --------------------------------------------------- shared components */
 /*
- * Blueprint grid (§5.2): 32 px minor and 160 px major lines, pure CSS. Put it on an
- * aria-hidden layer (see components/BlueprintGrid.astro) so it never sits behind
- * text with reduced contrast. `blueprint-grid` uses --color-grid on the page
- * background; `blueprint-grid-paper` uses --color-paper at low alpha on blue.
- * Fade it with `blueprint-fade-bottom` or `blueprint-fade-edges`.
+ * Primitives every page uses (design README “Components”). Page-specific rules
+ * live in each component's <style is:global>, prefixed or scoped by a parent class.
+ * Unlayered on purpose: these beat Tailwind's preflight, and Tailwind utilities
+ * can still override them where a component adds one.
  */
-@utility blueprint-grid {
-  background-image:
-    linear-gradient(var(--color-grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid-major) 1px, transparent 1px),
-    linear-gradient(var(--color-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
-  background-position: -1px -1px;
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 40px;
 }
 
-@utility blueprint-grid-paper {
-  background-image:
-    linear-gradient(rgb(234 242 255 / 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(234 242 255 / 0.16) 1px, transparent 1px),
-    linear-gradient(rgb(234 242 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(234 242 255 / 0.07) 1px, transparent 1px);
-  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
-  background-position: -1px -1px;
+.narrow {
+  max-width: 768px;
 }
 
-@utility blueprint-fade-bottom {
-  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 75%);
-  mask-image: linear-gradient(to bottom, #000 10%, transparent 75%);
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.004em;
+  color: var(--accent-text);
 }
 
-@utility blueprint-fade-edges {
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
-  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+/* Blueprint drawing labels (R5.5): always aria-hidden where used. */
+.dwg {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* Blue section background (“How Stewed decides”, launch banner). */
-@utility bg-blueprint {
-  background-image: linear-gradient(to bottom, var(--color-bp-1), var(--color-bp-2));
-  color: #FFFFFF;
+.menu-path {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-/* ------------------------------------------------------------ helpers */
-
-/* A menu path such as Stewed ▸ Settings… ▸ Include beta updates. */
-/* The one underline for links in running text (§18; a11y-gotchas memory): a subtle
-   40% line that goes solid on hover. .prose a uses the same values. */
-@utility link-underline {
+/* The one underline for links in running text (§18; a11y-gotchas memory). */
+.link-underline,
+.prose a,
+.u {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+}
 
-  &:hover {
-    text-decoration-color: currentColor;
+.link-underline:hover,
+.prose a:hover,
+.u:hover {
+  text-decoration-color: currentColor;
+}
+
+.inline-code,
+.prose code {
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  padding: 0 0.3em;
+  color: var(--text);
+}
+
+/* Keycaps: <Kbd> renders one <kbd class="kbd"> with aria-hidden glyphs. */
+.kbd {
+  font-family: var(--font-text);
+  font-size: 0.8em;
+  font-weight: 500;
+  display: inline-block;
+  min-width: 1.7em;
+  text-align: center;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--surface);
+  letter-spacing: 0;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* ---- Nav: the only backdrop-filter on the site (R5.2). Layout is in Nav.astro. ---- */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgb(234 242 255 / 0.16);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav {
+    background: var(--bp-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
-@utility menu-path {
+/* ---- Blueprint band: full-strength grid on the icon’s blue (§5.2). ---- */
+.band {
+  position: relative;
+  color: var(--on-bp-2);
+  background:
+    linear-gradient(var(--bp-grid-major) 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(var(--bp-grid-minor) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(180deg, var(--bp-1) 0%, var(--bp-2) 100%);
+}
+
+.band :where(h1, h2, h3, h4) {
+  color: var(--on-bp);
+}
+
+.band a {
+  color: var(--on-bp);
+}
+
+.band a:hover {
+  color: var(--on-bp);
+}
+
+.band .eyebrow {
+  color: var(--on-bp-2);
+}
+
+.band .card {
+  background: var(--bp-panel);
+  border: 1px solid var(--bp-line-soft);
+  border-radius: 20px;
+}
+
+.band .kbd {
+  border-color: var(--bp-line);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--on-bp);
+}
+
+.band :focus-visible,
+.site-nav :focus-visible,
+.launch-banner :focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* ---- Paper, optionally with the faint grid faded at the top and bottom. ---- */
+.paper {
+  position: relative;
+  background: var(--bg);
+}
+
+.paper-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 96px, #000 calc(100% - 96px), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 96px, #000 calc(100% - 96px), transparent);
+}
+
+.paper > * {
+  position: relative;
+}
+
+.paper .card,
+.card-paper {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  background: var(--accent);
+  color: #FFFFFF;
+  padding: 11px 24px 11px 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--rim), 0 12px 26px rgb(0 0 0 / 0.18);
+  text-align: left;
+}
+
+.btn:hover,
+.band .btn:hover,
+.band a.btn {
+  color: #FFFFFF;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+}
+
+.btn svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.btn b {
+  display: block;
+  font-size: 19px;
   font-weight: 600;
-  color: var(--color-text);
+  letter-spacing: -0.012em;
+  line-height: 1.2;
 }
 
-/* Keycaps inside <Kbd>. */
-@utility keycap {
+.btn small {
+  display: block;
+  font-size: 13px;
+  letter-spacing: -0.008em;
+  opacity: 0.95;
+}
+
+.btn[aria-disabled="true"] {
+  background: var(--bp-panel-2);
+  box-shadow: inset 0 0 0 1px var(--bp-line);
+  cursor: default;
+}
+
+.btn-2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 9px 16px;
+  border-radius: 980px;
+}
+
+.btn-2:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.band .btn-2,
+.band .btn-2:hover {
+  color: var(--bp-2);
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #FFFFFF;
+  background: var(--accent);
+  padding: 6px 14px;
+  border-radius: 980px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.pill:hover,
+.band .pill,
+.band .pill:hover {
+  color: #FFFFFF;
+}
+
+.pill:hover {
+  background: var(--accent-hover);
+}
+
+.chev::after {
+  content: "\00a0›";
+}
+
+/* ---- Status dots: always followed by a label (§18). ---- */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   display: inline-block;
-  min-width: 1.6em;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--color-surface);
-  box-shadow: 0 0 0 1px var(--color-border) inset, 0 1px 0 var(--color-border);
-  font: 500 0.8125rem/1.5 var(--font-sans);
-  text-align: center;
-  color: var(--color-text);
-  letter-spacing: 0.04em;
+  flex: none;
 }
 
-/* ------------------------------------------------------------- prose */
+.dot-orange { background: var(--dot-orange); }
+.dot-grey { background: var(--dot-grey); }
+.dot-green { background: var(--dot-green); }
+.dot-accent { background: var(--dot-accent); }
+.band .dot-orange { background: var(--bp-dot-orange); }
+.band .dot-grey { background: var(--bp-dot-grey); }
+.band .dot-accent { background: var(--bp-dot-accent); }
 
-/*
- * Long-form text (help articles, legal pages, release notes). No typography
- * plugin. Owners of those pages may extend this block.
- */
+/* ---- Glyph squircle (TopicCard, requirement and package cards). ---- */
+.glyph {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--tint-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.glyph svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Section heads (home and content pages). ---- */
+.section {
+  padding: 104px 0;
+}
+
+.shead {
+  max-width: 860px;
+  margin-bottom: 52px;
+}
+
+.shead h2 {
+  font-size: 48px;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  margin-top: 8px;
+}
+
+.shead .intro {
+  font-size: 21px;
+  line-height: 1.43;
+  letter-spacing: 0.011em;
+  color: var(--text-2);
+  margin-top: 18px;
+}
+
+.band .shead .intro {
+  color: var(--on-bp);
+}
+
+/* ---- Breadcrumb ---- */
+.crumbs ol {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  list-style: none;
+}
+
+.crumbs li {
+  display: flex;
+  gap: 6px;
+}
+
+.crumbs a,
+.band .crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.band .crumbs ol {
+  color: var(--on-bp-2);
+}
+
+/* ---- OpensFromBadge ---- */
+.ofb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tint-text);
+  background: var(--tint);
+  border-radius: 980px;
+  padding: 2px 10px 2px 3px;
+  letter-spacing: -0.005em;
+}
+
+.ofb.only {
+  padding: 2px;
+}
+
+.ofb .q {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--tint-text);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* ---- CommandBox ---- */
+.cmd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 10px 10px 16px;
+  font-family: var(--font-code);
+  font-size: 14px;
+  letter-spacing: 0;
+  max-width: 100%;
+  min-height: 52px;
+  color: var(--text);
+}
+
+.cmd code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.cmd .p {
+  color: var(--muted);
+  user-select: none;
+}
+
+.copybtn {
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 10px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  flex: none;
+}
+
+.copybtn:hover {
+  border-color: var(--muted);
+}
+
+/* ---- Long-form text: help articles, legal pages, release notes. ---- */
 .prose {
   font-size: 17px;
-  line-height: 1.65;
-  color: var(--color-text-2);
+  line-height: 1.6;
+  color: var(--text);
 }
 
 .prose > * + * {
-  margin-top: 1rem;
+  margin-top: 16px;
 }
 
 .prose h2 {
-  margin-top: 3.5rem;
-  font-size: 1.875rem;
-  color: var(--color-text);
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.004em;
+  margin-top: 48px;
+  scroll-margin-top: 90px;
 }
 
 .prose h3 {
-  margin-top: 2.25rem;
-  font-size: 1.25rem;
-  color: var(--color-text);
+  font-size: 20px;
+  margin-top: 32px;
 }
 
-.prose h2 + *,
-.prose h3 + * {
-  margin-top: 0.75rem;
+.prose p,
+.prose li {
+  color: var(--text-2);
 }
 
 .prose strong {
   font-weight: 600;
-  color: var(--color-text);
-}
-
-.prose a {
-  color: var(--color-accent-text);
-  /* Links in running text need more than colour to stand out (WCAG 1.4.1;
-     axe link-in-text-block), so they're always underlined, subtly. */
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
-.prose a:hover {
-  text-decoration-color: currentColor;
+  color: var(--text);
 }
 
 .prose ul,
 .prose ol {
-  padding-left: 1.4rem;
+  padding-left: 22px;
 }
 
 .prose ul {
@@ -326,31 +754,7 @@
 }
 
 .prose li + li {
-  margin-top: 0.4rem;
-}
-
-.prose code {
-  background: var(--color-code-bg);
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-size: 0.84em;
-  color: var(--color-text);
-}
-
-.prose pre {
-  overflow-x: auto;
-  border: 1px solid var(--color-border-soft);
-  border-radius: 0.75rem;
-  padding: 1rem 1.25rem;
-  font-size: 0.875rem;
-}
-
-.prose pre code {
-  background: none;
-  padding: 0;
-  /* Keep the highlighter's colours: .prose code's text colour is near-black on
-     Shiki's dark block in light mode (1.1:1). */
-  color: inherit;
+  margin-top: 6px;
 }
 
 .prose table {
@@ -358,29 +762,126 @@
   width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.prose th,
-.prose td {
-  padding: 0.6rem 0.9rem;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid var(--color-border-soft);
+  font-size: 15px;
+  margin-top: 20px;
 }
 
 .prose th {
+  text-align: left;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0 12px 8px 0;
+  border-bottom: 1px solid var(--border);
 }
 
-@media (max-width: 819.98px) {
+.prose td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-2);
+  vertical-align: top;
+}
+
+.prose td:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.prose pre {
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+
+/* ---- DocC asides: Note, Important, Tip. The word label is always shown. ---- */
+.aside {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 10px;
+  padding: 14px 18px;
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.aside .k {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.aside p {
+  color: var(--text-2);
+}
+
+.aside > div > * + * {
+  margin-top: 8px;
+}
+
+.aside-note { border-left-color: var(--bp-link); }
+.aside-tip { border-left-color: var(--dot-green); }
+.aside-important { border-left-color: var(--dot-orange); }
+
+@media (max-width: 820px) {
+  .wrap {
+    padding: 0 16px;
+  }
+
+  .eyebrow {
+    font-size: 17px;
+  }
+
+  .band {
+    background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px, auto;
+  }
+
+  .section {
+    padding: 64px 0;
+  }
+
+  .shead {
+    margin-bottom: 28px;
+  }
+
+  .shead h2 {
+    font-size: 32px;
+    line-height: 1.12;
+  }
+
+  .shead .intro {
+    font-size: 18px;
+  }
+
   .prose {
     font-size: 16px;
   }
 
   .prose h2 {
-    font-size: 1.5rem;
-    margin-top: 2.75rem;
+    font-size: 24px;
+    margin-top: 40px;
+  }
+
+  .prose table {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-path {
+    white-space: normal;
   }
 }

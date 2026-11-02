@@ -1,5 +1,5 @@
 ---
-// A text pill on the releases pages (WEBSITE.md §14.1): Beta, Stable or Latest.
+// A text badge on the releases pages (WEBSITE.md §14.1): Beta, Stable or Latest.
 // Always text, never colour alone (§18).
 //
 //   <ReleaseBadge kind="beta" />  <ReleaseBadge kind="latest" />
@@ -9,39 +9,48 @@ export interface Props {
 }
 
 const LABELS = { beta: 'Beta', stable: 'Stable', latest: 'Latest' } as const;
-
 const { kind, class: className } = Astro.props;
 ---
 
-<span
-  class:list={[
-    'release-badge inline-flex h-6 flex-none items-center rounded-full px-2.5 text-[12.5px] font-semibold tracking-normal',
-    `release-badge-${kind}`,
-    className,
-  ]}>{LABELS[kind]}</span
->
+<span class:list={['release-badge', `release-badge-${kind}`, className]}>{LABELS[kind]}</span>
 
-<style>
-  .release-badge-stable {
-    background: rgb(40 167 69 / 0.12);
-    color: #1e7b35;
+<style is:global>
+  .release-badge {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0;
+    border-radius: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
   }
+
   .release-badge-beta {
-    background: rgb(255 149 0 / 0.15);
-    color: #8a5000;
+    color: var(--tint-text);
+    background: var(--tint);
+    border-color: transparent;
   }
+
+  .release-badge-stable {
+    color: #1E7B35;
+    background: rgb(40 167 69 / 0.12);
+    border-color: transparent;
+  }
+
   .release-badge-latest {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-text);
+    color: var(--text);
+    background: var(--surface);
   }
+
   @media (prefers-color-scheme: dark) {
     .release-badge-stable {
+      color: #5BE07D;
       background: rgb(48 209 88 / 0.14);
-      color: #5be07d;
-    }
-    .release-badge-beta {
-      background: rgb(255 159 10 / 0.16);
-      color: #ffc266;
     }
   }
 </style>

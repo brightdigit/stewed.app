@@ -1,5 +1,5 @@
 ---
-// Numbered steps with accent counters (design 05). Wrap a Markdown ordered list.
+// Numbered steps with tinted numerals (design 05). Wrap a Markdown ordered list.
 //
 //   <HelpSteps>
 //     1. First step.
@@ -9,19 +9,24 @@
 
 <div class="help-steps"><slot /></div>
 
-<style>
-  .help-steps :global(ol) {
+<style is:global>
+  .help-steps ol {
     counter-reset: step;
     list-style: none;
-    padding-left: 0;
+    padding-left: 0 !important;
   }
-  .help-steps :global(ol > li) {
+
+  .help-steps ol > li {
     counter-increment: step;
     position: relative;
     padding-left: 40px;
-    margin-top: 14px;
   }
-  .help-steps :global(ol > li::before) {
+
+  .help-steps ol > li + li {
+    margin-top: 12px;
+  }
+
+  .help-steps ol > li::before {
     content: counter(step);
     position: absolute;
     left: 0;
@@ -32,9 +37,9 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: var(--color-accent-soft);
-    color: var(--color-accent-text);
-    font-size: 13.5px;
+    background: var(--tint);
+    color: var(--tint-text);
+    font-size: 13px;
     font-weight: 700;
   }
 </style>

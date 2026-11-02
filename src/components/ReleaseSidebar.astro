@@ -4,7 +4,6 @@
 // Updates… is in the Stewed menu, Include beta updates is off by default, and
 // Sparkle never downgrades (app SPEC §4.5, §10).
 import CommandBox from './CommandBox.astro';
-import ReleaseBadge from './ReleaseBadge.astro';
 import { HOMEBREW } from '../config';
 import type { ReleaseState } from '../lib/releases';
 
@@ -13,38 +12,91 @@ export interface Props {
 }
 
 const { state } = Astro.props;
-const card = 'rounded-[18px] border border-border-soft bg-surface p-[22px] shadow-[0_1px_2px_rgb(0_0_0/0.04)]';
 ---
 
-<aside aria-label="About updates" class="flex flex-col gap-4 text-[14.5px] leading-normal text-muted">
-  <section class={card} aria-labelledby="release-sidebar-updates">
-    <h2 id="release-sidebar-updates" class="mb-2 text-base text-text">Getting updates</h2>
+<aside class="release-sidebar" aria-label="About updates">
+  <section class="card-paper" aria-labelledby="release-sidebar-updates">
+    <h2 id="release-sidebar-updates">Getting updates</h2>
     <p>To check for a new version, choose <span class="menu-path">Stewed ▸ Check for Updates…</span></p>
-    <ul class="mt-3 grid gap-3 text-sm leading-[1.45] text-text-2">
-      <li class="flex items-start gap-2.5"><ReleaseBadge kind="stable" /><span>Everyone gets these.</span></li>
-      <li class="flex items-start gap-2.5">
-        <ReleaseBadge kind="beta" />
-        <span>Turn on <span class="menu-path">Stewed ▸ Settings… ▸ Include beta updates</span>. It’s off by default.</span>
-      </li>
-    </ul>
+    <dl>
+      <div>
+        <dt>Stable</dt>
+        <dd>Everyone gets these.</dd>
+      </div>
+      <div>
+        <dt>Beta</dt>
+        <dd>Turn on <span class="menu-path">Stewed ▸ Settings… ▸ Include beta updates</span>. It’s off by default.</dd>
+      </div>
+    </dl>
   </section>
   {
     state.state === 'released' && (
-      <section class={card} aria-labelledby="release-sidebar-homebrew">
-        <h2 id="release-sidebar-homebrew" class="mb-2 text-base text-text">
-          Homebrew
-        </h2>
+      <section class="card-paper" aria-labelledby="release-sidebar-homebrew">
+        <h2 id="release-sidebar-homebrew">Homebrew</h2>
         <p>The cask follows stable releases.</p>
-        <CommandBox command={HOMEBREW.upgrade} copyLabel="Copy the Homebrew upgrade command" class="mt-3 min-h-11! gap-2! pr-1.5! pl-3! text-[11.5px]! [&_[data-copy-text]]:sr-only [&_[data-copy]]:px-2!"
-        />
+        <CommandBox command={HOMEBREW.upgrade} copyLabel="Copy the Homebrew upgrade command" class="release-sidebar-cmd" />
       </section>
     )
   }
-  <section class={card} aria-labelledby="release-sidebar-leaving">
-    <h2 id="release-sidebar-leaving" class="mb-2 text-base text-text">Leaving the beta</h2>
+  <section class="card-paper" aria-labelledby="release-sidebar-leaving">
+    <h2 id="release-sidebar-leaving">Leaving the beta</h2>
     <p>
-      Turn off <strong class="font-semibold text-text">Include beta updates</strong>. Stewed never downgrades, so you’ll stay on your
-      beta until the next stable release, which is newer.
+      Turn off <strong>Include beta updates</strong>. Stewed never downgrades, so you’ll stay on your beta until the next
+      stable release, which is newer.
     </p>
   </section>
 </aside>
+
+<style is:global>
+  .release-sidebar {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .release-sidebar .card-paper {
+    padding: 20px 22px;
+  }
+
+  .release-sidebar h2 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  .release-sidebar p {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .release-sidebar p strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .release-sidebar dl {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .release-sidebar dt {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .release-sidebar dd {
+    color: var(--text-2);
+  }
+
+  .release-sidebar .release-sidebar-cmd {
+    margin-top: 12px;
+    font-size: 12px;
+    padding-left: 12px;
+  }
+
+  .release-sidebar .release-sidebar-cmd code {
+    font-size: 12px;
+  }
+</style>

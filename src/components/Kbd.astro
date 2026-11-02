@@ -1,8 +1,8 @@
 ---
-// Mac keyboard shortcut in <kbd> with glyph keycaps and an accessible name
+// Mac keyboard shortcut in one <kbd> keycap with glyphs and an accessible name
 // (WEBSITE.md §5.5, §18).
 //
-//   <Kbd keys="⌥⌘B" />              → keycaps ⌥ ⌘ B, read as “Option Command B”
+//   <Kbd keys="⌥⌘B" />              → keycap ⌥⌘B, read as “Option Command B”
 //   <Kbd keys={['⌘', ',']} />        → read as “Command Comma”
 //   <Kbd keys={['Return']} />        → a named key
 //
@@ -45,9 +45,4 @@ const list = typeof keys === 'string' ? Array.from(keys) : [...keys];
 const spoken = label ?? list.map((key) => NAMES[key] ?? key).join(' ');
 ---
 
-<kbd class:list={['inline-flex items-center gap-[3px] align-baseline font-sans whitespace-nowrap', className]}>
-  <span aria-hidden="true" class="inline-flex items-center gap-[3px]">
-    {list.map((key) => <kbd class="keycap">{key}</kbd>)}
-  </span>
-  <span class="sr-only">{spoken}</span>
-</kbd>
+<kbd class:list={['kbd', className]}><span aria-hidden="true">{list.join('')}</span><span class="sr-only">{spoken}</span></kbd>

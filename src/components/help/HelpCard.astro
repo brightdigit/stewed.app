@@ -1,7 +1,9 @@
 ---
-// A card on the help index (design 04): title with a chevron, the article's
+// A TopicCard on the help index (design 04-help): glyph, title, the article's
 // description, and the “Opens from …” marker when the app links to it.
+import Glyph from '../Glyph.astro';
 import OpensFromBadge from '../OpensFromBadge.astro';
+import { HELP_CARD_GLYPHS } from '../../lib/help';
 
 export interface Props {
   href: string;
@@ -13,16 +15,61 @@ export interface Props {
 const { href, title, description, opensFrom } = Astro.props;
 ---
 
-<a
-  href={href}
-  class="flex h-full flex-col gap-1.5 rounded-[14px] border border-border-soft bg-surface px-[22px] py-5 text-text no-underline shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:border-border"
->
-  <span class="flex items-center justify-between gap-2.5 text-[17px] font-semibold tracking-[-0.015em]">
-    {title}
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 flex-none text-muted">
-      <path d="m9 6 6 6-6 6" />
-    </svg>
+<a class="card hcard" href={href}>
+  <span class="top">
+    <Glyph name={HELP_CARD_GLYPHS[href] ?? 'alert'} />
+    <h3>{title}</h3>
   </span>
-  <span class="text-[15px] leading-normal text-muted">{description}</span>
-  {opensFrom && <OpensFromBadge from={opensFrom} class="mt-2 self-start rounded-[13px]! py-1" />}
+  <p>{description}</p>
+  {opensFrom && <span class="of"><OpensFromBadge from={opensFrom} /></span>}
 </a>
+
+<style is:global>
+  .hcard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 20px 22px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .hcard:hover {
+    color: var(--text);
+    border-color: var(--border) !important;
+  }
+
+  .hcard .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hcard .glyph {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .hcard .glyph svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .hcard h3 {
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+
+  .hcard p {
+    font-size: 15px;
+    line-height: 1.47;
+    color: var(--text-2);
+  }
+
+  .hcard .of {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+</style>

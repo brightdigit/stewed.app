@@ -11,7 +11,7 @@ related: [deleting-runtimes, release-data]
 import Kbd from '../../components/Kbd.astro';
 import StatusDot from '../../components/StatusDot.astro';
 import HelpInShort from '../../components/help/HelpInShort.astro';
-import HelpCallout from '../../components/help/HelpCallout.astro';
+import Aside from '../../components/Aside.astro';
 
 <HelpInShort>
 
@@ -52,9 +52,9 @@ Only the two orange “installed” statuses are selected by <span class="menu-p
 
 “Release available” means the final release of that version is out, but it isn’t on your Mac. Stewed doesn’t suggest deleting the beta yet.
 
-<HelpCallout>
-  <strong>Tip:</strong> download the final first, in Xcode’s <span class="menu-path">Xcode ▸ Settings… ▸ Components</span>. Stewed notices it on its own, and the beta changes to “Release installed”.
-</HelpCallout>
+<Aside kind="tip">
+  Download the final first, in Xcode’s <span class="menu-path">Xcode ▸ Settings… ▸ Components</span>. Stewed notices it on its own, and the beta changes to “Release installed”.
+</Aside>
 
 If release data has both a newer beta and the final of a version, “Release available” wins, because the final is what you’ll want.
 

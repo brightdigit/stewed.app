@@ -1,0 +1,19 @@
+---
+// DocC-style aside for articles (WEBSITE.md §5.5): Note, Important or Tip. A
+// hairline border, a coloured left rule and the word label, so it's never colour
+// alone (§18). Styled by `.aside` in global.css.
+//
+//   <Aside kind="note"><strong>Some runtimes can’t be deleted.</strong> …</Aside>
+//   <Aside kind="important">…</Aside>   <Aside kind="tip">…</Aside>
+export interface Props {
+  kind?: 'note' | 'important' | 'tip';
+}
+
+const LABELS = { note: 'Note', important: 'Important', tip: 'Tip' } as const;
+const { kind = 'note' } = Astro.props;
+---
+
+<div class:list={['aside', `aside-${kind}`]}>
+  <span class="k">{LABELS[kind]}</span>
+  <div><slot /></div>
+</div>

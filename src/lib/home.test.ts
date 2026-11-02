@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import sample from '../data/releases.json';
 import comingSoon from './__fixtures__/releases-coming-soon.json';
 import released from './__fixtures__/releases-released.json';
-import { downloadCta, jsonLdScript, softwareApplicationJsonLd, type HomeOptions } from './home';
+import { downloadCta, identityList, jsonLdScript, softwareApplicationJsonLd, type HomeOptions } from './home';
 import { deriveReleaseState, loadReleases, type ReleaseState } from './releases';
 
 const HOSTS = [{ hostnames: ['downloads.example.invalid'] }];
@@ -159,5 +159,36 @@ describe('softwareApplicationJsonLd (WEBSITE.md §17)', () => {
 describe('jsonLdScript', () => {
   it('escapes < so the data can’t close the script element', () => {
     expect(jsonLdScript({ a: '</script>' })).toBe('{"a":"\\u003c/script>"}');
+  });
+});
+
+describe('identityList (WEBSITE.md §5.5, §10.5)', () => {
+  const asMap = (state: ReleaseState) => Object.fromEntries(identityList(state).map((item) => [item.term, item.value]));
+
+  it('lists the six facts in order', () => {
+    expect(identityList(BETA).map((item) => item.term)).toEqual([
+      'Version',
+      'Channel',
+      'Price',
+      'License',
+      'Signing',
+      'Updates',
+    ]);
+  });
+
+  it('reads Version and Channel from the derived state, never hard-coded', () => {
+    expect(asMap(BETA)).toMatchObject({ Version: '1.0.0 beta 2', Channel: 'Beta' });
+    expect(asMap(RELEASED).Version).toBe(RELEASED.latestStable!.version);
+    expect(asMap(RELEASED).Channel).toBe(RELEASED.latestBeta ? 'Stable, with an optional beta' : 'Stable');
+    expect(asMap(SOON)).toMatchObject({ Version: 'Not released yet', Channel: 'Coming soon' });
+  });
+
+  it('keeps the fixed facts', () => {
+    expect(asMap(BETA)).toMatchObject({
+      Price: 'Free',
+      License: 'MIT',
+      Signing: 'Developer ID, notarized',
+      Updates: 'Sparkle, optional beta channel',
+    });
   });
 });

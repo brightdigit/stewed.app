@@ -1,3 +1,4 @@
+import type { GlyphName } from './glyphs';
 // Help topics, in the order the help index and the HelpLayout sidebar show them
 // (WEBSITE.md §9.4). The help collection's `topic` field uses these ids.
 
@@ -114,3 +115,21 @@ export function helpToc(source: string, collected: ReadonlyArray<TocHeading>): T
   // Anything collected but not matched in the source (shouldn't happen) still shows.
   return [...toc, ...markdown.slice(next)];
 }
+
+/**
+ * The glyph on each help index card (design 04-help), keyed by the card's href.
+ * Cards without an entry fall back to `alert`.
+ */
+export const HELP_CARD_GLYPHS: Readonly<Record<string, GlyphName>> = {
+  '/help/install': 'download',
+  '/help/icloud': 'cloud',
+  '/help/xcode': 'hammer',
+  '/help/runtime-status': 'alert',
+  '/help/deleting-runtimes': 'trash',
+  '/help/runtime-status#cant-delete': 'lock',
+  '/help/simulators': 'phone',
+  '/help/simctl-errors': 'warning',
+  '/help/release-data': 'cloudOff',
+  '/help/keyboard-shortcuts': 'keyboard',
+  '/help/copy-and-export': 'copy',
+};

@@ -1,27 +1,24 @@
 ---
-// Press kit (WEBSITE.md §15, design 10-press). Copy that also goes in the zip's
-// README lives in src/lib/press-kit.js; release-derived facts in src/lib/press.ts.
+// Press kit (WEBSITE.md §15, design 10-press): a blue PageHeaderBand with the
+// DimensionDrawing, then paper with the faint grid: fact sheet, descriptions with
+// Copy, key features, the app icon (downloads plus the six Icon Composer
+// appearances), screenshots, brand colours, About and Contact. Copy that also goes
+// in the zip's README lives in src/lib/press-kit.js; release-derived facts in
+// src/lib/press.ts.
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
-import BlueprintGrid from '../components/BlueprintGrid.astro';
-import BrightDigitLogo from '../components/BrightDigitLogo.astro';
+import DimensionDrawing from '../components/DimensionDrawing.astro';
+import PageHeaderBand from '../components/PageHeaderBand.astro';
 import PressCopyButton from '../components/PressCopyButton.astro';
-import {
-  APP_NAME,
-  APP_REPO_URL,
-  COMPANY_NAME,
-  COMPANY_URL,
-  MIN_MACOS,
-  REPO_PUBLIC,
-  SITE_URL,
-  SUPPORT_EMAIL,
-} from '../config';
+import Screenshot from '../components/Screenshot.astro';
+import { APP_REPO_URL, COMPANY_NAME, MIN_MACOS, REPO_PUBLIC, SITE_URL, SUPPORT_EMAIL } from '../config';
 import { getReleases, getReleaseState } from '../lib/releases';
 import { latestVersionLabel, releaseDateLabel } from '../lib/press';
 import {
   PRESS_ABOUT,
   PRESS_COLOURS,
   PRESS_FEATURES,
+  PRESS_ICON_APPEARANCES,
   PRESS_ICON_NOTE,
   PRESS_ICON_SIZES,
   PRESS_LONG_DESCRIPTION,
@@ -30,6 +27,17 @@ import {
   pressIconPath,
   staticFacts,
 } from '../lib/press-kit.js';
+import iconDefault512 from '../assets/icons/AppIcon-Default-512.png';
+import iconDefault from '../assets/icons/AppIcon-Default-256.png';
+import iconDark from '../assets/icons/AppIcon-Dark-256.png';
+import iconClearLight from '../assets/icons/AppIcon-ClearLight-256.png';
+import iconClearDark from '../assets/icons/AppIcon-ClearDark-256.png';
+import iconTintedLight from '../assets/icons/AppIcon-TintedLight-256.png';
+import iconTintedDark from '../assets/icons/AppIcon-TintedDark-256.png';
+import runtimesLight from '../assets/screenshots/runtimes-light.png';
+import runtimesDark from '../assets/screenshots/runtimes-dark.png';
+import simulators from '../assets/screenshots/simulators-context-menu.png';
+import deleteSheet from '../assets/screenshots/delete-n0-light.png';
 
 const releaseState = getReleaseState();
 // Every release, so “Release date” is the first stable’s date, not the latest stable’s.
@@ -54,258 +62,592 @@ const facts: { label: string; value: string; href?: string }[] = [
   ...(source ? [source] : []),
 ];
 
-// Icon previews: display sizes from the design, each linking to its download.
-const iconPreview: Record<number, { size: number; src: string }> = {
-  1024: { size: 160, src: pressIconPath(512) },
-  512: { size: 96, src: '/app-icon-256.png' },
-  128: { size: 48, src: pressIconPath(128) },
-};
+const bigIcon = await getImage({ src: iconDefault512, width: 200, height: 200, densities: [1, 2], format: 'webp' });
 
-const sectionHeading = 'text-[30px] max-[819.98px]:text-[26px] mb-6';
-const container = 'mx-auto max-w-[1140px] px-4 sm:px-6';
-const section = 'border-b border-border-soft py-16 max-[819.98px]:py-12';
-const inTextLink = 'link-underline text-accent-text';
+const appearanceImages = {
+  Default: iconDefault,
+  Dark: iconDark,
+  ClearLight: iconClearLight,
+  ClearDark: iconClearDark,
+  TintedLight: iconTintedLight,
+  TintedDark: iconTintedDark,
+} as const;
+const appearances = await Promise.all(
+  PRESS_ICON_APPEARANCES.map(async (appearance) => ({
+    ...appearance,
+    image: await getImage({
+      src: appearanceImages[appearance.file as keyof typeof appearanceImages],
+      width: 128,
+      height: 128,
+      densities: [1, 2],
+      format: 'webp',
+    }),
+  })),
+);
+
+// Previews of the press screenshots (optimised), each linking to its full PNG.
+const previews = {
+  'stewed-runtimes-light.png': runtimesLight,
+  'stewed-runtimes-dark.png': runtimesDark,
+  'stewed-simulators.png': simulators,
+  'stewed-delete-confirmation.png': deleteSheet,
+} as const;
 ---
 
 <BaseLayout
   title="Press Kit"
   description="Facts, descriptions, the app icon and screenshots for writing about Stewed, plus a downloadable press kit."
+  drawing="Press"
 >
-  <header class="relative isolate overflow-hidden border-b border-border-soft bg-bg-alt text-center">
-    <BlueprintGrid fade="none" />
-    <div class:list={[container, 'py-[72px] max-[819.98px]:py-11']}>
-      <Breadcrumb items={[{ label: APP_NAME, href: '/' }, { label: 'Press Kit' }]} class="mb-7 [&_ol]:justify-center" />
-      <img
-        src="/app-icon-256.png"
-        alt=""
-        width="112"
-        height="112"
-        class="mx-auto mb-[22px] size-28 drop-shadow-[0_10px_20px_rgb(22_71_132/0.3)]"
-      />
-      <h1 class="text-5xl max-[819.98px]:text-[34px]">Press Kit</h1>
-      <p class="mx-auto mt-3 mb-7 max-w-[600px] text-xl text-muted max-[819.98px]:text-[17px]">
-        Everything you need to write about {APP_NAME}: facts, descriptions, the icon and screenshots.
-      </p>
-      <a
-        href="/downloads/stewed-press-kit.zip"
-        download
-        class="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-semibold text-white no-underline shadow-[0_1px_0_var(--color-rim)] transition-colors hover:bg-accent-hover"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          class="size-4"
-        >
-          <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"></path>
-        </svg>
-        Download Press Kit (.zip)
-      </a>
-    </div>
-  </header>
+  <PageHeaderBand
+    title="Press Kit"
+    lede="Everything you need to write about Stewed: facts, descriptions, the icon and screenshots."
+    size="xl"
+  >
+    <a class="pill press-zip" href="/downloads/stewed-press-kit.zip" download>Download Press Kit (.zip)</a>
+    <DimensionDrawing slot="art" />
+  </PageHeaderBand>
 
-  <section class={section} aria-labelledby="fact-sheet">
-    <div class={container}>
-      <h2 id="fact-sheet" class={sectionHeading}>Fact sheet</h2>
-      <dl
-        class="grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border-soft bg-border-soft max-[819.98px]:grid-cols-2"
-      >
-        {
-          facts.map((fact) => (
-            <div class="min-w-0 bg-surface px-5 py-[18px]">
-              <dt class="text-xs font-semibold tracking-[0.05em] text-muted uppercase">{fact.label}</dt>
-              <dd class="mt-1.5 text-base font-semibold break-words">
-                {fact.href ? (
-                  <a href={fact.href} class="text-text no-underline hover:underline">
-                    {fact.value}
-                  </a>
-                ) : (
-                  fact.value
-                )}
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
+  <div class="paper paper-grid press">
+    <div class="wrap">
+      <section class="sec" aria-labelledby="facts">
+        <h2 id="facts">Fact sheet</h2>
+        <dl class="facts">
+          {
+            facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.href ? <a href={fact.href}>{fact.value}</a> : fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
 
-  <section class:list={[section, 'bg-bg-alt']} aria-labelledby="description">
-    <div class={container}>
-      <h2 id="description" class={sectionHeading}>Description</h2>
-      <div class="grid grid-cols-[1fr_1.6fr] gap-6 max-[819.98px]:grid-cols-1">
-        <div class="min-w-0 rounded-2xl border border-border-soft bg-surface p-6">
-          <h3 class="mb-3 text-[13px] font-semibold tracking-[0.05em] text-muted uppercase">Short</h3>
-          <div id="press-short" class="text-base leading-relaxed text-text-2">
-            <p>{PRESS_SHORT_DESCRIPTION}</p>
+      <section class="sec" aria-labelledby="desc">
+        <h2 id="desc">Description</h2>
+        <div class="descs">
+          <div class="card desc">
+            <h3>Short</h3>
+            <div id="press-short"><p>{PRESS_SHORT_DESCRIPTION}</p></div>
+            <PressCopyButton target="press-short" label="Copy the short description" />
           </div>
-          <PressCopyButton target="press-short" label="Copy the short description" />
-        </div>
-        <div class="min-w-0 rounded-2xl border border-border-soft bg-surface p-6">
-          <h3 class="mb-3 text-[13px] font-semibold tracking-[0.05em] text-muted uppercase">Long</h3>
-          <div id="press-long" class="space-y-3 text-base leading-relaxed text-text-2">
-            {PRESS_LONG_DESCRIPTION.map((paragraph) => <p>{paragraph}</p>)}
+          <div class="card desc">
+            <h3>Long</h3>
+            <div id="press-long">{PRESS_LONG_DESCRIPTION.map((paragraph) => <p>{paragraph}</p>)}</div>
+            <PressCopyButton target="press-long" label="Copy the long description" />
           </div>
-          <PressCopyButton target="press-long" label="Copy the long description" />
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class={section} aria-labelledby="key-features">
-    <div class={container}>
-      <h2 id="key-features" class={sectionHeading}>Key features</h2>
-      <ul class="grid grid-cols-2 gap-3.5 max-[819.98px]:grid-cols-1">
-        {
-          PRESS_FEATURES.map((feature) => (
-            <li class="rounded-xl border border-border-soft bg-surface px-[18px] py-4">
-              <h3 class="text-base font-semibold">{feature.title}</h3>
-              <p class="text-[14.5px] text-muted">{feature.body}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+      <section class="sec" aria-labelledby="kf">
+        <h2 id="kf">Key features</h2>
+        <ul class="kf">
+          {
+            PRESS_FEATURES.map((feature) => (
+              <li class="card">
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-  <section class:list={[section, 'bg-bg-alt']} aria-labelledby="app-icon">
-    <div class={container}>
-      <h2 id="app-icon" class={sectionHeading}>App icon</h2>
-      <ul class="flex flex-wrap items-end gap-7 max-[819.98px]:gap-5">
-        {
-          PRESS_ICON_SIZES.map((size) => {
-            const preview = iconPreview[size]!;
-            return (
-              <li>
-                <figure class="m-0 text-center">
-                  <img
-                    src={preview.src}
-                    alt=""
-                    width={preview.size}
-                    height={preview.size}
-                    loading="lazy"
-                    decoding="async"
-                    class="mx-auto drop-shadow-[0_6px_14px_rgb(0_0_0/0.18)]"
-                    style={`width:${preview.size}px;height:${preview.size}px`}
-                  />
-                  <figcaption class="mt-2.5 text-[13px]">
-                    <a
-                      href={pressIconPath(size)}
-                      download
-                      class="text-muted no-underline hover:text-text hover:underline"
-                    >
+      <section class="sec" aria-labelledby="icon">
+        <h2 id="icon">App icon</h2>
+        <div class="iconrow">
+          <div class="card big">
+            <img
+              src={bigIcon.src}
+              srcset={bigIcon.srcSet.attribute}
+              width="200"
+              height="200"
+              loading="lazy"
+              decoding="async"
+              alt="The Stewed app icon: a red pot of stew on a blue blueprint."
+            />
+            <p class="lbl">Download PNG</p>
+            <ul class="links" aria-label="Download the app icon">
+              {
+                PRESS_ICON_SIZES.map((size) => (
+                  <li>
+                    <a href={pressIconPath(size)} download>
                       <span class="sr-only">Download the app icon, </span>
                       {size} × {size} PNG
                     </a>
-                  </figcaption>
-                </figure>
-              </li>
-            );
-          })
-        }
-      </ul>
-      <p class="mt-4 max-w-[860px] text-sm text-muted">{PRESS_ICON_NOTE}</p>
-    </div>
-  </section>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <ul class="variants" aria-label="Icon appearances in the zip">
+              {
+                appearances.map((appearance) => (
+                  <li>
+                    <div class:list={['tile', appearance.dark ? 'tile-dark' : 'tile-light']}>
+                      <img
+                        src={appearance.image.src}
+                        srcset={appearance.image.srcSet.attribute}
+                        width="128"
+                        height="128"
+                        loading="lazy"
+                        decoding="async"
+                        alt={`${appearance.label} appearance`}
+                      />
+                    </div>
+                    {appearance.label}
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="usage">{PRESS_ICON_NOTE}</p>
+          </div>
+        </div>
+      </section>
 
-  <section class={section} aria-labelledby="screenshots">
-    <div class={container}>
-      <h2 id="screenshots" class={sectionHeading}>Screenshots</h2>
-      <div class="grid grid-cols-2 gap-6 max-[819.98px]:grid-cols-1">
-        {
-          PRESS_SCREENSHOTS.map((shot) => {
-            const href = `/press/screenshots/${shot.file}`;
-            const caption = (
-              <figcaption class="mt-3 flex w-full justify-between gap-4 text-sm text-muted">
-                <span>{shot.label}</span>
-                <a href={href} download class="text-accent-text no-underline hover:underline">
-                  <span class="sr-only">Download {shot.label}, </span>
-                  PNG{shot.sheet ? '' : `, ${shot.width} × ${shot.height}`}
-                </a>
-              </figcaption>
-            );
-            return shot.sheet ? (
-              <figure class="m-0 flex flex-col items-center justify-center rounded-[10px] bg-bg-alt p-7 max-[819.98px]:p-4">
-                <div class="w-full max-w-[420px]">
-                  <img
-                    src={href}
+      <section class="sec" aria-labelledby="shots">
+        <h2 id="shots">Screenshots</h2>
+        <ul class="shots">
+          {
+            PRESS_SCREENSHOTS.map((shot) => (
+              <li class="card">
+                <div class:list={['frame', shot.sheet && 'blue']}>
+                  <Screenshot
+                    light={previews[shot.file as keyof typeof previews]}
+                    width={shot.sheet ? 320 : 540}
+                    widths={shot.sheet ? [320, 640] : [540, 1080]}
+                    sizes={shot.sheet ? '(min-width: 820px) 320px, 62vw' : '(min-width: 1180px) 540px, (min-width: 820px) 46vw, calc(100vw - 60px)'}
                     alt={shot.alt}
-                    width={shot.width}
-                    height={shot.height}
-                    loading="lazy"
-                    decoding="async"
-                    class="h-auto w-full"
                   />
-                  {caption}
                 </div>
-              </figure>
-            ) : (
-              <figure class="m-0">
-                <img
-                  src={href}
-                  alt={shot.alt}
-                  width={shot.width}
-                  height={shot.height}
-                  loading="lazy"
-                  decoding="async"
-                  class="h-auto w-full rounded-[10px] shadow-[0_0_0_1px_var(--color-border-soft),0_12px_32px_rgb(0_0_0/0.12)]"
+                <p>
+                  {shot.label}{' '}
+                  <a href={`/press/screenshots/${shot.file}`} download>
+                    <span class="sr-only">Download {shot.label}, </span>Download PNG
+                  </a>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="sec" aria-labelledby="colours">
+        <h2 id="colours">Brand colours</h2>
+        <ul class="sw">
+          {
+            PRESS_COLOURS.map((colour) => (
+              <li class="card">
+                <div
+                  class="c"
+                  aria-hidden="true"
+                  style={`background:${colour.hex.length > 1 ? `linear-gradient(180deg, ${colour.hex.join(', ')})` : colour.hex[0]}`}
                 />
-                {caption}
-              </figure>
-            );
-          })
-        }
-      </div>
-    </div>
-  </section>
+                <p>
+                  {colour.name}
+                  <code>{colour.hex.join(' → ')}</code>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-  <section class:list={[section, 'bg-bg-alt']} aria-labelledby="brand-colours">
-    <div class={container}>
-      <h2 id="brand-colours" class={sectionHeading}>Brand colours</h2>
-      <ul class="grid grid-cols-4 gap-3.5 max-[819.98px]:grid-cols-2">
-        {
-          PRESS_COLOURS.map((colour) => (
-            <li class="overflow-hidden rounded-[14px] border border-border-soft bg-surface">
-              <span
-                aria-hidden="true"
-                class="block h-[72px]"
-                style={`background:${colour.hex.length > 1 ? `linear-gradient(180deg, ${colour.hex.join(', ')})` : colour.hex[0]}`}
-              />
-              <span class="block px-3.5 pt-3 text-[15px] font-semibold">{colour.name}</span>
-              <code class="block px-3.5 pt-0.5 pb-3.5 font-mono text-[13px] text-muted">{colour.hex.join(' → ')}</code>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class={section} aria-labelledby="about-the-developer">
-    <div class={container}>
-      <h2 id="about-the-developer" class={sectionHeading}>About the developer</h2>
-      <div class="grid grid-cols-[auto_1fr] items-start gap-7 max-[819.98px]:grid-cols-1">
-        <a href={COMPANY_URL} class="text-text">
-          <BrightDigitLogo class="h-9 w-auto" />
-        </a>
-        <div class="space-y-3 text-[16.5px] leading-relaxed text-text-2">
+      <section class="sec about" aria-label="About and contact">
+        <div class="card">
+          <h2>About the developer</h2>
           {PRESS_ABOUT.map((paragraph) => <p>{paragraph}</p>)}
         </div>
-      </div>
+        <div class="card">
+          <h2>Contact</h2>
+          <p>
+            For press questions, review builds or interviews, email <a class="u" href={`mailto:${SUPPORT_EMAIL}`}
+              >{SUPPORT_EMAIL}</a
+            >.
+          </p>
+        </div>
+      </section>
     </div>
-  </section>
-
-  <section class="bg-bg-alt py-16 max-[819.98px]:py-12" aria-labelledby="contact">
-    <div class={container}>
-      <h2 id="contact" class={sectionHeading}>Contact</h2>
-      <p class="text-[17px] text-text-2">
-        For press questions, review builds or interviews, email <a href={`mailto:${SUPPORT_EMAIL}`} class={inTextLink}
-          >{SUPPORT_EMAIL}</a
-        >.
-      </p>
-    </div>
-  </section>
+  </div>
 </BaseLayout>
+
+<style is:global>
+  .press-zip {
+    margin-top: 26px;
+    font-size: 15px;
+    padding: 10px 18px;
+  }
+
+  .press .sec {
+    padding: 56px 0;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .press .sec:first-child {
+    border-top: 0;
+  }
+
+  .press .sec > h2 {
+    font-size: 32px;
+    letter-spacing: 0.002em;
+    margin-bottom: 20px;
+  }
+
+  .press .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .press .facts div {
+    padding: 16px 20px;
+    border-right: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-soft);
+    min-width: 0;
+  }
+
+  .press .facts div:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .press .facts div:nth-last-child(-n + 4) {
+    border-bottom: 0;
+  }
+
+  .press .facts dt {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .press .facts dd {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .press .facts dd a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .press .facts dd a:hover {
+    text-decoration: underline;
+  }
+
+  .press .descs {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 20px;
+  }
+
+  .press .desc {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .press .desc h3 {
+    font-size: 17px;
+  }
+
+  .press .desc > div {
+    display: grid;
+    gap: 12px;
+  }
+
+  .press .desc p {
+    font-size: 16px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .press .desc .copybtn {
+    align-self: flex-start;
+  }
+
+  .press .kf {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    list-style: none;
+  }
+
+  .press .kf li {
+    padding: 20px 22px;
+  }
+
+  .press .kf h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .press .kf p {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  .press .iconrow {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .press .iconrow .big {
+    padding: 28px;
+    text-align: center;
+  }
+
+  .press .iconrow .big img {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+  }
+
+  .press .iconrow .lbl {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+
+  .press .iconrow .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    list-style: none;
+  }
+
+  .press .iconrow .links a {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 980px;
+    padding: 5px 11px;
+  }
+
+  .press .iconrow .links a:hover {
+    border-color: var(--muted);
+  }
+
+  .press .variants {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    list-style: none;
+  }
+
+  .press .variants li {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  .press .variants .tile {
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border-soft);
+  }
+
+  .press .variants .tile-light {
+    background: #F2F2F7;
+  }
+
+  .press .variants .tile-dark {
+    background: #1C1C1E;
+  }
+
+  .press .variants img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .press .usage {
+    font-size: 16px;
+    color: var(--text-2);
+    margin-top: 18px;
+    max-width: 640px;
+  }
+
+  .press .shots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    list-style: none;
+  }
+
+  .press .shots li {
+    padding: 14px;
+  }
+
+  .press .shots .frame {
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-alt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+  }
+
+  .press .shots .frame.blue {
+    background: var(--bp-2);
+  }
+
+  .press .shots picture {
+    display: block;
+    width: 100%;
+  }
+
+  .press .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .press .shots .frame.blue img {
+    width: 62%;
+    margin: 0 auto;
+    filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35));
+  }
+
+  .press .shots p {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    margin-top: 10px;
+    color: var(--text);
+  }
+
+  .press .shots p a {
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .press .shots p a:hover {
+    text-decoration: underline;
+  }
+
+  .press .sw {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    list-style: none;
+  }
+
+  .press .sw li {
+    overflow: hidden;
+  }
+
+  .press .sw .c {
+    height: 84px;
+  }
+
+  .press .sw p {
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .press .sw code {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .press .about {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  .press .about .card {
+    padding: 22px 24px;
+  }
+
+  .press .about p {
+    font-size: 16px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .press .about p + p {
+    margin-top: 10px;
+  }
+
+  .press .about h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 1024px) {
+    .press .facts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .press .facts div,
+    .press .facts div:nth-child(4n),
+    .press .facts div:nth-last-child(-n + 4) {
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .press .facts div:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .press .facts div:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    .press .variants {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .press .sec {
+      padding: 40px 0;
+    }
+
+    .press .sec > h2 {
+      font-size: 26px;
+    }
+
+    .press .descs,
+    .press .kf,
+    .press .iconrow,
+    .press .shots,
+    .press .about {
+      grid-template-columns: 1fr;
+    }
+
+    .press .sw {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .press .iconrow .big img {
+      width: 160px;
+      height: 160px;
+    }
+  }
+</style>

@@ -1,5 +1,8 @@
 ---
-// Site footer (WEBSITE.md §5.4), centred after atleast.app's Footer.
+// Site footer (WEBSITE.md §5.4), centred after atleast.app's Footer, on --bg-alt:
+// icon, “developed by” + BrightDigit logo, link row, © line, the Apple trademark
+// line, and one aria-hidden drawing line (R5.5) naming the page, never a version.
+import AppIcon from './AppIcon.astro';
 import BrightDigitLogo from './BrightDigitLogo.astro';
 import {
   APP_NAME,
@@ -11,64 +14,49 @@ import {
   REPO_PUBLIC,
 } from '../config';
 
-const linkClass = 'text-sm text-muted no-underline transition-colors hover:text-text';
+export interface Props {
+  /** The page name in the drawing line, e.g. “Help”. */
+  drawing?: string;
+}
+
+const { drawing } = Astro.props;
 const companyHost = new URL(COMPANY_URL).host;
 ---
 
-<footer class="border-t border-border-soft bg-bg py-12 text-center min-[820px]:pt-14 min-[820px]:pb-12">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <img
-      src="/app-icon-128.png"
-      alt={`${APP_NAME} app icon`}
-      width="48"
-      height="48"
-      class="mx-auto mb-[18px] size-12 drop-shadow-[0_2px_4px_rgb(0_0_0/0.18)]"
-      loading="lazy"
-      decoding="async"
-    />
-    <a
-      href={COMPANY_URL}
-      class="group mb-[26px] inline-flex items-center gap-2 text-sm text-muted italic no-underline transition-colors hover:text-text"
-    >
+<footer class="site-footer">
+  <div class="wrap">
+    <AppIcon size={40} class="ic" />
+    <p class="by">
       {APP_NAME} is developed by
-      <BrightDigitLogo class="h-[26px] w-auto text-text not-italic transition-colors duration-300 group-hover:text-[#f9ed32]" />
-    </a>
-    <nav aria-label="Footer" class="mb-[22px]">
-      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2.5">
+      <a href={COMPANY_URL}><BrightDigitLogo class="bd-logo" /></a>
+    </p>
+    <nav aria-label="Footer">
+      <ul>
         {
           FOOTER_LINKS.map((link) => (
             <li>
-              <a href={link.href} class={linkClass}>
-                {link.label}
-              </a>
+              <a href={link.href}>{link.label}</a>
             </li>
           ))
         }
         {
           REPO_PUBLIC && (
             <li>
-              <a href={APP_REPO_URL} class={linkClass}>
-                GitHub
-              </a>
+              <a href={APP_REPO_URL}>GitHub</a>
             </li>
           )
         }
-        <li>
-          <a href={COMPANY_URL} class={linkClass}>{companyHost}</a>
-        </li>
+        <li><a href={COMPANY_URL}>{companyHost}</a></li>
       </ul>
     </nav>
-    <p class="text-[13px] leading-relaxed text-muted">
+    <p>
       © {COPYRIGHT_YEAR}
       {COMPANY_NAME}.
       {
         REPO_PUBLIC ? (
           <>
             {APP_NAME} is free and open source under the{' '}
-            <a
-              href={`${APP_REPO_URL}/blob/main/LICENSE`}
-              class="link-underline text-muted hover:text-text"
-            >
+            <a href={`${APP_REPO_URL}/blob/main/LICENSE`} class="link-underline">
               MIT License
             </a>
             .
@@ -77,8 +65,82 @@ const companyHost = new URL(COMPANY_URL).host;
           <>{APP_NAME} is free. MIT licensed, source coming soon.</>
         )
       }
-      <br />
-      Xcode, macOS and iCloud are trademarks of Apple Inc. {APP_NAME} isn’t affiliated with or endorsed by Apple.
     </p>
+    <p>Xcode, macOS and iCloud are trademarks of Apple Inc. {APP_NAME} isn’t affiliated with or endorsed by Apple.</p>
+    {drawing && <p class="dwg" aria-hidden="true">DWG. STW-001 · {drawing}</p>}
   </div>
 </footer>
+
+<style is:global>
+  .site-footer {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border-soft);
+    padding: 44px 0 52px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+
+  .site-footer img.ic {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+  }
+
+  .site-footer .by {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text);
+    margin: 10px 0 18px;
+  }
+
+  .site-footer .by a {
+    color: var(--text);
+  }
+
+  .site-footer .bd-logo {
+    height: 24px;
+    width: auto;
+    transition: color 0.3s;
+  }
+
+  .site-footer .by a:hover .bd-logo {
+    color: #D4A300;
+  }
+
+  .site-footer nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    list-style: none;
+  }
+
+  .site-footer nav a {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+
+  .site-footer nav a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .site-footer p + p {
+    margin-top: 4px;
+  }
+
+  .site-footer p a.link-underline {
+    color: var(--muted);
+  }
+
+  .site-footer .dwg {
+    margin-top: 20px;
+  }
+</style>

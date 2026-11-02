@@ -1,0 +1,74 @@
+---
+// DimensionDrawing (WEBSITE.md §5.5, §15): the press header art. The real icon at
+// 256 px on a construction circle with 1024 pt dimension lines, in --on-bp-2 on the
+// blue band. It scales with the viewport (aspect-ratio). Decorative: aria-hidden,
+// and its two labels count toward R5.5's five-per-page budget.
+import AppIcon from './AppIcon.astro';
+---
+
+<div class="dim" aria-hidden="true">
+  <svg viewBox="0 0 420 340" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <g opacity=".55">
+        <line x1="0" y1="158" x2="420" y2="158" stroke-dasharray="2 4"></line>
+        <line x1="198" y1="0" x2="198" y2="300" stroke-dasharray="2 4"></line>
+        <rect x="70" y="30" width="256" height="256" rx="57"></rect>
+        <circle cx="198" cy="158" r="146"></circle>
+      </g>
+      <line x1="70" y1="312" x2="326" y2="312"></line>
+      <line x1="70" y1="305" x2="70" y2="319"></line>
+      <line x1="326" y1="305" x2="326" y2="319"></line>
+      <line x1="364" y1="30" x2="364" y2="286"></line>
+      <line x1="357" y1="30" x2="371" y2="30"></line>
+      <line x1="357" y1="286" x2="371" y2="286"></line>
+    </g>
+    <text x="198" y="334" text-anchor="middle">1024 pt</text>
+    <text x="376" y="162">1024 pt</text>
+  </svg>
+  <AppIcon size={256} priority />
+</div>
+
+<style is:global>
+  .dim {
+    position: relative;
+    width: min(420px, 100%);
+    aspect-ratio: 420 / 340;
+    color: var(--on-bp-2);
+  }
+
+  .dim svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .dim img {
+    position: absolute;
+    left: 16.667%;
+    top: 8.824%;
+    width: 60.952%;
+    height: auto;
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.3));
+  }
+
+  .dim text {
+    font-family: var(--font-code);
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    fill: currentColor;
+  }
+
+  @media (max-width: 1024px) {
+    .dim {
+      margin: 0 auto;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .dim {
+      width: min(300px, 100%);
+    }
+  }
+</style>

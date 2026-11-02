@@ -11,13 +11,13 @@ related: [runtime-status, simctl-errors, simulators, keyboard-shortcuts]
 import Kbd from '../../components/Kbd.astro';
 import CommandBox from '../../components/CommandBox.astro';
 import HelpInShort from '../../components/help/HelpInShort.astro';
-import HelpCallout from '../../components/help/HelpCallout.astro';
+import Aside from '../../components/Aside.astro';
 import HelpSteps from '../../components/help/HelpSteps.astro';
 import HelpTerms from '../../components/help/HelpTerms.astro';
 import HelpStatusBar from '../../components/help/HelpStatusBar.astro';
 import HelpDeleteSheetFigure from '../../components/help/HelpDeleteSheetFigure.astro';
 
-<HelpInShort>
+<HelpInShort seeAlso={{ href: '/help/runtime-status', title: 'How runtime statuses work' }}>
 
 - Stewed only suggests superseded betas: a newer beta or the final of the same version is installed on this Mac.
 - Every delete asks first. **Cancel** is the default, so pressing Return never deletes.
@@ -31,9 +31,9 @@ A simulator runtime is the disk image that lets Xcode run one version of iOS, wa
 
 Deleting a runtime doesn’t touch Xcode, your projects, or other runtimes.
 
-<HelpCallout>
+<Aside kind="note">
   <strong>Some runtimes can’t be deleted.</strong> Runtimes bundled with Xcode, and older legacy runtimes that aren’t disk images, show “Bundled with Xcode” or “Legacy”. Stewed lists them, but Delete is turned off for them. <a href="/help/runtime-status#cant-delete">Runtimes you can’t delete</a>
-</HelpCallout>
+</Aside>
 
 ## Choosing what to delete
 
@@ -45,7 +45,9 @@ Deleting a runtime doesn’t touch Xcode, your projects, or other runtimes.
 
 </HelpSteps>
 
-A beta marked “Release available” or “Newer beta available” isn’t selected automatically. The newer runtime exists, but it isn’t on your Mac yet, so you might still need the beta. [How runtime statuses work](/help/runtime-status)
+<Aside kind="important">
+  A beta marked “Release available” or “Newer beta available” isn’t selected automatically. The newer runtime exists, but it isn’t on your Mac yet, so you might still need the beta. <a href="/help/runtime-status">How runtime statuses work</a>
+</Aside>
 
 ## The confirmation
 
@@ -62,9 +64,9 @@ Stewed always asks before deleting. There’s no setting or shortcut that skips 
   ]}
 />
 
-<HelpCallout variant="warn">
+<Aside kind="tip">
   <strong>Why doesn’t Return delete?</strong> A delete can’t be undone. Making Cancel the default means a stray Return never removes anything.
-</HelpCallout>
+</Aside>
 
 ## Simulators that go with it
 

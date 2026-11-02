@@ -71,3 +71,11 @@ describe('helpToc', () => {
     ]);
   });
 });
+
+describe('HELP_CARD_GLYPHS', () => {
+  it('gives every app help URL a glyph on the help index', async () => {
+    const { APP_HELP_URLS } = await import('../config');
+    const { HELP_CARD_GLYPHS } = await import('./help');
+    for (const url of APP_HELP_URLS.filter((u) => u !== '/help')) expect(HELP_CARD_GLYPHS[url], url).toBeDefined();
+  });
+});
