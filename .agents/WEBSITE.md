@@ -123,7 +123,7 @@ export default defineConfig({
 AGENTS.md                        (real file; CLAUDE.md -> AGENTS.md)
 .github/workflows/deploy.yml  .github/workflows/lighthouse.yml
 .mise.toml  Makefile  package.json  package-lock.json  astro.config.mjs  tsconfig.json  lighthouserc.json
-public/CNAME  public/robots.txt  public/favicon.svg  public/og.png  public/press/…  public/screenshots/…
+public/CNAME  public/robots.txt  public/favicon.svg  public/favicon-{16x16,32x32}.png  public/apple-touch-icon.png  public/og.png  public/press/…
 scripts/check-links.js  scripts/generate-press-kit-zip.js  scripts/generate-favicons.js
 src/config.ts
 src/data/releases.json
@@ -134,7 +134,9 @@ src/content/help/*.md(x)  src/content/legal/{privacy,terms}.md(x)
 src/layouts/BaseLayout.astro  ContentLayout.astro  HelpLayout.astro  NotesLayout.astro
 src/components/  Nav, Footer, BaseHead, Schema, LaunchBanner, DownloadCta, CommandBox, Kbd, StatusDot,
                  FeatureRow, HelpCard, OpensFromBadge, Breadcrumb, BlueprintGrid, BrightDigitLogo, Swatch,
-                 HeroDrawing, StatusLegend, QuickHelp, Aside, PageHeaderBand, IdentityList, DimensionDrawing
+                 HeroDrawing, StatusLegend, QuickHelp, Aside, PageHeaderBand, IdentityList, DimensionDrawing,
+                 AppIcon, Glyph, TopicCard, Screenshot
+src/assets/icons/AppIcon-*.png (Icon Composer exports)  src/assets/screenshots/  src/assets/hero-drawing.svg  src/assets/og-image.png
 src/pages/index.astro  help/index.astro  help/[slug].astro  releases/index.astro  releases/[tag].astro
           appcast.xml.ts  privacy.astro  terms.astro  support.astro  press.astro  404.astro
 src/styles/global.css
@@ -707,7 +709,7 @@ Sections in order. Blue bands are marked; everything else is paper (R5.1).
 3. **How Stewed decides what’s safe** (blue band): “A beta is only superseded when something newer is already on your Mac.” with a **QuickHelp** card defining *Superseded* (“A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.” See also → `/help/runtime-status`). Three example cards and four rules, as designed. Then the **StatusLegend** (§5.5). Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
 4. **Features** (paper + grid): “A Mac app for a messy folder.” FeatureRow “Every delete is confirmed.” (with the N = 0 delete sheet), FeatureRow “Simulators, too.” (context-menu screenshot), then six TopicCards: Runtimes at a glance, Superseded detection, The whole story, Copy and export, Stays current, Made for the Mac. Copy as designed; “Also deletes the simulators that only those runtimes could run.” stays exactly that.
 5. **Requirements** (paper + grid): “What you need.” macOS 27 or later; Xcode (→ `/help/xcode`); An iCloud account (Required) with the two design paragraphs (→ `/help/icloud`). Then the **IdentityList** (Version, Channel, Price Free, License MIT, Signing “Developer ID, notarized”, Updates “Sparkle, optional beta channel”). “Why not the Mac App Store? Stewed runs `xcrun simctl`, which a sandboxed app can’t do.”
-6. **Open source** (paper + grid): “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and BushelCloud (“Syncs Apple’s release data into the public CloudKit database.”), linking to their public repos, then “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” The terminal panel shows the Homebrew install only in the `released` state; otherwise it’s omitted (§5.6.5).
+6. **Open source** (paper + grid): “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and BushelCloud (“Syncs Apple’s release data into the public CloudKit database.”), linking to their public repos, then “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” In the `released` state a CommandBox with the Homebrew install follows (no imitation terminal output, R5.4); otherwise it’s omitted (§5.6.5).
 7. **Closing CTA** (blue band, one soft radial glow behind the icon, no glass): icon, “Clear out the old betas.”, “Free for macOS 27 or later.”, DownloadCta again (no `id`).
 
 Requirements:
