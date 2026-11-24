@@ -60,8 +60,8 @@ export const PRESS_ICON_NOTE =
 
 /**
  * Screenshots. Files live in public/press/screenshots/. The delete confirmation is
- * the N = 0 sheet (no simulators checkbox, real icon; WEBSITE.md §5.6.10). The
- * runtimes and simulators images are still interim until real app screenshots land.
+ * the N = 0 sheet (no simulators checkbox, real icon; WEBSITE.md §5.6.10), cropped
+ * from a full-window capture. All are real app screenshots (2026-11-24).
  */
 export const PRESS_SCREENSHOTS = [
   {
@@ -79,18 +79,25 @@ export const PRESS_SCREENSHOTS = [
     height: 1600,
   },
   {
-    file: 'stewed-simulators.png',
-    label: 'Simulators',
-    alt: 'The Simulators list in Stewed with a simulator’s context menu open.',
+    file: 'stewed-simulators-light.png',
+    label: 'Simulators, light',
+    alt: 'The Simulators list in Stewed with a context menu open on the selected simulators, in light mode.',
+    width: 2560,
+    height: 1600,
+  },
+  {
+    file: 'stewed-simulators-dark.png',
+    label: 'Simulators, dark',
+    alt: 'The Simulators list in Stewed with a context menu open on the selected simulators, in dark mode.',
     width: 2560,
     height: 1600,
   },
   {
     file: 'stewed-delete-confirmation.png',
     label: 'Delete confirmation',
-    alt: 'Stewed’s delete confirmation, listing two beta runtimes with their builds and sizes, with Cancel as the default button.',
+    alt: 'Stewed’s delete confirmation, listing five beta runtimes with their builds and sizes, with Cancel as the default button.',
     width: 840,
-    height: 482,
+    height: 604,
     sheet: true,
   },
 ];

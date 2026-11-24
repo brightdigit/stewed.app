@@ -67,8 +67,8 @@ Copy atleast.app’s setup (`/home/user/brightdigit/atleast.app`, or brightdigit
 | `@astrojs/mdx` | current major compatible with Astro 7 (help articles may need components) |
 | `zod` | Astro’s bundled `astro/zod` (or `zod` `^4` if a direct dependency is needed for tests) |
 | `vitest` | current major (unit tests) |
-| `@lhci/cli` | `^0.15` (dev) |
-| `archiver` | `^7` (dev; press-kit zip) |
+| `@lhci/cli` | `^0.16` (dev) |
+| `archiver` | `^8` (dev; press-kit zip; ESM, `new ZipArchive(…)`) |
 | `sharp` | `^0.35` (dev; favicons/OG from the icon) |
 | `marked` | current major, only if needed to render release-note Markdown from JSON (§6.4) |
 

@@ -8,7 +8,7 @@
 //
 // Usage: npm run generate:press-kit
 
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +40,7 @@ try {
   mkdirSync(OUTPUT_DIR, { recursive: true });
 
   const output = createWriteStream(OUTPUT);
-  const archive = archiver('zip', { zlib: { level: 9 } });
+  const archive = new ZipArchive({ zlib: { level: 9 } });
   const done = new Promise((resolvePromise, reject) => {
     output.on('close', resolvePromise);
     output.on('error', reject);

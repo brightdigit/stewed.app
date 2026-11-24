@@ -36,7 +36,8 @@ import iconTintedLight from '../assets/icons/AppIcon-TintedLight-256.png';
 import iconTintedDark from '../assets/icons/AppIcon-TintedDark-256.png';
 import runtimesLight from '../assets/screenshots/runtimes-light.png';
 import runtimesDark from '../assets/screenshots/runtimes-dark.png';
-import simulators from '../assets/screenshots/simulators-context-menu.png';
+import simulatorsLight from '../assets/screenshots/simulators-context-menu.png';
+import simulatorsDark from '../assets/screenshots/simulators-context-menu-dark.png';
 import deleteSheet from '../assets/screenshots/delete-n0-light.png';
 
 const releaseState = getReleaseState();
@@ -89,7 +90,8 @@ const appearances = await Promise.all(
 const previews = {
   'stewed-runtimes-light.png': runtimesLight,
   'stewed-runtimes-dark.png': runtimesDark,
-  'stewed-simulators.png': simulators,
+  'stewed-simulators-light.png': simulatorsLight,
+  'stewed-simulators-dark.png': simulatorsDark,
   'stewed-delete-confirmation.png': deleteSheet,
 } as const;
 ---
