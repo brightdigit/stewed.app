@@ -28,72 +28,77 @@ export const PRESS_FEATURES = [
   { title: 'Free and open source', body: 'MIT licensed, built with SwiftUI.' },
 ];
 
-/** App icon sizes offered for download, largest first. Files: press/icons/stewed-icon-{size}.png. */
+// App assets come from brightdigit/Stewed's `make web-assets` (Marketing/Web/), copied
+// by hand into src/assets/app/ with the script's file names unchanged. Every press
+// download is the file at the same relative path: src/assets/app/<path> is published
+// as /press/<path> by scripts/generate-press-kit-zip.js (public/press/ is gitignored).
+
+/** App icon sizes offered for download, largest first. Files: app-icon/icon-{size}.png. */
 export const PRESS_ICON_SIZES = [1024, 512, 128];
 
-/** Path (under public/) of the icon PNG at `size`. */
+/** Path (under public/) of the Default icon PNG at `size`. */
 export function pressIconPath(size) {
-  return `/press/icons/stewed-icon-${size}.png`;
+  return `/press/app-icon/icon-${size}.png`;
 }
 
 /**
  * The six Icon Composer appearances (WEBSITE.md §15), shown as tiles on /press and
- * included in the zip at 1024 px. `file` is the export's name in src/assets/icons/
- * (AppIcon-{file}-1024.png); `slug` names the press PNG; `dark` picks the tile.
+ * included in the zip at 1024 px. `name` is the app script's file name stem
+ * (app-icon/{name}-{size}.png); `dark` picks the tile.
  */
 export const PRESS_ICON_APPEARANCES = [
-  { file: 'Default', slug: 'default', label: 'Default', dark: false },
-  { file: 'Dark', slug: 'dark', label: 'Dark', dark: true },
-  { file: 'ClearLight', slug: 'clear-light', label: 'Clear light', dark: false },
-  { file: 'ClearDark', slug: 'clear-dark', label: 'Clear dark', dark: true },
-  { file: 'TintedLight', slug: 'tinted-light', label: 'Tinted light', dark: false },
-  { file: 'TintedDark', slug: 'tinted-dark', label: 'Tinted dark', dark: true },
+  { name: 'icon', label: 'Default', dark: false },
+  { name: 'icon-dark', label: 'Dark', dark: true },
+  { name: 'icon-clear-light', label: 'Clear light', dark: false },
+  { name: 'icon-clear-dark', label: 'Clear dark', dark: true },
+  { name: 'icon-tinted-light', label: 'Tinted light', dark: false },
+  { name: 'icon-tinted-dark', label: 'Tinted dark', dark: true },
 ];
 
 /** Path (under public/) of one appearance's 1024 px PNG. */
 export function pressAppearancePath(appearance) {
-  return `/press/icons/stewed-icon-${appearance.slug}-1024.png`;
+  return `/press/app-icon/${appearance.name}-1024.png`;
 }
 
 export const PRESS_ICON_NOTE =
   'A pot of stew on a blueprint: things that get cooked up, built, and eventually cleaned up. Please don’t change its colours or crop it. Light, dark, clear and tinted versions come from Icon Composer.';
 
 /**
- * Screenshots. Files live in public/press/screenshots/. The delete confirmation is
- * the N = 0 sheet (no simulators checkbox, real icon; WEBSITE.md §5.6.10), cropped
- * from a full-window capture. All are real app screenshots (2026-11-24).
+ * Screenshots, published at /press/screenshots/{file}. `file` is the app script's
+ * path under screenshots/. The delete confirmation is the N = 0 sheet (no simulators
+ * checkbox, real icon; WEBSITE.md §5.6.10), which the script crops from the window.
  */
 export const PRESS_SCREENSHOTS = [
   {
-    file: 'stewed-runtimes-light.png',
+    file: 'light-mode/01-runtimes-main.png',
     label: 'Runtimes, light',
     alt: 'The Stewed window listing simulator runtimes, in light mode.',
     width: 2560,
     height: 1600,
   },
   {
-    file: 'stewed-runtimes-dark.png',
+    file: 'dark-mode/01-runtimes-main.png',
     label: 'Runtimes, dark',
     alt: 'The Stewed window listing simulator runtimes, in dark mode.',
     width: 2560,
     height: 1600,
   },
   {
-    file: 'stewed-simulators-light.png',
+    file: 'light-mode/02-simulators-context-menu.png',
     label: 'Simulators, light',
     alt: 'The Simulators list in Stewed with a context menu open on the selected simulators, in light mode.',
     width: 2560,
     height: 1600,
   },
   {
-    file: 'stewed-simulators-dark.png',
+    file: 'dark-mode/02-simulators-context-menu.png',
     label: 'Simulators, dark',
     alt: 'The Simulators list in Stewed with a context menu open on the selected simulators, in dark mode.',
     width: 2560,
     height: 1600,
   },
   {
-    file: 'stewed-delete-confirmation.png',
+    file: 'light-mode/03-delete-confirmation-sheet.png',
     label: 'Delete confirmation',
     alt: 'Stewed’s delete confirmation, listing five beta runtimes with their builds and sizes, with Cancel as the default button.',
     width: 840,
@@ -101,6 +106,25 @@ export const PRESS_SCREENSHOTS = [
     sheet: true,
   },
 ];
+
+/** Path (under public/) of a press screenshot. */
+export function pressScreenshotPath(shot) {
+  return `/press/screenshots/${shot.file}`;
+}
+
+/**
+ * Every published press file, as a path relative to both src/assets/app/ (source)
+ * and public/press/ (output): the Default icon at each size, the six appearances
+ * at 1024 px, and the screenshots.
+ */
+export function pressFiles() {
+  const paths = [
+    ...PRESS_ICON_SIZES.map(pressIconPath),
+    ...PRESS_ICON_APPEARANCES.map(pressAppearancePath),
+    ...PRESS_SCREENSHOTS.map(pressScreenshotPath),
+  ].map((path) => path.replace(/^\/press\//, ''));
+  return [...new Set(paths)];
+}
 
 /** Brand colours, as designed. `hex` is one colour or a gradient's two stops. */
 export const PRESS_COLOURS = [
@@ -183,12 +207,12 @@ export function buildPressReadme(config) {
     PRESS_FEATURES.map((f) => wrap(`- ${f.title}: ${f.body}`, 76).replace(/\n/g, '\n  ')).join('\n'),
     heading('Contents'),
     [
-      `icons/        App icon PNGs (${PRESS_ICON_SIZES.map((s) => `${s} × ${s}`).join(', ')}), and the`,
+      `app-icon/     App icon PNGs (${PRESS_ICON_SIZES.map((s) => `${s} × ${s}`).join(', ')}), and the`,
       `              ${PRESS_ICON_APPEARANCES.length} Icon Composer appearances at 1024 × 1024:`,
       ...wrap(PRESS_ICON_APPEARANCES.map((a) => a.label.toLowerCase()).join(', '), 62)
         .split('\n')
         .map((line) => `              ${line}`),
-      'screenshots/  App screenshots (PNG)',
+      'screenshots/  App screenshots (PNG), in light-mode/ and dark-mode/',
     ].join('\n'),
     heading('App icon'),
     wrap(PRESS_ICON_NOTE),

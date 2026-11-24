@@ -25,20 +25,21 @@ import {
   PRESS_SCREENSHOTS,
   PRESS_SHORT_DESCRIPTION,
   pressIconPath,
+  pressScreenshotPath,
   staticFacts,
 } from '../lib/press-kit.js';
-import iconDefault512 from '../assets/icons/AppIcon-Default-512.png';
-import iconDefault from '../assets/icons/AppIcon-Default-256.png';
-import iconDark from '../assets/icons/AppIcon-Dark-256.png';
-import iconClearLight from '../assets/icons/AppIcon-ClearLight-256.png';
-import iconClearDark from '../assets/icons/AppIcon-ClearDark-256.png';
-import iconTintedLight from '../assets/icons/AppIcon-TintedLight-256.png';
-import iconTintedDark from '../assets/icons/AppIcon-TintedDark-256.png';
-import runtimesLight from '../assets/screenshots/runtimes-light.png';
-import runtimesDark from '../assets/screenshots/runtimes-dark.png';
-import simulatorsLight from '../assets/screenshots/simulators-context-menu.png';
-import simulatorsDark from '../assets/screenshots/simulators-context-menu-dark.png';
-import deleteSheet from '../assets/screenshots/delete-n0-light.png';
+import iconDefault512 from '../assets/app/app-icon/icon-512.png';
+import iconDefault from '../assets/app/app-icon/icon-256.png';
+import iconDark from '../assets/app/app-icon/icon-dark-256.png';
+import iconClearLight from '../assets/app/app-icon/icon-clear-light-256.png';
+import iconClearDark from '../assets/app/app-icon/icon-clear-dark-256.png';
+import iconTintedLight from '../assets/app/app-icon/icon-tinted-light-256.png';
+import iconTintedDark from '../assets/app/app-icon/icon-tinted-dark-256.png';
+import runtimesLight from '../assets/app/screenshots/light-mode/01-runtimes-main.png';
+import runtimesDark from '../assets/app/screenshots/dark-mode/01-runtimes-main.png';
+import simulatorsLight from '../assets/app/screenshots/light-mode/02-simulators-context-menu.png';
+import simulatorsDark from '../assets/app/screenshots/dark-mode/02-simulators-context-menu.png';
+import deleteSheet from '../assets/app/screenshots/light-mode/03-delete-confirmation-sheet.png';
 
 const releaseState = getReleaseState();
 // Every release, so “Release date” is the first stable’s date, not the latest stable’s.
@@ -66,18 +67,18 @@ const facts: { label: string; value: string; href?: string }[] = [
 const bigIcon = await getImage({ src: iconDefault512, width: 200, height: 200, densities: [1, 2], format: 'webp' });
 
 const appearanceImages = {
-  Default: iconDefault,
-  Dark: iconDark,
-  ClearLight: iconClearLight,
-  ClearDark: iconClearDark,
-  TintedLight: iconTintedLight,
-  TintedDark: iconTintedDark,
+  icon: iconDefault,
+  'icon-dark': iconDark,
+  'icon-clear-light': iconClearLight,
+  'icon-clear-dark': iconClearDark,
+  'icon-tinted-light': iconTintedLight,
+  'icon-tinted-dark': iconTintedDark,
 } as const;
 const appearances = await Promise.all(
   PRESS_ICON_APPEARANCES.map(async (appearance) => ({
     ...appearance,
     image: await getImage({
-      src: appearanceImages[appearance.file as keyof typeof appearanceImages],
+      src: appearanceImages[appearance.name as keyof typeof appearanceImages],
       width: 128,
       height: 128,
       densities: [1, 2],
@@ -88,11 +89,11 @@ const appearances = await Promise.all(
 
 // Previews of the press screenshots (optimised), each linking to its full PNG.
 const previews = {
-  'stewed-runtimes-light.png': runtimesLight,
-  'stewed-runtimes-dark.png': runtimesDark,
-  'stewed-simulators-light.png': simulatorsLight,
-  'stewed-simulators-dark.png': simulatorsDark,
-  'stewed-delete-confirmation.png': deleteSheet,
+  'light-mode/01-runtimes-main.png': runtimesLight,
+  'dark-mode/01-runtimes-main.png': runtimesDark,
+  'light-mode/02-simulators-context-menu.png': simulatorsLight,
+  'dark-mode/02-simulators-context-menu.png': simulatorsDark,
+  'light-mode/03-delete-confirmation-sheet.png': deleteSheet,
 } as const;
 ---
 
@@ -226,7 +227,7 @@ const previews = {
                 </div>
                 <p>
                   {shot.label}{' '}
-                  <a href={`/press/screenshots/${shot.file}`} download>
+                  <a href={pressScreenshotPath(shot)} download>
                     <span class="sr-only">Download {shot.label}, </span>Download PNG
                   </a>
                 </p>

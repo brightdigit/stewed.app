@@ -91,7 +91,18 @@ describe('icon appearances (WEBSITE.md §15)', () => {
     ]);
     const paths = PRESS_ICON_APPEARANCES.map(pressAppearancePath);
     expect(new Set(paths).size).toBe(6);
-    for (const path of paths) expect(path).toMatch(/^\/press\/icons\/stewed-icon-[a-z-]+-1024\.png$/);
+    for (const path of paths) expect(path).toMatch(/^\/press\/app-icon\/icon(-[a-z-]+)?-1024\.png$/);
+  });
+
+  it('publishes only files the app script makes, under the same names', async () => {
+    const { existsSync } = await import('node:fs');
+    const { pressFiles } = await import('./press-kit.js');
+    const files = pressFiles();
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      expect(file).toMatch(/^(app-icon\/icon(-[a-z-]+)?-\d+|screenshots\/(light|dark)-mode\/\d{2}-[a-z-]+)\.png$/);
+      expect(existsSync(new URL(`../assets/app/${file}`, import.meta.url)), `src/assets/app/${file}`).toBe(true);
+    }
   });
 
   it('names the appearances in the zip README', () => {

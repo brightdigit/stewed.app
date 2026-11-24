@@ -23,4 +23,4 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-10-31: Never overclaim. Everything the site says about the app must be true of the app SPEC’s v1 scope (brightdigit/Stewed `docs/SPEC.md`).
 - 2026-10-31: DMG/zip hosting is undecided. Keep download URLs opaque in releases.json and never assume GitHub Releases.
 - 2026-11-02: Visual direction is the round-2 A1 System Blueprint hybrid per REVIEW.md: system fonts, blue only for hero / How Stewed decides / closing CTA, blur on nav only; no fake Xcode chrome or console (A2) and no glass bands (A3).
-- 2026-11-24: App icons, screenshots and press images are generated in brightdigit/Stewed (`make web-assets` → `Marketing/Web/`, modelled on MonthBar). Copying them into this site stays a manual step, as with month.bar; don’t add a sync script.
+- 2026-11-24: App icons, screenshots and press images are generated in brightdigit/Stewed (`make web-assets` → `Marketing/Web/`, modelled on MonthBar). Copy them by hand into `src/assets/app/` (as month.bar does); don’t add a sync script. Use the app script’s file names and folders unchanged, on the site and for press downloads; never rename them.

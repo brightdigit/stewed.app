@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Generates the favicon set, the apple-touch icon, the Open Graph image and the
-// press-kit icon PNGs from the real Icon Composer exports (WEBSITE.md §15, §17):
+// Generates the favicon set, the apple-touch icon and the Open Graph image
+// (WEBSITE.md §17). Press icons are copied as is by generate-press-kit-zip.js.
 //
-//   src/assets/icons/AppIcon-Default-1024.png   favicons, apple-touch icon, press icons
-//   src/assets/icons/AppIcon-{appearance}-1024.png   the six press-kit appearances
-//   src/assets/og-image.png                      public/og.png (1200 × 630, no version)
+//   src/assets/app/app-icon/icon-1024.png   favicons, apple-touch icon
+//                                           (from brightdigit/Stewed `make web-assets`)
+//   src/assets/og-image.png                 public/og.png (1200 × 630, no version)
 //
 // Outputs are committed, so the script only writes files that are missing.
 // Pass --force to regenerate everything (do this after replacing an icon).
@@ -14,11 +14,9 @@ import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { PRESS_ICON_APPEARANCES, PRESS_ICON_SIZES, pressAppearancePath, pressIconPath } from '../src/lib/press-kit.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ICONS = join(ROOT, 'src', 'assets', 'icons');
-const SOURCE = join(ICONS, 'AppIcon-Default-1024.png');
+const SOURCE = join(ROOT, 'src', 'assets', 'app', 'app-icon', 'icon-1024.png');
 const OG_SOURCE = join(ROOT, 'src', 'assets', 'og-image.png');
 const PUBLIC = join(ROOT, 'public');
 const force = process.argv.includes('--force');
@@ -50,16 +48,5 @@ await output('favicon.svg', async (target) => {
 await output('apple-touch-icon.png', (target) =>
   sharp(SOURCE).resize(180, 180).flatten({ background: '#FFFFFF' }).png({ compressionLevel: 9 }).toFile(target),
 );
-
-// Press-kit icon downloads (WEBSITE.md §15): the Default appearance at each size,
-// plus the six Icon Composer appearances at 1024 px for the zip.
-for (const size of PRESS_ICON_SIZES) {
-  await output(pressIconPath(size).slice(1), png(size));
-}
-for (const appearance of PRESS_ICON_APPEARANCES) {
-  await output(pressAppearancePath(appearance).slice(1), (target) =>
-    sharp(join(ICONS, `AppIcon-${appearance.file}-1024.png`)).png({ compressionLevel: 9 }).toFile(target),
-  );
-}
 
 await output('og.png', async (target) => copyFileSync(OG_SOURCE, target));
