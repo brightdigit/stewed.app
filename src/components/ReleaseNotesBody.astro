@@ -26,7 +26,7 @@ const html = renderReleaseNotes(notes, { topHeadingLevel });
   /* Notes are injected HTML, so these rules are global but scoped by .release-notes. */
   .prose.release-notes {
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
   .release-notes ul:has(> li.release-note-labelled) {
     padding-left: 0;
@@ -34,40 +34,27 @@ const html = renderReleaseNotes(notes, { topHeadingLevel });
   .release-notes li.release-note-labelled {
     position: relative;
     list-style: none;
-    padding-left: 88px;
+    padding-left: 96px;
+    line-height: 1.55;
   }
   .release-notes li.release-note-labelled + li.release-note-labelled {
-    margin-top: 0.625rem;
+    margin-top: 8px;
   }
   .release-notes li.release-note-labelled > p {
     margin: 0;
   }
+  /* NEW / IMPROVED / FIXED as small caps in --muted (design 06-releases). The
+     word is the label, so colour carries nothing. */
   .release-notes .release-note-label {
     position: absolute;
     left: 0;
-    top: 0.2em;
-    font-size: 12px;
+    top: 0.25em;
+    font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     line-height: 1.5;
     text-transform: uppercase;
-  }
-  .release-notes .release-note-label-new {
-    color: #1e7b35;
-  }
-  .release-notes .release-note-label-improved {
-    color: var(--color-bp-link);
-  }
-  .release-notes .release-note-label-fixed {
-    color: #9a5a00;
-  }
-  @media (prefers-color-scheme: dark) {
-    .release-notes .release-note-label-new {
-      color: #5be07d;
-    }
-    .release-notes .release-note-label-fixed {
-      color: #ffc266;
-    }
+    color: var(--muted);
   }
   .release-notes h3 {
     margin-top: 1.5rem;
@@ -78,7 +65,7 @@ const html = renderReleaseNotes(notes, { topHeadingLevel });
   .release-notes h6 {
     margin-top: 1.25rem;
     font-size: 1rem;
-    color: var(--color-text);
+    color: var(--text);
   }
   .prose.release-notes-compact {
     font-size: 15px;

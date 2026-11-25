@@ -1,140 +1,196 @@
-# stewed.app design mockups
+# stewed.app designs: System Blueprint
 
-> These mockups predate the spec. Where they disagree with `.agents/WEBSITE.md` (see its §5.6 and §24), the spec wins.
+> Made on 2026-11-02 for issue #19. This is the round-2 **A1 System Blueprint** direction as a hybrid, with every change in the independent review (`design-explorations` branch, `.agents/designs/explorations/round-2/REVIEW.md`) applied. Leo approved it on 2026-11-02. The previous designs are in `v1-original/`.
+>
+> Where a design disagrees with `.agents/WEBSITE.md`, the spec wins.
 
-Static mockups for the Stewed marketing, help and download site. Each screen is one standalone HTML file with inline CSS. There are no external requests: the only images are the local files in `assets/`. Each PNG is a Playwright render of its HTML. These are design references for the Astro + Tailwind build on GitHub Pages, not the site itself.
+Each screen is one standalone HTML file with inline CSS and no scripts. The only images are local files in `assets/`, and no page makes an external request. Each PNG is a Playwright render of its HTML.
 
-The sample versions, dates and release notes are placeholders. They follow SPEC §10.2's worked sequence (builds 10 to 14), so every page agrees.
+Every page is in the **beta** state with the sample data from `src/data/releases.json` (1.0.0 beta 2, build 9) and `REPO_PUBLIC = false`, so there are no GitHub links. The copy is the copy of the built site on `8-qa`. In a real build, every version, date and download URL comes from `releases.json` (WEBSITE.md §6, §7).
 
 ## Screens
 
-| File | URL | What it shows |
+PNG names are `{screen}-{viewport}[-dark].png`. Desktop renders are 1×, and 390 renders are 2×. “Full” means a full-page screenshot, and “fold” means only the first screen.
+
+| HTML | URL | PNGs |
 |---|---|---|
-| `01-home.html` / `.png` | `/` | Home, desktop 1440, light, **stable** state |
-| `02-home-dark.png` | `/` | Same page, `prefers-color-scheme: dark` |
-| `03-home-mobile.png` | `/` | 390 wide, light (rendered @2x) |
-| `12-home-beta-only.png` | `/` | Top of the home page in the **beta-only** state |
-| `13-home-coming-soon.png` | `/` | Top of the home page in the **coming soon** state |
-| `04-help.html` / `.png` | `/help` | Help index |
-| `05-help-article.html` / `.png` | `/help/deleting-runtimes` | Representative article, "Deleting runtimes safely" |
-| `14-help-article-mobile-dark.png` | `/help/deleting-runtimes` | The same article at 390 wide, dark |
-| `06-releases.html` / `.png` | `/releases` | Release notes, with stable and beta tags |
-| `07-privacy.html` / `.png` | `/privacy` | Privacy policy |
-| `08-support.html` / `.png` | `/support` | FAQ and contact |
-| `09-terms.html` / `.png` | `/terms` | Terms of use (**draft, needs review**) |
-| `10-press.html` / `.png` | `/press` | Press kit |
-| `11-404.html` / `.png` | `/404` | Not found |
-| (no design) | `/appcast.xml` | Sparkle feed, with stable items and `sparkle:channel="beta"` items |
+| `01-home.html` | `/` | `01-home-1440` (full), `01-home-1440x900` (fold), `01-home-1280x800` (fold), `01-home-390` (full), each also `-dark` |
+| `04-help.html` | `/help` | `04-help-1440`, `04-help-390`, each also `-dark` |
+| `05-help-article.html` | `/help/deleting-runtimes` | `05-help-article-1440`, `05-help-article-390`, each also `-dark` |
+| `06-releases.html` | `/releases` | `06-releases-1440`, `06-releases-390`, each also `-dark` |
+| `07-privacy.html` | `/privacy` | `07-privacy-1440`, `07-privacy-390`, each also `-dark` |
+| `08-support.html` | `/support` | `08-support-1440`, `08-support-390`, each also `-dark` |
+| `09-terms.html` | `/terms` | `09-terms-1440`, `09-terms-390`, each also `-dark` |
+| `10-press.html` | `/press` | `10-press-1440`, `10-press-390`, each also `-dark` |
+| `11-404.html` | `/404` | `11-404-1440`, `11-404-390`, each also `-dark` |
 
-To switch the home page's release state, open `01-home.html` and set `data-release` on `<html>` to `stable`, `beta` or `soon`.
+There’s no new design for `/releases/{tag}`. It stays a plain system-font page with no blueprint and no bands (WEBSITE.md §14.2). The other help articles use the `05` template, and the released and coming-soon states change only the CTA block (WEBSITE.md §7.3).
 
-## Help URLs for the app
+## Measured fold (home)
 
-These are proposals for the app's Help (?) buttons and help states to link to. They're stable paths, so the app can hard-code them.
+The positions are in CSS px from the top of the page, measured in Chromium with the render-only fonts:
 
-| Path | Opened from in the app |
-|---|---|
-| `/help` | Help ▸ Stewed Help |
-| `/help/deleting-runtimes` | Delete confirmation, Help (?) button (SPEC §4.2) |
-| `/help/simctl-errors` | `simctl` failure alert, Help (?) button (§4.4) |
-| `/help/icloud` | Sign In to iCloud screen (§4.4) |
-| `/help/xcode` | Xcode Is Required screen (§4.4) and Settings ▸ Xcode |
-| `/help/release-data` | Offline banner / "Release data unavailable" in the sidebar and inspector (§4.4) |
-| `/help/runtime-status` | Inspector status, info bar. `#cant-delete` covers Bundled with Xcode and Legacy |
-| `/help/simulators` | Simulators screen |
-| `/help/install` | Install, Homebrew, Sparkle and the beta channel |
-| `/help/keyboard-shortcuts` | Reference (SPEC §5) |
-| `/help/copy-and-export` | ⌘C, Export List… and drag out |
-
-Only `/help` and `/help/deleting-runtimes` are designed. The other articles use the same article template.
-
-## Pre-release treatment
-
-The site has a single release state, like AtLeast's `PRIMARY_CTA` in `src/config.ts`. It's one value that every CTA reads: `RELEASE_STATE = 'soon' | 'beta' | 'stable'`.
-
-- **`soon`** (now: the repo is private and `RELEASES_ENABLED` is false). A "Coming soon to the Mac" chip and a disabled "Not available yet" button sit next to "Follow BrightDigit for news". The nav hides Download and GitHub, because the GitHub links would 404 while the repo is private. There's no email capture, because the site has no backend and the privacy page promises no tracking.
-- **`beta`** (betas ship, no stable yet). A month.bar-style launch banner reads "Stewed is in public beta. Download 1.0.0 beta 4 →". The primary button is **Download the Beta** ("Pre-release"). The brew box is replaced by a note: Homebrew arrives with 1.0, and to get each new beta you turn on Stewed ▸ Settings… ▸ Include beta updates. That setting is off by default (SPEC §4.5), so without the note a beta user would silently stop getting betas. The nav CTA reads "Get the Beta".
-- **`stable`**: Download for Mac (version + Free), brew command with Copy, then "Latest beta: … · All releases on GitHub" as secondary links.
-
-**Recommendation:** derive the state at build time instead of editing it by hand. The release lane's step 9 ("update the website download link", SPEC §10.2) writes `src/data/releases.json` (latest stable tag, latest beta tag, DMG URLs, dates and notes) into this repo. No stable means `beta`, and no release at all means `soon`. The same file feeds `/releases` and `/appcast.xml`, so the website, appcast and release notes can't drift apart. This also suits the appcast-host decision (SPEC §7): this site hosts `/appcast.xml`, and beta items carry `<sparkle:channel>beta</sparkle:channel>`.
-
-## Design decisions
-
-### Palette (from `Resources/AppIcon.icon/icon.json`)
-
-| Token | Light | Dark | Source / use |
+| Viewport | CTA bottom | Screenshot top | Target |
 |---|---|---|---|
-| `--accent` (buttons) | `#C8372D` | `#C8372D` | pot-body. White text is 5.2:1 |
-| `--accent-text` (links, eyebrows) | `#C8372D` | `#DA4B3E` | pot-body / lid-dome, the app's light and dark AccentColor. 5.2:1 on white, 4.7:1 on `#0B0D12` |
-| `--rim` | `#8F211B` | | lid-rim, used in the button shadow and the swatches |
-| `--bp-1` → `--bp-2` | `#2468B8` → `#164784` | `#1B4F8F` → `#0F335F` | icon background gradient. The "How Stewed decides" section, and secondary links in dark mode (`#8AB6EE`) |
-| `--paper` | `#EAF2FF` | | icon guide and dimension lines, used for the grid lines on blue |
-| `--leaf` | `#74BF4F` | | leaf. Reserved, currently unused |
-| Background | `#FFFFFF` / alt `#F5F5F7` | `#0B0D12` / alt `#12151C` | The dark background is blue-black, to sit with the blueprint |
-| Text / muted | `#1D1D1F` / `#6E6E73` | `#F5F5F7` / `#98989D` | Apple-like neutrals, all AA |
-| Status dots | orange `#FF9500`, grey `#8E8E93`, green `#28A745` | `#FF9F0A`, `#8E8E93`, `#30D158` | Match the app's status dots (SPEC §4.6) |
+| 1440×900 | **637** | **749** | CTA ≤ 640, screenshot ≤ 760 |
+| 1280×800 | **637** (fully visible) | 749 (title bar visible) | CTA fully visible |
+| 390×844 | 652 | 902 | CTA visible |
 
-Red is the brand colour, as the maintainer chose for the app. The site never uses red to mean "danger", except in the delete-sheet screenshots.
+The “CTA” is the Download the Beta button, and the “screenshot” is the runtimes window image (the pins sit just above it). SF Pro is narrower than Inter, so on a Mac the lines are slightly shorter and the numbers are equal or smaller. No page scrolls horizontally at 1440, 390 or 320 px.
 
-### Type
+The measured stack at 1440×900: nav 0–53, banner 53–93, drawing 117–277, “Stewed” 281–311, h1 317–452 (two lines), lede 466–550 (three lines), CTA row 574–637, requirements 655–676, secondary line 682–701, pins from 709, screenshot 749. If you add anything above the CTA, take the same height out somewhere else.
 
-- System stack (`-apple-system`, SF Pro), with SF Mono for builds, commands and tags. No web fonts.
-- The scale maps onto Tailwind: 14 (`text-sm`), 16/17 body (`text-base`, or `text-[17px]`), 20 lede (`text-xl`), 24 (`text-2xl`), 30 (`text-3xl`), 40/48 section and page titles (`text-4xl`/`text-5xl`), 76 hero (`text-7xl`, 48 on mobile).
-- Headings use `font-bold` with `tracking-tight` (−0.025em). Body tracking is −0.011em, as on Apple's pages.
+## Direction in one paragraph
 
-### Grid and spacing
+The page is the icon’s blueprint, set with Apple’s type discipline. Blue appears at three moments on the home page: the **hero**, **How Stewed decides** and the **closing CTA**. Every other page has a short blue header band, except the 404, which is all band, and the help article, which is all paper. Everything else is **paper**: the page background with a faint grid. The **sticky nav** is the only translucent, blurred surface. Panels on blue are solid translucent fills. There are **no web fonts**, no fake window chrome, no console, no code snippet and no glass.
 
-- Container: `max-w-6xl` (1152) with `px-6`, or `px-4` on mobile. Prose: `max-w-3xl` (768). The help article uses 232 / fluid / 200 columns with `gap-14`.
-- Sections: `py-24`, or `py-16` on mobile. The 4px base matches Tailwind's spacing scale.
-- **Blueprint grid:** 32px minor and 160px major lines in `--grid`, faded with a mask. It appears in the hero, page headers, requirements and the 404, and at full strength on the blue "How Stewed decides" section. It echoes the icon's paper layer.
+## Palette and tokens
 
-### Components
+All values are in `:root` of every mockup. WEBSITE.md §5.1 holds the normative table. New or changed values from v1 are marked ●.
 
-- **Nav** (AtLeast `Nav` + month.bar header): 30px icon + name, then Help, Releases, Press, Support and GitHub, and a pill Download CTA. Sticky with blur. Below 820px the links collapse into a `<details>` menu button, which needs no JS (AtLeast's CSP note).
-- **Footer** (AtLeast `Footer`, centred): icon, "Stewed is developed by [BrightDigit logo]" (the logo SVG is copied verbatim from AtLeast's `BrightDigitLogo`; AtLeast's hover colour is `#f9ed32`), a link row, then © 2026 BrightDigit, the MIT License and an Apple trademark line.
-- **Breadcrumb + content layout** (month.bar `ContentLayout`), used for privacy, support and terms.
-- **Launch banner** (month.bar `LaunchBanner`), shown only in the beta state, in blueprint blue rather than month.bar's green.
-- **Feature row** (AtLeast `FeatureRow`): text beside a screenshot, alternating sides.
-- **Press kit** sections follow month.bar's `press.astro`: fact sheet, descriptions, key features, icon, screenshots, brand colours, about the developer and contact.
-- **404** follows month.bar's pattern, with a blueprint dimension line.
-- **Copy button** on every shell command (brew, `xcodebuild -downloadPlatform`). Commands are in SF Mono, with `$` prompts that aren't selectable.
-- The **"Opens from the app" (?) marker** on help cards and articles shows which pages the app links to.
-- Copy style: plain short sentences, curly quotes, `…`, `▸` for menu paths, and `<kbd>` glyphs (⌘ ⌥ ⇧ ⌫).
+### Brand
 
-### Screenshots
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--accent` | `#C8372D` | `#C8372D` | Buttons and the nav pill (white text 5.2:1), the “beta” tab, the Required badge |
+| `--accent-text` | `#C8372D` | ● `#E05A4C` | Links and eyebrows on paper. The dark value was `#DA4B3E`, which is only 4.19:1 on `--surface`. `#E05A4C` is 4.76 on `--surface`, 4.99 on `--bg-alt` and 5.31 on `--bg` |
+| `--rim` | `#8F211B` | `#8F211B` | The button and “beta”-tab shadow, and swatches |
 
-- `assets/screenshots/runtimes-{light,dark}.png` and `delete-{light,dark}.png` are **re-rendered at 2x from the fixed `.dc.html` sources** in the Stewed repo (`DarkMain.dc.html`, `DarkSheet.dc.html`, with the `{{ theme }}` placeholder filled in). The exported PNGs `01`, `03`, `09` and `10` are stale: the old info-bar text, and a "Don't ask again" checkbox with Delete as the default button. Putting those on the site would contradict SPEC §4.2.
-- `02-simulators-context-menu.png` is copied as is. It has no dark version, so it stays light in dark mode.
-- `assets/app-icon.svg` is a **placeholder**: a flat composite of the icon.json layers (light appearance) in a superellipse mask. It has no glass, specular or shadow, and the pot-body opacity is raised from 0.65 to 0.88 to stand in for glass translucency. Replace it with an Icon Composer export (PNG/WebP at 512 and 1024, plus dark, clear and tinted variants for the press kit).
-- All app screenshots still show the old cube placeholder icon in alerts and full-window states.
+### Blueprint bands
 
-## Reused from the reference sites
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bp-1` → `--bp-2` | `#2468B8` → `#164784` | ● `#163F78` → `#0B2448` | Band gradient, top to bottom. Dark is a deeper “night print” than v1’s `#1B4F8F` → `#0F335F` |
+| ● `--bp-deep` | `#123A6E` | `#081B38` | Launch banner |
+| ● `--on-bp` | `#FFFFFF` | `#FFFFFF` | Headings, ledes and strong text on blue (5.6:1 on `#2468B8`) |
+| ● `--on-bp-2` | `#EAF2FF` | `#C9DAF2` | Body text on blue (4.98:1 at the lightest point; 7.3–10.9 in dark) |
+| ● `--bp-line` / `--bp-line-soft` | `#EAF2FF` at 50% / 24% | `rgb(150 190 240)` at 42% / 20% | Drawing lines, card borders on blue |
+| ● `--bp-grid-minor` / `--bp-grid-major` | `#EAF2FF` at 6.5% / 14% | `rgb(140 180 235)` at 6% / 12% | The full-strength grid on blue |
+| ● `--bp-panel` / `--bp-panel-2` | `rgb(6 22 50)` at 30% / 46% | black at 24% / 38% | Solid translucent card fills on blue. **No `backdrop-filter`** |
+| ● `--nav-bg` | `rgb(22 71 132 / .86)` | `rgb(11 36 72 / .80)` | The nav bar, with `saturate(180%) blur(20px)`. At 86% the `#EAF2FF` links stay ≥ 4.5:1 even over white paper |
+| ● `--bp-dot-*` | orange `#FF9F0A`, grey `#C3CCD8`, accent `#6CB8FF` | same | Status dots on blue (the app colours, lifted so they read on blue) |
 
-- **atleast.app:** the `PRIMARY_CTA` single-source CTA switch (here `RELEASE_STATE`), the Nav (sticky blur, `<details>` mobile menu), the centred Footer with "developed by" + BrightDigit logo, FeatureRow, and the page set (privacy, support, terms, press).
-- **month.bar:** Hero order (icon → name → subtitle → description → CTA → screenshot), Apple-grey neutrals and system font stack, `ContentLayout` breadcrumb, `LaunchBanner`, press kit sections and swatches, and 404.
-- **Different on purpose:** the primary CTA is a Developer ID DMG plus a brew command, not an App Store badge. The palette comes from Stewed's icon. There's no Plausible, because the brief asks for no tracking (see open questions).
+### Paper
 
-## Open questions for the maintainer
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` / `--bg-alt` | `#FFFFFF` / `#F5F5F7` | `#0B0D12` / `#12151C` | Page, and the footer and image plates |
+| `--surface` | `#FFFFFF` | `#171A21` | Cards on paper |
+| `--text` / `--text-2` / `--muted` | `#1D1D1F` / `#424245` / `#6E6E73` | `#F5F5F7` / `#D1D1D6` / `#98989D` | Headings / body / captions (all ≥ 4.66:1 on every paper surface) |
+| `--border` / `--border-soft` | `#D2D2D7` / `#E5E5EA` | `#2C2F36` / `#232730` | Hairlines |
+| ● `--grid` / `--grid-major` | `rgb(36 104 184)` at 5.5% / 10% | `rgb(138 182 238)` at 4.5% / 8.5% | The faint paper grid |
+| ● `--tint` / `--tint-text` | `rgb(36 104 184 / .09)` / `#1D5DA6` | `rgb(138 182 238 / .14)` / `#8AB6EE` | Glyph squircles, the OpensFrom badge, the Beta badge, selected sidebar row (5.9:1 / 6.1:1) |
+| `--bp-link` | `#2468B8` | `#8AB6EE` | Tick marks in feature lists, the Note aside |
+| Status dots | `#FF9500`, `#8E8E93`, `#28A745`, `#007AFF` | `#FF9F0A`, `#8E8E93`, `#30D158`, `#0A84FF` | Unchanged |
 
-1. **Homebrew tap name.** The site shows `brightdigit/tap/stewed` (that is, `brightdigit/homebrew-tap`). SPEC §7 leaves it open.
-2. **Appcast host.** These designs assume this site hosts `/appcast.xml` (SPEC §7's preferred option) and that CI writes `src/data/releases.json`. Confirm, since it unblocks §8 step 8.
-3. **Email addresses.** `support@stewed.app` and `press@stewed.app` are assumed (AtLeast uses `support@atleast.app`). Do they exist, or should support be GitHub Issues only?
-4. **Analytics.** AtLeast and month.bar use cookieless Plausible. The privacy page here says "no analytics on this site". Keep it that way, or add Plausible and update the policy?
-5. **Sparkle system profiling.** The privacy page says Stewed doesn't send a system profile. This assumes `SUEnableSystemProfiling` stays off. Please confirm.
-6. **Delete-sheet simulator count.** The re-rendered sheet says "Also delete the 5 simulators" for betas whose finals are installed. Under the 2026-10-29 decision (`.claude/memory/delete-plan-decisions.md`), shared simulators are kept, so N is usually 0 there. The help article follows the decision. The mockup source (`DarkSheet.dc.html`) and SPEC §4.2's success message need updating, and then the screenshot needs re-rendering.
-7. **Terms of use.** A plain-language draft based on MIT. Needs your review, or a lawyer's. Is a name and icon trademark note wanted?
-8. **Coming-soon CTA.** "Follow BrightDigit for news" links to brightdigit.com. Is there a better destination (newsletter, Mastodon, the GitHub repo once public)?
-9. **DMG asset naming** for the stable link: `Stewed-<version>.dmg` from GitHub Releases is assumed. Alternatively the site could link `releases/latest/download/Stewed.dmg`, but `latest` skips pre-releases, which is fine for stable only.
-10. **Search on `/help`.** Shown as a field. Pagefind (static, no backend) would fit Astro on GitHub Pages. Or drop it while there are about ten articles.
+Red is still the brand colour and never means danger on the site. The only red “Delete” is inside the app screenshots.
 
-## Assumptions
+## Type
 
-- Versions and dates are samples: stable 1.0.0 (build 12), betas up to 1.1.0 beta 1 (build 14), and 1.0.0 beta 4 for the beta-only state. Release-note text is invented, and only describes v1 scope.
-- Download links point at GitHub Release assets. The site never hosts the binaries.
-- Simulator data is deleted with its simulator. Runtimes are re-downloaded through Xcode ▸ Settings ▸ Components, or `xcodebuild -downloadPlatform <platform>`.
-- "Stewed never writes to your iCloud" and "doesn't ask for your name or email" describe v1 behaviour (read-only public DB queries plus the `accountStatus` check). Revisit if per-user features arrive (SPEC §2).
-- The trademark line and "not affiliated with Apple" are standard additions, not from the SPEC.
+System fonts only, with 0 bytes of web fonts:
 
-## Regenerating
+```css
+--font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Helvetica Neue", sans-serif;
+--font-text:    -apple-system, BlinkMacSystemFont, "SF Pro Text",    system-ui, "Helvetica Neue", sans-serif;
+--font-mono:    ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+```
 
-The generator lives outside the repo, in `/tmp/claude-0/stewed-design/` (`build.js` + one module per page, with `common.js` holding the tokens, nav and footer). Run `node build.js [name-filter]`. It writes the HTML here and renders the PNGs with Playwright. `shots.js` re-renders the app screenshots from the Stewed `.dc.html` sources, and `icon.py` rebuilds `app-icon.svg` from icon.json.
+| Role | Desktop | Mobile (≤ 820) | Weight and tracking |
+|---|---|---|---|
+| Hero h1 | 64 / 1.05 | 40 / 1.08 | Display 700, −0.015em |
+| Closing h2 | 64 | 38 | Display 700, −0.015em |
+| Page h1 (bands) | 56 (help, releases, press, 404), 48 (privacy, terms, support), 44 (article) | 32–36 | Display 700, −0.012em |
+| Section h2 | 48 / 1.08 | 32 | Display 600, −0.005em |
+| Card h3 | 24 (detail), 19 (rule, topic), 17 (help card) | same | Display 600 |
+| Eyebrow | 21 | 17 | Display 600, +0.004em; `--accent-text` on paper, `--on-bp-2` on blue |
+| Lede | 21 / 1.33–1.43 | 18 | Text 400, +0.011em |
+| Body | 17 / 1.47 (prose 1.6) | 16 | Text 400, **−0.022em** (Apple’s body tracking) |
+| Small | 13–15 | same | Text, −0.01em |
+| Drawing labels | 10.5–11, uppercase, +0.06em | same | Mono |
+
+## Layout and grid
+
+- **Container:** 1180 px with 40 px gutters, and 16 px gutters at 820 px and below. Prose is 768 px (`max-w-3xl`).
+- **Sections:** 104 px vertical padding on the home page, 64 px on mobile. Content-page header bands are about 44 px top and bottom (about 240 px tall with the title).
+- **Blueprint grid:** 32 px minor and 160 px major lines.
+  - **Full strength on blue bands**, edge to edge, with no mask.
+  - **Faint on paper** (`.paper.grid`), faded at the top and bottom 96 px with a mask. It’s used on the home paper sections, the help index body and the press body.
+  - It’s **left off behind long reading**: the help-article body, privacy, terms, support and the releases list. On the help article it sits only behind the title block.
+- **Breakpoints:** 1100 (the delete sheet tucks in; the Quick Help card drops under the section head), 1024 (help and releases go to one column; the TOC and sidebar become `<details>`), 820 (mobile nav, one column everywhere) and 480 (menu paths may wrap).
+
+## Components
+
+| Component | Where | Notes |
+|---|---|---|
+| **Nav** | Every page | 30 px icon + “Stewed” (21/600), Help · Releases · Press · Support (+ GitHub when `REPO_PUBLIC`), then the red pill CTA. Translucent blue with blur, and it’s the **only** `backdrop-filter`. Below 820 px it becomes a `<details>` Menu. `aria-current="page"` is bold and white |
+| **LaunchBanner** | Beta state | `<aside aria-label="Launch">` under the nav on `--bp-deep` |
+| **Hero** | Home | Blue band, centred: **HeroDrawing** → “Stewed” (21/600) → h1 with a red **beta** tab (`<em>`, `--accent`, `--rim` shadow) → lede → DownloadCta + beta note → requirements line with check glyphs → secondary line |
+| **HeroDrawing** | Home hero | `assets/hero-drawing.svg`: 280 × 160 guides in `currentColor` (one construction circle, centre guides, the icon outline, and 1024 pt dimension lines) with the **128 px** icon at (76, 8). `aria-hidden`. At 820 px and below it’s scaled to 78% |
+| **Screenshot + pins** | Home hero | Runtimes window (light/dark `<picture>`), corner marks, an `aria-hidden` “Fig. 1” label. **Pins sit above the frame’s top edge** and drop a 1 px hairline leader to a small dot on the target, so nothing covers the UI. The legend is an `<ol>` in three columns (one on mobile). The delete sheet overlaps the bottom-right on desktop only |
+| **DetailCard** | How Stewed decides | Solid `--bp-panel` card: platform h3 + case caption, rows (checkbox with “Selected”/“Not selected” text, name + Beta pill, StatusDot + label, build in mono), a footer sentence. Superseded rows get a red tint and outline |
+| **Rules** | How Stewed decides | An `<ol>` of four cards with circled numerals |
+| **StatusLegend** (from A2) | How Stewed decides, under the rules | Every status in the app’s first-match order: dot + **label** + “· superseded”, “· kept, …” or “· can’t be deleted” in words. Two columns that read down (`grid-auto-flow: column`), one on mobile |
+| **QuickHelp** (from A2) | How Stewed decides (right of the heading); help articles (“In short”) | A card with a “QUICK HELP” label, the term in SF Mono (“Superseded”), a one-sentence definition, and “See also” |
+| **ShortcutLine** | How Stewed decides | “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” + “How statuses work ›” |
+| **FeatureRow + Plate** | Features | Copy beside an image plate. The delete sheet sits on a small blue grid plate; app screenshots sit on a `--bg-alt` plate. A small mono “Fig.” label is `aria-hidden` |
+| **TopicCard** (A2’s DocC topic cards) | Features, help index | Glyph in a 40 px `--tint` squircle, h3, one line |
+| **IdentityList** (from A2) | Requirements | A `<dl>` row: Version, Channel, Price, License, Signing, Updates. Version and channel come from the derived release state |
+| **PackageCard** | Open source | Mono package name + one line, linking to the public repo. Followed by one honest line: “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” |
+| **ClosingCta** | Home | Blue band with one `radial-gradient` glow behind the 112 px icon (no glass), 64 px h2, DownloadCta |
+| **Footer** | Every page | On `--bg-alt`: icon, “developed by” + BrightDigit logo, link row, © line, Apple trademark line, and one `aria-hidden` drawing line (“DWG. STW-001 · {page}”) |
+| **PageHeaderBand** (ContentLayout) | Privacy, terms, support, help index, releases, press | A short blue band: breadcrumb, h1, lede, optional “Last updated” |
+| **SourceList** (HelpLayout sidebar) | Help article | Group labels as `<p>` (11.5/600 muted), rows as 14 px links, and the current row as a `--tint` capsule. Under 1024 px it’s a closed “All help topics” `<details>` |
+| **DocC asides** | Help article | “Note” (blue rule), “Important” (orange rule), “Tip” (green rule). There’s a hairline border, a 4 px left rule and the **word** label, so it’s never colour alone |
+| **Steps** | Help article | Numbered list with `--tint` numerals |
+| **CommandBox** | Help article | Unchanged: `$` not selectable, a focusable scrolling `<code>`, Copy |
+| **OpensFromBadge** | Help index, article | A `--tint` capsule: (?) glyph + “Opens from …” |
+| **Segmented control** | Releases band | White on blue, with the selected segment in `--bp-2` |
+| **ReleaseEntry** | Releases | A left rail (date, then the tag in mono) and the content: “Stewed 1.0.0 beta 2 (9)” + Beta / Latest text badges, NEW / IMPROVED / FIXED small-caps labels, and DMG and Zip capsule buttons with sizes |
+| **DimensionDrawing** | Press header | The icon at 256 px with 1024 pt dimension lines and a construction circle. It scales with the viewport (`aspect-ratio`) |
+| **Swatch**, **FactSheet**, **CopyButton** | Press | Cards on paper |
+
+## Page treatments
+
+- **Home:** banner → nav → hero (blue) → How Stewed decides (blue) → Features (paper + grid) → Requirements (paper + grid) → Open source (paper + grid) → closing CTA (blue) → footer.
+- **Help index:** a blue header band (breadcrumb, “Stewed Help”, lede, and a **Popular** row of white capsules). Then on paper with the grid: topic chips, a key line for the OpensFrom badge, and topic groups as three-column TopicCard grids with OpensFrom badges. It ends with “Can’t find an answer? Visit Support.” There’s no search field.
+- **Help article:** all paper. The faint grid sits only behind the title block (breadcrumb, h1, lede, OpensFrom + Updated). It uses the HelpLayout columns (232 / fluid / 200) with a SourceList, a Quick Help “In short” card, DocC asides, steps, a `<dl>` of terms, the N = 0 delete sheet on a blue plate, a status-bar figure, CommandBox, Related cards, and an “On this page” rail with the current item marked. There are no traffic lights, tabs or toolbars.
+- **Releases:** a blue header band with the segmented control. The list is on plain paper, with a sidebar of paper cards: Getting updates, Leaving the beta, and Homebrew in the released state only.
+- **Privacy, terms, support:** ContentLayout, with a short blue header band and plain paper prose (768 px). Privacy keeps its three summary cards and the services table. Support has a contact card, the FAQ `<details>` (the first three open) and a “Browse Help” card.
+- **Press:** a blue header band with the **DimensionDrawing** on the right. On paper with the grid come the fact sheet, descriptions with Copy, key features, the app icon (downloads plus the six appearances), screenshots, swatches, and About and Contact.
+- **404:** one full blue band with a small dashed drawing and a dimension line, “404 / page not found”, the h1, and two buttons.
+
+## Assets
+
+| File | What |
+|---|---|
+| `assets/icons/AppIcon-{Default,Dark,ClearLight,ClearDark,TintedLight,TintedDark}-1024.png` | The real Icon Composer exports (the iOS-style 1024 px exports from Leo’s zip). Use them for favicons, the apple-touch icon, the OG image and the press kit |
+| `assets/icons/AppIcon-{Default,Dark}-{256,512}.png`, `…-{ClearLight,ClearDark,TintedLight,TintedDark}-256.png` | Downscales used by the mockups |
+| `assets/hero-drawing.svg` | The hero construction drawing, guides only, in `currentColor` |
+| `assets/og-image.png` | 1200 × 630 Open Graph image (no version, so it never goes stale) |
+| `assets/screenshots/delete-n0-{light,dark}.png` | The delete sheet **without** the simulators checkbox, re-rendered at 2× from brightdigit/Stewed `docs/design/source/DarkSheet.dc.html` with the real icon. See below |
+| `assets/screenshots/runtimes-{light,dark}.png`, `02-simulators-context-menu.png` | Unchanged from v1 |
+| `assets/screenshots/delete-{light,dark}.png`, `assets/app-icon.svg` | v1 only (they show “5 simulators” and the placeholder icon). Don’t use them on the site |
+
+### The delete sheet follows the shared-simulator rule
+
+The hero, the delete FeatureRow, the help article and the press screenshot all use `delete-n0-*`. The example deletes iOS 27.0 Beta 5 and watchOS 27.0 Beta 5, whose finals are installed. Under the app’s 2026-10-29 decision (brightdigit/Stewed memory `delete-plan-decisions.md` and `shared-runtime-identifier.md`), a beta shares its simulators with its installed final. So N = 0, and the app hides the checkbox. The booted-simulator warning stays, because shutdown ignores the checkbox and shuts down every booted simulator on that runtime identifier. The image no longer claims “5 simulators”. The app’s own mockup source still needs the same fix, which the real-assets issue tracks.
+
+## Not taken, on purpose
+
+- From A2: the Xcode window chrome (traffic lights, toolbar, navigator, tabs, jump bar, inspector, scheme pill), the debug-area console, and the `Superseded.swift` snippet.
+- From A3: the glass surfaces, night bands, gradient type and the capsule nav.
+- `backdrop-filter` anywhere except the nav.
+- Drawing labels that carry information. There are five on the home page (1024 pt, Fig. 1–3 and the footer DWG line), and all are `aria-hidden`.
+- The “Build it yourself” block.
+
+## Known gaps for the build
+
+- **No `simulators-dark` screenshot** exists, so the Simulators image stays light in dark mode. Add it to the real-assets issue.
+- At 390 px the runtimes window is a small thumbnail. That’s acceptable for now. A cropped mobile screenshot could come with the real assets.
+- `--accent-text` dark is now `#E05A4C`. That resolves the open contrast item in memory `a11y-gotchas.md`. Leo should confirm it in the PR.
+
+## Rendering notes (render-only fonts)
+
+The Linux renderer has no SF fonts, and Chromium there maps `-apple-system` to plain Inter. Each mockup therefore has a block marked **`RENDER-ONLY: delete this block for production`**, as in round 2. It holds `@font-face` aliases to locally installed Inter, Inter Display and JetBrains Mono (`local()`, nothing downloaded), put first in the three font tokens. The production stacks are the `:root` tokens below that block.
+
+The generator (Node + Playwright, one module per page) and its measuring and axe scripts lived outside the repo, in the session scratchpad. They aren’t needed to build: the HTML files are the source. Every page passed axe (WCAG 2.2 AA + best practices) in light and dark at 1440 and 390, with 0 external requests and no horizontal overflow at 1440, 390 or 320.

@@ -11,7 +11,7 @@ related: [deleting-runtimes, keyboard-shortcuts]
 import Kbd from '../../components/Kbd.astro';
 import StatusDot from '../../components/StatusDot.astro';
 import HelpInShort from '../../components/help/HelpInShort.astro';
-import HelpCallout from '../../components/help/HelpCallout.astro';
+import Aside from '../../components/Aside.astro';
 
 <HelpInShort>
 
@@ -61,9 +61,9 @@ The inspector shows a summary of the selected simulators. **Show Runtime** takes
 
 ## Deleting simulators
 
-<HelpCallout variant="warn">
+<Aside kind="important">
   <strong>Deleting a simulator deletes its apps and data.</strong> You can’t undo it.
-</HelpCallout>
+</Aside>
 
 To keep a simulator but clear out its apps and data, use **Erase Contents…** instead.
 

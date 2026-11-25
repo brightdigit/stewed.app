@@ -22,7 +22,7 @@ import {
   REPO_PUBLIC,
   SITE_URL,
 } from '../config';
-import { downloadCta, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
+import { downloadCta, identityList, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
 import { getReleaseState } from '../lib/releases';
 
 const release = getReleaseState();
@@ -43,12 +43,12 @@ const schema = softwareApplicationJsonLd(release, {
 });
 ---
 
-<BaseLayout description="Stewed is a free Mac app that finds old beta simulator runtimes with something newer installed, and deletes them after you confirm.">
+<BaseLayout drawing="Home" description="Stewed is a free Mac app that finds old beta simulator runtimes with something newer installed, and deletes them after you confirm.">
   <script slot="head" type="application/ld+json" is:inline set:html={jsonLdScript(schema)} />
   <HomeHero cta={cta} />
   <HomeHowItDecides />
   <HomeFeatures />
-  <HomeRequirements />
+  <HomeRequirements identity={identityList(release)} />
   <HomeOpenSource state={release.state} />
   <HomeClosing cta={cta} />
 </BaseLayout>

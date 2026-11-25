@@ -1,38 +1,160 @@
 ---
-// Text beside a screenshot, alternating sides, stacking on mobile (WEBSITE.md §5.5,
-// after atleast.app’s FeatureRow). The default slot is the bullet list (<li>s with
-// a check icon); the `media` slot is the screenshot.
+// FeatureRow (WEBSITE.md §5.5, after atleast.app’s): copy beside an image plate,
+// alternating sides, stacking on mobile. An aria-hidden “Fig.” drawing label sits
+// above the title (R5.5). The default slot is the tick list (<li>s); `media` is
+// the plate content.
 //
-//   <FeatureRow title="Every delete is confirmed.">
+//   <FeatureRow figure="Fig. 2 · Delete confirmation" title="Every delete is confirmed." plate="blue">
 //     <Fragment slot="intro">…</Fragment>
 //     <li>…</li>
-//     <Fragment slot="media"><HomeScreenshot … /></Fragment>
+//     <Fragment slot="media"><Screenshot … /></Fragment>
 //   </FeatureRow>
 export interface Props {
   title: string;
-  /** Put the screenshot on the left (desktop). */
+  /** The drawing label, e.g. “Fig. 2 · Delete confirmation”. */
+  figure?: string;
+  /** Screenshot first on desktop, with a wider media column. */
   flip?: boolean;
-  class?: string;
+  /** `blue`: a small blueprint plate (the delete sheet); `paper`: a --bg-alt plate. */
+  plate?: 'blue' | 'paper';
 }
 
-const { title, flip = false, class: className } = Astro.props;
+const { title, figure, flip = false, plate = 'paper' } = Astro.props;
 ---
 
-<div
-  class:list={[
-    'mt-14 grid items-center gap-7 min-[820px]:mt-[72px] min-[820px]:gap-16',
-    flip ? 'min-[820px]:grid-cols-[6fr_5fr]' : 'min-[820px]:grid-cols-[5fr_6fr]',
-    className,
-  ]}
->
-  <div class:list={['min-w-0', flip && 'min-[820px]:order-2']}>
-    <h3 class="mb-3.5 text-2xl tracking-[-0.025em] min-[820px]:text-[30px]">{title}</h3>
-    <p class="text-[17px] leading-relaxed text-muted"><slot name="intro" /></p>
-    <ul class="mt-5 grid gap-2.5">
+<div class:list={['feat', flip && 'flip']}>
+  <div class="copy">
+    {figure && <p class="dwg" aria-hidden="true">{figure}</p>}
+    <h3>{title}</h3>
+    <p><slot name="intro" /></p>
+    <ul class="ticks">
       <slot />
     </ul>
   </div>
-  <div class="flex min-w-0 justify-center">
+  <div class:list={['plate', plate === 'blue' && 'sheetplate']}>
     <slot name="media" />
   </div>
 </div>
+
+<style is:global>
+  .feat {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 72px;
+    align-items: center;
+    margin-bottom: 104px;
+  }
+
+  .feat.flip {
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 60px;
+  }
+
+  .feat.flip .copy {
+    order: 2;
+  }
+
+  .feat .dwg {
+    color: var(--muted);
+  }
+
+  .feat h3 {
+    font-size: 40px;
+    line-height: 1.1;
+    letter-spacing: 0;
+    margin: 8px 0 14px;
+  }
+
+  .feat .copy > p {
+    color: var(--text-2);
+  }
+
+  .feat .copy > p b {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .feat .ticks {
+    list-style: none;
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .feat .ticks li {
+    position: relative;
+    padding-left: 28px;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  .feat .ticks li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 6px;
+    width: 12px;
+    height: 6px;
+    border: solid var(--bp-link);
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+  }
+
+  .feat .plate {
+    position: relative;
+    padding: 16px;
+    border: 1px solid var(--border-soft);
+    border-radius: 22px;
+    background: var(--bg-alt);
+  }
+
+  .feat .plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .feat .plate.sheetplate {
+    padding: 36px 40px;
+    background: var(--bp-2);
+    border-color: transparent;
+    background-image:
+      linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .feat .plate.sheetplate img {
+    max-width: 420px;
+    margin: 0 auto;
+    border-radius: 0;
+    filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.35));
+  }
+
+  @media (max-width: 820px) {
+    .feat,
+    .feat.flip {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .feat.flip .copy {
+      order: 0;
+    }
+
+    .feat h3 {
+      font-size: 28px;
+    }
+
+    .feat .plate {
+      padding: 8px;
+      border-radius: 16px;
+    }
+
+    .feat .plate.sheetplate {
+      padding: 20px 14px;
+    }
+  }
+</style>

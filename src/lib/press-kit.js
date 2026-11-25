@@ -36,12 +36,32 @@ export function pressIconPath(size) {
   return `/press/icons/stewed-icon-${size}.png`;
 }
 
+/**
+ * The six Icon Composer appearances (WEBSITE.md §15), shown as tiles on /press and
+ * included in the zip at 1024 px. `file` is the export's name in src/assets/icons/
+ * (AppIcon-{file}-1024.png); `slug` names the press PNG; `dark` picks the tile.
+ */
+export const PRESS_ICON_APPEARANCES = [
+  { file: 'Default', slug: 'default', label: 'Default', dark: false },
+  { file: 'Dark', slug: 'dark', label: 'Dark', dark: true },
+  { file: 'ClearLight', slug: 'clear-light', label: 'Clear light', dark: false },
+  { file: 'ClearDark', slug: 'clear-dark', label: 'Clear dark', dark: true },
+  { file: 'TintedLight', slug: 'tinted-light', label: 'Tinted light', dark: false },
+  { file: 'TintedDark', slug: 'tinted-dark', label: 'Tinted dark', dark: true },
+];
+
+/** Path (under public/) of one appearance's 1024 px PNG. */
+export function pressAppearancePath(appearance) {
+  return `/press/icons/stewed-icon-${appearance.slug}-1024.png`;
+}
+
 export const PRESS_ICON_NOTE =
   'A pot of stew on a blueprint: things that get cooked up, built, and eventually cleaned up. Please don’t change its colours or crop it. Light, dark, clear and tinted versions come from Icon Composer.';
 
 /**
- * Screenshots (interim images until the real-assets issue, WEBSITE.md §5.6.10).
- * Files live in public/press/screenshots/.
+ * Screenshots. Files live in public/press/screenshots/. The delete confirmation is
+ * the N = 0 sheet (no simulators checkbox, real icon; WEBSITE.md §5.6.10). The
+ * runtimes and simulators images are still interim until real app screenshots land.
  */
 export const PRESS_SCREENSHOTS = [
   {
@@ -68,9 +88,9 @@ export const PRESS_SCREENSHOTS = [
   {
     file: 'stewed-delete-confirmation.png',
     label: 'Delete confirmation',
-    alt: 'Stewed’s delete confirmation, listing two beta runtimes, with Cancel as the default button.',
+    alt: 'Stewed’s delete confirmation, listing two beta runtimes with their builds and sizes, with Cancel as the default button.',
     width: 840,
-    height: 538,
+    height: 482,
     sheet: true,
   },
 ];
@@ -156,7 +176,11 @@ export function buildPressReadme(config) {
     PRESS_FEATURES.map((f) => wrap(`- ${f.title}: ${f.body}`, 76).replace(/\n/g, '\n  ')).join('\n'),
     heading('Contents'),
     [
-      `icons/        App icon PNGs (${PRESS_ICON_SIZES.map((s) => `${s} × ${s}`).join(', ')})`,
+      `icons/        App icon PNGs (${PRESS_ICON_SIZES.map((s) => `${s} × ${s}`).join(', ')}), and the`,
+      `              ${PRESS_ICON_APPEARANCES.length} Icon Composer appearances at 1024 × 1024:`,
+      ...wrap(PRESS_ICON_APPEARANCES.map((a) => a.label.toLowerCase()).join(', '), 62)
+        .split('\n')
+        .map((line) => `              ${line}`),
       'screenshots/  App screenshots (PNG)',
     ].join('\n'),
     heading('App icon'),

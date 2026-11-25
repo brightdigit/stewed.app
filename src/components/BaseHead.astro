@@ -1,6 +1,7 @@
 ---
 // <head> contents for every page (WEBSITE.md §17): title, description, canonical,
-// Open Graph / Twitter, theme-color, color-scheme and favicons. JSON-LD is added
+// Open Graph / Twitter, theme-color, color-scheme and favicons (generated from the real
+// Icon Composer export by scripts/generate-favicons.js). JSON-LD is added
 // per page (Schema.astro arrives with the home page) via BaseLayout's `head` slot.
 import { ANALYTICS, APP_NAME, SITE_URL } from '../config';
 import { canonicalUrl } from '../lib/paths';
@@ -42,11 +43,13 @@ if (import.meta.env.DEV && description.length > 160) {
 {noindex && <meta name="robots" content="noindex" />}
 
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
+<!-- The nav bar is blueprint blue in both schemes (§5.3), so the browser chrome matches it. -->
+<meta name="theme-color" content="#164784" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0B2448" media="(prefers-color-scheme: dark)" />
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+<link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 

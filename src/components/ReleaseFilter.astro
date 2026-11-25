@@ -1,5 +1,6 @@
 ---
-// All / Stable / Beta segmented control for /releases (WEBSITE.md §14.1).
+// All / Stable / Beta segmented control for /releases (WEBSITE.md §14.1), white on
+// the blue header band with the selected segment in --bp-2.
 // Without JavaScript the control stays hidden and every release shows. With it,
 // the buttons filter the [data-release] entries by data-channel, keep ?channel= in
 // the URL (replaceState), and show the [data-release-filter-empty] message when a
@@ -13,21 +14,10 @@ const OPTIONS = [
 ] as const;
 ---
 
-<div
-  data-release-filter
-  role="group"
-  aria-label="Show releases"
-  hidden
-  class="inline-flex rounded-[10px] bg-surface p-[3px] shadow-[inset_0_0_0_1px_var(--color-border)]"
->
+<div data-release-filter role="group" aria-label="Show releases" hidden class="seg">
   {
     OPTIONS.map((option) => (
-      <button
-        type="button"
-        data-value={option.value}
-        aria-pressed={option.value === 'all' ? 'true' : 'false'}
-        class="cursor-pointer rounded-[7px] px-4 py-1.5 text-sm font-medium text-text-2 hover:text-text aria-pressed:bg-text aria-pressed:text-bg"
-      >
+      <button type="button" data-value={option.value} aria-pressed={option.value === 'all' ? 'true' : 'false'}>
         {option.label}
       </button>
     ))
@@ -79,3 +69,41 @@ const OPTIONS = [
 
   document.querySelectorAll<HTMLElement>('[data-release-filter]').forEach(setUp);
 </script>
+
+<style is:global>
+  .seg {
+    display: inline-flex;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  }
+
+  .seg[hidden] {
+    display: none;
+  }
+
+  .seg button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1D1D1F;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 5px 16px;
+    border-radius: 7px;
+  }
+
+  .seg button[aria-pressed="true"] {
+    background: var(--bp-2);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  .band .seg button:focus-visible {
+    outline-color: #FFFFFF;
+    outline-offset: 2px;
+  }
+</style>

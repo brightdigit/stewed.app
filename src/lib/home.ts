@@ -149,3 +149,39 @@ export function softwareApplicationJsonLd(release: ReleaseState, options: Schema
 export function jsonLdScript(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
+
+/** One row of the home page's IdentityList (WEBSITE.md §5.5, §10.5). */
+export interface IdentityItem {
+  term: string;
+  value: string;
+}
+
+/**
+ * The IdentityList under “What you need”: Version and Channel come from the derived
+ * release state (R7.1); the rest are fixed facts. In comingSoon there's no version
+ * yet, so Version reads “Not released yet” and Channel “Coming soon”.
+ */
+export function identityList(release: ReleaseState): IdentityItem[] {
+  const version =
+    release.state === 'released'
+      ? release.latestStable.version
+      : release.state === 'beta'
+        ? releaseVersionLabel(release.latestBeta)
+        : 'Not released yet';
+  const channel =
+    release.state === 'released'
+      ? release.latestBeta
+        ? 'Stable, with an optional beta'
+        : 'Stable'
+      : release.state === 'beta'
+        ? 'Beta'
+        : 'Coming soon';
+  return [
+    { term: 'Version', value: version },
+    { term: 'Channel', value: channel },
+    { term: 'Price', value: 'Free' },
+    { term: 'License', value: 'MIT' },
+    { term: 'Signing', value: 'Developer ID, notarized' },
+    { term: 'Updates', value: 'Sparkle, optional beta channel' },
+  ];
+}

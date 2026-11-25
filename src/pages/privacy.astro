@@ -2,6 +2,7 @@
 // Renders src/content/legal/privacy.mdx with ContentLayout (WEBSITE.md §11).
 import { getEntry, render } from 'astro:content';
 import ContentLayout from '../layouts/ContentLayout.astro';
+import LegalSummaryCards from '../components/LegalSummaryCards.astro';
 import { ANALYTICS } from '../config';
 import { assertPrivacyMatchesAnalytics } from '../lib/legal';
 
@@ -19,5 +20,6 @@ const { Content } = await render(entry);
   lede={entry.data.lede}
   updated={entry.data.updated}
 >
+  <LegalSummaryCards slot="before" />
   <Content />
 </ContentLayout>

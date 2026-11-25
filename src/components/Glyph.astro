@@ -1,0 +1,14 @@
+---
+// A line glyph in a tinted squircle (`.glyph`, WEBSITE.md §5.5 TopicCard).
+// Always aria-hidden: the heading next to it carries the meaning.
+import { GLYPHS, type GlyphName } from '../lib/glyphs';
+
+export interface Props {
+  name: GlyphName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<span class:list={['glyph', className]} aria-hidden="true"><svg viewBox="0 0 24 24" set:html={GLYPHS[name]} /></span>

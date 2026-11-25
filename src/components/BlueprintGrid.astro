@@ -1,32 +1,41 @@
 ---
-// Decorative blueprint grid layer (WEBSITE.md §5.2). Place it inside a
-// `relative` (and usually `isolate`/`overflow-hidden`) container; it fills it,
-// sits behind the content and is hidden from assistive tech.
+// The faint paper grid as a decorative layer (WEBSITE.md §5.2), for places where
+// the grid sits behind only part of a section (the help article's title block).
+// Whole sections use `.band` (full strength on blue) or `.paper.paper-grid`
+// (faint, faded top and bottom) from global.css instead.
 //
-//   <section class="relative isolate overflow-hidden">
-//     <BlueprintGrid />                       page grid, faded towards the bottom
-//     <BlueprintGrid variant="paper" />       paper lines on a blue section
-//     …content…
-//   </section>
+//   <div class="relative isolate"><BlueprintGrid fade="bottom" />…</div>
 export interface Props {
-  /** `page` = --color-grid on the page background; `paper` = --color-paper on blue. */
-  variant?: 'page' | 'paper';
-  /** Mask: fade towards the bottom, towards the edges, or none (full strength). */
-  fade?: 'bottom' | 'edges' | 'none';
+  /** `bottom` fades it out towards the bottom; `edges` fades top and bottom. */
+  fade?: 'bottom' | 'edges';
   class?: string;
 }
 
-const { variant = 'page', fade = 'bottom', class: className } = Astro.props;
+const { fade = 'bottom', class: className } = Astro.props;
 ---
 
-<div
-  aria-hidden="true"
-  class:list={[
-    'pointer-events-none absolute inset-0 -z-10',
-    variant === 'paper' ? 'blueprint-grid-paper' : 'blueprint-grid',
-    fade === 'bottom' && 'blueprint-fade-bottom',
-    fade === 'edges' && 'blueprint-fade-edges',
-    className,
-  ]}
->
-</div>
+<div aria-hidden="true" class:list={['blueprint-grid-layer', `blueprint-grid-fade-${fade}`, className]}></div>
+
+<style is:global>
+  .blueprint-grid-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 160px 160px,
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 160px 160px,
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px;
+  }
+
+  .blueprint-grid-fade-bottom {
+    -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
+    mask-image: linear-gradient(180deg, #000 40%, transparent);
+  }
+
+  .blueprint-grid-fade-edges {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 96px, #000 calc(100% - 96px), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 96px, #000 calc(100% - 96px), transparent);
+  }
+</style>
