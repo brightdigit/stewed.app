@@ -3,8 +3,8 @@ import { faqPageJsonLd, htmlToText, SUPPORT_FAQ } from './support';
 import { APP_HELP_URLS, HOMEBREW } from '../config';
 
 describe('SUPPORT_FAQ', () => {
-  it('has the seven questions from WEBSITE.md §13 with unique, fragment-safe ids', () => {
-    expect(SUPPORT_FAQ).toHaveLength(7);
+  it('has the twelve questions from WEBSITE.md §13 with unique, fragment-safe ids', () => {
+    expect(SUPPORT_FAQ).toHaveLength(12);
     const ids = SUPPORT_FAQ.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9-]*$/);

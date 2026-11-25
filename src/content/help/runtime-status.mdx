@@ -4,7 +4,7 @@ description: "What “Release installed”, “Newer beta installed”, “Relea
 topic: runtimes
 order: 1
 opensFrom: "the inspector and the info bar"
-updated: 2026-11-01
+updated: 2026-11-24
 related: [deleting-runtimes, release-data]
 ---
 
@@ -79,5 +79,11 @@ Runtimes bundled with Xcode, and legacy runtimes that aren’t disk images, are 
 - The inspector says why.
 
 Stewed doesn’t delete legacy runtimes, because that would need administrator access.
+
+## Runtimes Stewed can’t see
+
+Stewed lists the runtimes that `simctl` reports. Sometimes a runtime stays on disk after macOS and Xcode lose track of it, in `/System/Library/AssetsV2` or `/Library/Developer/CoreSimulator/Volumes`. `simctl` doesn’t list it, so Stewed can’t show it or delete it.
+
+macOS protects those folders, so deleting them by hand fails with “Operation not permitted”. Stewed never asks for an administrator password, or for System Integrity Protection to be turned off.
 
 A final release that’s bundled with Xcode still counts as installed. A downloaded beta of the same version shows “Release installed”, and you can delete that beta.
