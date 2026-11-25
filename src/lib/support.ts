@@ -31,6 +31,23 @@ export const SUPPORT_FAQ: ReadonlyArray<FaqEntry> = [
     open: true,
   },
   {
+    id: 'break-xcode',
+    question: 'Will deleting a runtime break Xcode?',
+    answerHtml:
+      'No. Deleting a runtime removes that runtime, and the simulators that only it could run. ' +
+      'Stewed only selects a beta when a newer runtime of the same version is installed, so you can still build and run on that version. ' +
+      `If you need a runtime again, download it in ${menu('Xcode ▸ Settings ▸ Components')}.`,
+    link: { href: '/help/deleting-runtimes', label: 'Deleting runtimes safely' },
+  },
+  {
+    id: 'system-data',
+    question: 'Why is “System Data” so big on my Mac?',
+    answerHtml:
+      'Simulator runtimes are often a large part of it. Each one takes several gigabytes, and macOS usually counts them as System Data, not as Xcode. ' +
+      'Stewed lists every runtime with its size, in the same units as Finder.',
+    link: { href: '/help/runtime-status', label: 'How runtime statuses work' },
+  },
+  {
     id: 'icloud',
     question: 'Why does Stewed need iCloud?',
     answerHtml:
@@ -53,6 +70,29 @@ export const SUPPORT_FAQ: ReadonlyArray<FaqEntry> = [
     question: 'Can I use Stewed with just the Command Line Tools?',
     answerHtml: 'No. The Command Line Tools don’t include simulators. Stewed needs a full copy of Xcode.',
     link: { href: '/help/xcode', label: 'Xcode and the Command Line Tools' },
+  },
+  {
+    id: 'delete-unavailable',
+    question: 'Does Delete Unavailable free runtime space?',
+    answerHtml:
+      'No. It deletes simulators whose runtime isn’t installed. The space is in the runtimes themselves, which you delete from the Runtimes list.',
+    link: { href: '/help/simulators', label: 'Managing simulators' },
+  },
+  {
+    id: 'sudo-sip',
+    question: 'Does Stewed need sudo, or System Integrity Protection turned off?',
+    answerHtml:
+      'No. Stewed runs <code>xcrun simctl</code> as you, the same as Terminal does. ' +
+      'It never asks for an administrator password, or for System Integrity Protection to be turned off.',
+    link: { href: '/help/runtime-status', label: 'How runtime statuses work' },
+  },
+  {
+    id: 'came-back',
+    question: 'A runtime I deleted came back after a restart. Why?',
+    answerHtml:
+      'Developers have reported this on some recent versions of macOS and Xcode. ' +
+      'Stewed deletes with <code>simctl</code>, the same tool Xcode uses, so it can’t prevent it. Delete the runtime again, and check whether a newer Xcode fixes it.',
+    link: { href: '/help/simctl-errors', label: 'When a delete fails' },
   },
   {
     id: 'mac-app-store',

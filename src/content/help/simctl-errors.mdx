@@ -4,7 +4,7 @@ description: "Read what simctl reported, and fix the common causes, like a boote
 topic: troubleshooting
 order: 1
 opensFrom: "the alert when a delete fails"
-updated: 2026-11-01
+updated: 2026-11-24
 related: [deleting-runtimes, simulators, /support]
 ---
 
@@ -54,6 +54,16 @@ The message comes from `simctl`, and it changes between Xcode versions, so Stewe
 - **The runtime changed while Stewed was deleting it**, for example because Xcode was installing or updating runtimes at the same time. Wait for Xcode to finish, then try again.
 
 If it still fails, restart your Mac and try once more.
+
+## A deleted runtime came back
+
+On some recent versions of macOS and Xcode, developers have reported that a runtime `simctl` deleted shows up again after a restart. Stewed deletes with `simctl`, the same tool <span class="menu-path">Xcode ▸ Settings ▸ Components</span> uses, so it can’t prevent this.
+
+If it happens:
+
+- Delete the runtime again.
+- Check whether a newer version of Xcode fixes it.
+- Report it to Apple with Feedback Assistant.
 
 ## Getting help
 
