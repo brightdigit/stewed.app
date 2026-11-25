@@ -1,0 +1,114 @@
+---
+// Home hero (WEBSITE.md §10.2) on the blueprint grid: icon → name → tagline →
+// lede → `#download` block (DownloadCta, requirements line, secondary line) →
+// the main window with the delete sheet overlapping it (desktop only).
+import BlueprintGrid from './BlueprintGrid.astro';
+import DownloadCta from './DownloadCta.astro';
+import HomeIcon from './HomeIcon.astro';
+import HomeScreenshot from './HomeScreenshot.astro';
+import { APP_NAME, MIN_MACOS } from '../config';
+import type { DownloadCtaModel } from '../lib/home';
+import { INLINE_LINK, SHEET_SHADOW, WINDOW_SHADOW } from '../lib/home-classes';
+import runtimesLight from '../assets/home/runtimes-light.png';
+import runtimesDark from '../assets/home/runtimes-dark.png';
+import deleteLight from '../assets/home/delete-light.png';
+import deleteDark from '../assets/home/delete-dark.png';
+
+export interface Props {
+  cta: DownloadCtaModel;
+}
+
+const { cta } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden pt-11 min-[820px]:pt-[72px]">
+  <BlueprintGrid />
+  <div class="mx-auto max-w-6xl px-4 text-center sm:px-6">
+    <img
+      src="/app-icon-256.png"
+      alt={`${APP_NAME} app icon`}
+      width="128"
+      height="128"
+      class="mx-auto mb-5 size-24 drop-shadow-[0_10px_22px_rgb(22_71_132/0.35)] min-[820px]:mb-[26px] min-[820px]:size-32"
+    />
+    {
+      cta.showComingSoonChip && (
+        <p class="mb-[22px] inline-flex h-[30px] items-center gap-2 rounded-full bg-accent-soft px-3.5 text-sm font-semibold text-accent-text">
+          <span aria-hidden="true" class="size-2 rounded-full bg-accent-text" />
+          Coming soon to the Mac
+        </p>
+      )
+    }
+    <h1 class="text-5xl leading-none tracking-[-0.04em] min-[820px]:text-[76px]">{APP_NAME}</h1>
+    <p class="mx-auto mt-3.5 text-[25px] leading-[1.18] font-semibold tracking-[-0.028em] min-[820px]:text-[34px]">
+      Safely delete old beta<br /> simulator runtimes.
+    </p>
+    <p class="mx-auto mt-[18px] max-w-[640px] text-[17px] leading-normal text-muted min-[820px]:text-xl">
+      Every Xcode beta leaves simulator runtimes behind, and each one can take several gigabytes. Stewed shows which
+      betas have something newer installed on your Mac, and removes them after you confirm.
+    </p>
+
+    <div id="download" class="mt-7 min-[820px]:mt-[34px]">
+      <DownloadCta cta={cta} />
+
+      <ul class="mt-5 flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-sm text-text-2 min-[820px]:gap-x-[18px]">
+        <li class="inline-flex items-center gap-1.5">
+          <HomeIcon name="laptop" class="size-4 text-muted" />macOS {MIN_MACOS} or later
+        </li>
+        <li class="inline-flex items-center gap-1.5"><HomeIcon name="hammer" class="size-4 text-muted" />Xcode</li>
+        <li class="inline-flex items-center gap-1.5">
+          <HomeIcon name="cloud" class="size-4 text-bp-link" />
+          <span>iCloud account required · <a href="/help/icloud" class={INLINE_LINK}>Why?</a></span>
+        </li>
+      </ul>
+
+      {
+        cta.secondary.length > 0 && (
+          <ul class="mt-2.5 flex flex-col items-center gap-1 text-sm text-muted min-[820px]:flex-row min-[820px]:flex-wrap min-[820px]:justify-center min-[820px]:gap-0">
+            {cta.secondary.map((item, index) => (
+              <li class="min-[820px]:inline-flex min-[820px]:items-center">
+                {index > 0 && (
+                  <span aria-hidden="true" class="hidden px-[9px] opacity-40 min-[820px]:inline">
+                    ·
+                  </span>
+                )}
+                {item.prefix && <>{item.prefix}{' '}</>}
+                {item.href ? (
+                  <a href={item.href} class={INLINE_LINK}>
+                    {item.label}
+                  </a>
+                ) : (
+                  item.label
+                )}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <div class="relative mx-auto mt-10 max-w-[1040px] pb-10 min-[820px]:mt-16 min-[820px]:pb-[72px]">
+      <HomeScreenshot
+        light={runtimesLight}
+        dark={runtimesDark}
+        width={1040}
+        widths={[640, 1040, 1560, 2080]}
+        sizes="(min-width: 1088px) 1040px, calc(100vw - 32px)"
+        alt="The Stewed main window listing simulator runtimes by platform, with an info bar saying two betas have a newer version installed."
+        priority
+        class:list={['h-auto w-full rounded-[13px]', WINDOW_SHADOW]}
+      />
+      <div class="hidden min-[820px]:block">
+        <HomeScreenshot
+          light={deleteLight}
+          dark={deleteDark}
+          width={400}
+          widths={[400, 840]}
+          sizes="400px"
+          alt="The delete confirmation listing two runtimes, with Cancel as the default button."
+          class:list={['absolute right-0 bottom-7 h-auto w-[400px] rounded-[13px] min-[1200px]:-right-14', SHEET_SHADOW]}
+        />
+      </div>
+    </div>
+  </div>
+</section>

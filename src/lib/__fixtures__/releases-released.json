@@ -1,0 +1,80 @@
+{
+  "sample": true,
+  "releases": [
+    {
+      "version": "1.1.0",
+      "build": 12,
+      "channel": "beta",
+      "betaNumber": 1,
+      "tag": "v1.1.0-beta.1",
+      "date": "2026-12-08T17:00:00Z",
+      "minimumSystemVersion": "27.0",
+      "dmg": {
+        "url": "https://downloads.example.invalid/stewed/v1.1.0-beta.1/Stewed-1.1.0-beta.1.dmg",
+        "length": 19012000
+      },
+      "zip": {
+        "url": "https://downloads.example.invalid/stewed/v1.1.0-beta.1/Stewed-1.1.0-beta.1.zip",
+        "length": 18012000,
+        "edSignature": "U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="
+      },
+      "notes": "- **New:** Sample note. A beta of the next version, newer than the stable release."
+    },
+    {
+      "version": "1.0.0",
+      "build": 10,
+      "channel": "stable",
+      "tag": "v1.0.0",
+      "date": "2026-11-20T17:00:00Z",
+      "minimumSystemVersion": "27.0",
+      "dmg": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0/Stewed-1.0.0.dmg",
+        "length": 19010000
+      },
+      "zip": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0/Stewed-1.0.0.zip",
+        "length": 18010000,
+        "edSignature": "U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="
+      },
+      "notes": "- **New:** Sample note. The first stable release."
+    },
+    {
+      "version": "1.0.0",
+      "build": 9,
+      "channel": "beta",
+      "betaNumber": 2,
+      "tag": "v1.0.0-beta.2",
+      "date": "2026-11-06T17:00:00Z",
+      "minimumSystemVersion": "27.0",
+      "dmg": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.dmg",
+        "length": 19009000
+      },
+      "zip": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.zip",
+        "length": 18009000,
+        "edSignature": "U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="
+      },
+      "notes": "- **Fixed:** Sample note."
+    },
+    {
+      "version": "1.0.0",
+      "build": 8,
+      "channel": "beta",
+      "betaNumber": 1,
+      "tag": "v1.0.0-beta.1",
+      "date": "2026-11-03T17:00:00Z",
+      "minimumSystemVersion": "27.0",
+      "dmg": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.1/Stewed-1.0.0-beta.1.dmg",
+        "length": 19008000
+      },
+      "zip": {
+        "url": "https://downloads.example.invalid/stewed/v1.0.0-beta.1/Stewed-1.0.0-beta.1.zip",
+        "length": 18008000,
+        "edSignature": "U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="
+      },
+      "notes": "- **New:** Sample note. The first beta."
+    }
+  ]
+}

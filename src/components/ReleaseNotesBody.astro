@@ -1,0 +1,103 @@
+---
+// One release’s rendered notes (WEBSITE.md §6.4): Markdown from releases.json,
+// raw HTML escaped, headings demoted, New/Improved/Fixed prefixes as labels.
+// Used by /releases and by the /releases/{tag}/ notes pages.
+//
+//   <ReleaseNotesBody notes={release.notes} />
+//   <ReleaseNotesBody notes={release.notes} topHeadingLevel={2} compact />
+import { renderReleaseNotes } from '../lib/release-notes';
+
+export interface Props {
+  notes: string;
+  /** Level a `#` heading in the notes becomes. 3 under an h2 entry title (default). */
+  topHeadingLevel?: 2 | 3 | 4;
+  /** Smaller type for Sparkle’s update window. */
+  compact?: boolean;
+  class?: string;
+}
+
+const { notes, topHeadingLevel = 3, compact = false, class: className } = Astro.props;
+const html = renderReleaseNotes(notes, { topHeadingLevel });
+---
+
+<div class:list={['prose release-notes', compact && 'release-notes-compact', className]} set:html={html} />
+
+<style is:global>
+  /* Notes are injected HTML, so these rules are global but scoped by .release-notes. */
+  .prose.release-notes {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .release-notes ul:has(> li.release-note-labelled) {
+    padding-left: 0;
+  }
+  .release-notes li.release-note-labelled {
+    position: relative;
+    list-style: none;
+    padding-left: 88px;
+  }
+  .release-notes li.release-note-labelled + li.release-note-labelled {
+    margin-top: 0.625rem;
+  }
+  .release-notes li.release-note-labelled > p {
+    margin: 0;
+  }
+  .release-notes .release-note-label {
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .release-notes .release-note-label-new {
+    color: #1e7b35;
+  }
+  .release-notes .release-note-label-improved {
+    color: var(--color-bp-link);
+  }
+  .release-notes .release-note-label-fixed {
+    color: #9a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    .release-notes .release-note-label-new {
+      color: #5be07d;
+    }
+    .release-notes .release-note-label-fixed {
+      color: #ffc266;
+    }
+  }
+  .release-notes h3 {
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+  }
+  .release-notes h4,
+  .release-notes h5,
+  .release-notes h6 {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    color: var(--color-text);
+  }
+  .prose.release-notes-compact {
+    font-size: 15px;
+  }
+  .release-notes-compact li.release-note-labelled {
+    padding-left: 80px;
+  }
+  .release-notes-compact h2 {
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+  }
+  /* Narrow screens and Sparkle’s window: the label sits above its text. */
+  @media (max-width: 479.98px) {
+    .release-notes li.release-note-labelled {
+      padding-left: 0;
+    }
+    .release-notes .release-note-label {
+      position: static;
+      display: block;
+    }
+  }
+</style>

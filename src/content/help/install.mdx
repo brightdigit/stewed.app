@@ -1,0 +1,52 @@
+---
+title: "Installing and updating Stewed"
+description: "What Stewed needs, how to install it, and how updates and the beta channel work."
+topic: getting-started
+order: 1
+updated: 2026-11-01
+related: [/releases, icloud, xcode]
+---
+
+import HelpInShort from '../../components/help/HelpInShort.astro';
+import HelpInstallChannels from '../../components/help/HelpInstallChannels.astro';
+import { MIN_MACOS } from '../../config';
+
+<HelpInShort>
+
+- Stewed needs macOS {MIN_MACOS} or later, a full copy of Xcode, and a signed-in iCloud account.
+- Updates come through Sparkle. Betas are opt-in.
+- Stewed isn’t in the Mac App Store, because it runs `xcrun simctl`, which a sandboxed app can’t.
+
+</HelpInShort>
+
+## Requirements
+
+- macOS {MIN_MACOS} or later.
+- A full copy of Xcode. The Command Line Tools on their own aren’t enough. [Xcode and the Command Line Tools](/help/xcode)
+- A signed-in iCloud account. [Why Stewed needs iCloud](/help/icloud)
+
+## Downloading Stewed
+
+<HelpInstallChannels part="download" />
+
+## Updates
+
+Stewed updates through Sparkle. To check for a new version, choose <span class="menu-path">Stewed ▸ Check for Updates…</span>.
+
+Every release is listed in the [release notes](/releases).
+
+## Beta updates
+
+To get beta builds, choose <span class="menu-path">Stewed ▸ Settings…</span> and turn on **Include beta updates**. It’s off by default, even in a beta build, so turn it on if you installed a beta and want the next one.
+
+To leave the beta, turn it off again. Stewed never installs an older build, so you stay on your beta until the next stable release, which is newer.
+
+## Why not the Mac App Store?
+
+Stewed lists and deletes runtimes by running Xcode’s `xcrun simctl`. Apps in the Mac App Store are sandboxed, and a sandboxed app can’t run it.
+
+## Uninstalling
+
+Quit Stewed and move it from Applications to the Trash. Your runtimes and simulators aren’t affected.
+
+<HelpInstallChannels part="uninstall" />

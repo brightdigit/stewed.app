@@ -113,3 +113,20 @@ export function deployProblems({ configSource, releasesJson }) {
   }
   return problems;
 }
+
+/**
+ * A matcher for scripts/check-links.allow entries. An entry is an exact path, or a
+ * prefix ending in `*` (e.g. `/releases/v*`). Paths are compared normalized.
+ */
+export function allowMatcher(entries) {
+  const exact = new Set();
+  const prefixes = [];
+  for (const entry of entries) {
+    if (entry.endsWith('*')) prefixes.push(entry.slice(0, -1));
+    else exact.add(normalizePath(entry));
+  }
+  return (path) => {
+    const normalized = normalizePath(path);
+    return exact.has(normalized) || prefixes.some((prefix) => normalized.startsWith(prefix));
+  };
+}

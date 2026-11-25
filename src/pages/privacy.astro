@@ -1,14 +1,23 @@
 ---
-// Renders src/content/legal/privacy.md with ContentLayout. The legal issue owns this
-// file and the content (WEBSITE.md §11–12) and may switch it to .mdx.
+// Renders src/content/legal/privacy.mdx with ContentLayout (WEBSITE.md §11).
 import { getEntry, render } from 'astro:content';
 import ContentLayout from '../layouts/ContentLayout.astro';
+import { ANALYTICS } from '../config';
+import { assertPrivacyMatchesAnalytics } from '../lib/legal';
+
+// The page says the site has no analytics (R11.1, R11.7): fail the build if that stops being true.
+assertPrivacyMatchesAnalytics(ANALYTICS.provider);
 
 const entry = await getEntry('legal', 'privacy');
-if (!entry) throw new Error('Missing src/content/legal/privacy.md');
+if (!entry) throw new Error('Missing src/content/legal/privacy.mdx');
 const { Content } = await render(entry);
 ---
 
-<ContentLayout title={entry.data.title} description={entry.data.description} updated={entry.data.updated}>
+<ContentLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  lede={entry.data.lede}
+  updated={entry.data.updated}
+>
   <Content />
 </ContentLayout>

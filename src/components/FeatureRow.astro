@@ -1,0 +1,38 @@
+---
+// Text beside a screenshot, alternating sides, stacking on mobile (WEBSITE.md §5.5,
+// after atleast.app’s FeatureRow). The default slot is the bullet list (<li>s with
+// a check icon); the `media` slot is the screenshot.
+//
+//   <FeatureRow title="Every delete is confirmed.">
+//     <Fragment slot="intro">…</Fragment>
+//     <li>…</li>
+//     <Fragment slot="media"><HomeScreenshot … /></Fragment>
+//   </FeatureRow>
+export interface Props {
+  title: string;
+  /** Put the screenshot on the left (desktop). */
+  flip?: boolean;
+  class?: string;
+}
+
+const { title, flip = false, class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'mt-14 grid items-center gap-7 min-[820px]:mt-[72px] min-[820px]:gap-16',
+    flip ? 'min-[820px]:grid-cols-[6fr_5fr]' : 'min-[820px]:grid-cols-[5fr_6fr]',
+    className,
+  ]}
+>
+  <div class:list={['min-w-0', flip && 'min-[820px]:order-2']}>
+    <h3 class="mb-3.5 text-2xl tracking-[-0.025em] min-[820px]:text-[30px]">{title}</h3>
+    <p class="text-[17px] leading-relaxed text-muted"><slot name="intro" /></p>
+    <ul class="mt-5 grid gap-2.5">
+      <slot />
+    </ul>
+  </div>
+  <div class="flex min-w-0 justify-center">
+    <slot name="media" />
+  </div>
+</div>

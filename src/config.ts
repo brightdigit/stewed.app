@@ -26,6 +26,10 @@ export const MIN_MACOS = '27'; // display; appcast uses releases.json
 
 export const MIT_LICENSE_URL = 'https://opensource.org/license/mit';
 
+// The site is hosted on GitHub Pages; the privacy page links GitHub's statement (§11).
+export const GITHUB_PRIVACY_URL =
+  'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+
 export const HOMEBREW = {
   tap: 'brightdigit/homebrew-tap',
   install: 'brew install --cask brightdigit/tap/stewed',

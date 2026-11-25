@@ -1,21 +1,54 @@
 ---
-// STUB (issue #1). The home-page issue replaces this file (WEBSITE.md §10).
-// Keep `id="download"` on the hero CTA block: the Nav pill links to /#download.
+// Home page (WEBSITE.md §10). The LaunchBanner (beta state) comes from BaseLayout.
+// Every version and download link comes from the derived release state (§7);
+// nothing here is hard-coded. The hero’s CTA block carries id="download", which
+// the Nav pill and other pages link to.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BlueprintGrid from '../components/BlueprintGrid.astro';
-import { APP_NAME } from '../config';
+import HomeHero from '../components/HomeHero.astro';
+import HomeHowItDecides from '../components/HomeHowItDecides.astro';
+import HomeFeatures from '../components/HomeFeatures.astro';
+import HomeRequirements from '../components/HomeRequirements.astro';
+import HomeOpenSource from '../components/HomeOpenSource.astro';
+import HomeClosing from '../components/HomeClosing.astro';
+import {
+  APP_NAME,
+  APP_REPO_URL,
+  COMPANY_NAME,
+  COMPANY_URL,
+  HOMEBREW,
+  MIN_MACOS,
+  MIT_LICENSE_URL,
+  NEWS_URL,
+  REPO_PUBLIC,
+  SITE_URL,
+} from '../config';
+import { downloadCta, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
+import { getReleaseState } from '../lib/releases';
+
+const release = getReleaseState();
+const cta = downloadCta(release, {
+  repoPublic: REPO_PUBLIC,
+  appRepoUrl: APP_REPO_URL,
+  newsUrl: NEWS_URL,
+  homebrewInstall: HOMEBREW.install,
+  minMacos: MIN_MACOS,
+});
+const schema = softwareApplicationJsonLd(release, {
+  siteUrl: SITE_URL,
+  appName: APP_NAME,
+  minMacos: MIN_MACOS,
+  licenseUrl: MIT_LICENSE_URL,
+  companyName: COMPANY_NAME,
+  companyUrl: COMPANY_URL,
+});
 ---
 
 <BaseLayout description="Stewed is a free Mac app that finds old beta simulator runtimes with something newer installed, and deletes them after you confirm.">
-  <section class="relative isolate overflow-hidden">
-    <BlueprintGrid />
-    <div class="mx-auto max-w-6xl px-4 py-24 text-center sm:px-6">
-      <img src="/app-icon-256.png" alt={`${APP_NAME} app icon`} width="128" height="128" class="mx-auto size-32" />
-      <h1 class="mt-6 text-5xl min-[820px]:text-7xl">{APP_NAME}</h1>
-      <p class="mt-3 text-2xl font-bold tracking-tight min-[820px]:text-3xl">Safely delete old beta simulator runtimes.</p>
-      <div id="download" class="mt-8 text-muted">
-        <p>This page is being built.</p>
-      </div>
-    </div>
-  </section>
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLdScript(schema)} />
+  <HomeHero cta={cta} />
+  <HomeHowItDecides />
+  <HomeFeatures />
+  <HomeRequirements />
+  <HomeOpenSource state={release.state} />
+  <HomeClosing cta={cta} />
 </BaseLayout>

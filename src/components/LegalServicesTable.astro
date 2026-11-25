@@ -1,0 +1,49 @@
+---
+// “Services involved” on /privacy (WEBSITE.md §11.2), built from DOWNLOAD_HOSTS so the
+// page always names the real download host (R11.4, §5.6.4).
+import { DOWNLOAD_HOSTS } from '../config';
+import { privacyServices } from '../lib/legal';
+
+const rows = privacyServices(DOWNLOAD_HOSTS);
+---
+
+<table class="legal-services">
+  <thead>
+    <tr>
+      <th scope="col">Service</th>
+      <th scope="col">Used for</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <th scope="row">{row.privacyUrl ? <a href={row.privacyUrl}>{row.name}</a> : row.name}</th>
+          <td>{row.usedFor}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .legal-services {
+    display: table;
+    width: 100%;
+    margin: 0.5rem 0 1.5rem;
+  }
+  .legal-services thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    border-bottom-color: var(--color-border);
+  }
+  .legal-services tbody th {
+    width: 34%;
+    color: var(--color-text);
+  }
+  .legal-services td {
+    color: var(--color-text-2);
+  }
+</style>

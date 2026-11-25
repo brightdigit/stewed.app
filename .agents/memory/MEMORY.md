@@ -17,4 +17,9 @@ Convention:
 - [Stale app mockups](stale-app-mockups.md) — exported Stewed PNGs 01/03/09/10 show a removed “Don’t ask again”; designer re-rendered from .dc.html; delete sheet still says “5 simulators”
 - [Go-live plan](go-live-plan.md) — both repos public, REPO_PUBLIC on, Pages + DNS, real release data replaces the sample, SUFeedURL check
 - [Toolchain pins](toolchain-pins.md) — exact npm pins, TypeScript 6 (not 7) for @astrojs/check, Makefile falls back to npm without mise, running lhci with Playwright Chromium
-- [Accessibility gotchas](a11y-gotchas.md) — underline links in running text (red fails link-in-text-block), no aria-label on <kbd>, 404 exempt from the SEO budget
+- [Accessibility gotchas](a11y-gotchas.md) — underline links in running text (`link-underline` utility), no aria-label on <kbd>, 404 exempt from the SEO budget, focusable scroll regions, open dark accent-text contrast
+- [Release-state fixtures](release-state-fixtures.md) — fixtures for released/comingSoon, swap one over releases.json to preview a state; `*` prefixes in check-links.allow
+- [Releases pages](releases-pages.md) — notes rendering in lib/release-notes.ts; GitHub URLs can’t live in src/lib (guard test); filter hidden without JS; fixture-swap for screenshots
+- [Help MDX headings](help-mdx-headings.md) — JSX `<h2 id>` isn’t collected by Astro; `helpToc()` adds it to the TOC; `related` is validated by `resolveRelated()`
+- [MDX inline component whitespace](mdx-inline-component-whitespace.md) — an inline Astro component in MDX prose leaks spaces before punctuation; render it as one expression on one line
+- [QA screenshots and checks](qa-screenshots.md) — scroll before full-page shots (lazy images), axe in dark mode via node_modules/axe-core, Lighthouse on non-listed pages

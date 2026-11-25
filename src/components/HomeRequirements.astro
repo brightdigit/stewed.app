@@ -1,0 +1,92 @@
+---
+// Requirements (WEBSITE.md §10.5): macOS, Xcode, an iCloud account (required),
+// then distribution facts and why Stewed isn’t on the Mac App Store.
+import BlueprintGrid from './BlueprintGrid.astro';
+import HomeIcon from './HomeIcon.astro';
+import { MIN_MACOS } from '../config';
+import { CARD, CONTAINER, EYEBROW, GLYPH, SECTION_H2, SECTION_PAD, TEXT_LINK } from '../lib/home-classes';
+
+const smallCard = 'grid min-w-0 grid-cols-[40px_1fr] content-start gap-x-4';
+---
+
+<section
+  id="requirements"
+  aria-labelledby="requirements-title"
+  class:list={['relative isolate overflow-hidden border-y border-border-soft bg-bg-alt', SECTION_PAD]}
+>
+  <BlueprintGrid fade="none" />
+  <div class={CONTAINER}>
+    <div class="text-center">
+      <p class={EYEBROW}>Requirements</p>
+      <h2 id="requirements-title" class={SECTION_H2}>What you need.</h2>
+    </div>
+
+    <div
+      class="mx-auto mt-11 grid max-w-[1000px] gap-5 min-[820px]:grid-cols-[1fr_1.25fr] min-[820px]:grid-rows-[auto_auto]"
+    >
+      <div class:list={[CARD, smallCard]}>
+        <div class:list={[GLYPH, 'row-span-3']}><HomeIcon name="laptop" class="size-[22px]" /></div>
+        <h3 class="mb-1.5 text-lg tracking-[-0.015em]">macOS {MIN_MACOS} or later</h3>
+        <p class="text-[15px] leading-normal text-muted">
+          Stewed is a native SwiftUI app for macOS {MIN_MACOS} or later.
+        </p>
+      </div>
+
+      <div
+        class:list={[
+          CARD,
+          'min-w-0 border-[rgb(36_104_184/0.35)] bg-[linear-gradient(180deg,rgb(36_104_184/0.06),transparent_70%)] min-[820px]:col-start-2 min-[820px]:row-span-2 min-[820px]:row-start-1',
+        ]}
+      >
+        <div class="mb-4 flex size-10 items-center justify-center rounded-[10px] bg-[rgb(36_104_184/0.12)] text-bp-link">
+          <HomeIcon name="cloud" class="size-[22px]" />
+        </div>
+        <h3 class="mb-1.5 flex items-center gap-2.5 text-lg tracking-[-0.015em]">
+          An iCloud account
+          <span
+            class="rounded-md bg-accent-soft px-2 py-[3px] text-[11.5px] font-bold tracking-[0.04em] text-accent-text uppercase"
+            >Required</span
+          >
+        </h3>
+        <p class="text-[15px] leading-normal text-muted">
+          Stewed’s release data lives in a public CloudKit database that only signed-in iCloud users can read. That keeps
+          out anonymous abuse, and means no key ships inside the app.
+        </p>
+        <p class="mt-2.5 text-[15px] leading-normal text-muted">
+          Stewed only reads that public data. Nothing is saved to your iCloud. Until you sign in, Stewed shows a sign-in
+          screen and nothing else.
+        </p>
+        <p class="mt-2.5 text-[15px]">
+          <a href="/help/icloud" class={TEXT_LINK}>Why Stewed needs iCloud <HomeIcon name="chevron" class="size-3.5" /></a>
+        </p>
+      </div>
+
+      <div class:list={[CARD, smallCard]}>
+        <div class:list={[GLYPH, 'row-span-3']}><HomeIcon name="hammer" class="size-[22px]" /></div>
+        <h3 class="mb-1.5 text-lg tracking-[-0.015em]">Xcode</h3>
+        <p class="text-[15px] leading-normal text-muted">
+          A full copy of Xcode. The Command Line Tools on their own don’t include simulators.
+        </p>
+        <p class="mt-2.5 text-[15px]">
+          <a href="/help/xcode" class={TEXT_LINK}>Choosing an Xcode <HomeIcon name="chevron" class="size-3.5" /></a>
+        </p>
+      </div>
+    </div>
+
+    <ul
+      class="mx-auto mt-8 flex max-w-[330px] flex-col gap-x-7 gap-y-2.5 text-[14.5px] text-muted min-[820px]:max-w-none min-[820px]:flex-row min-[820px]:flex-wrap min-[820px]:justify-center"
+    >
+      <li class="inline-flex items-start gap-2"><HomeIcon name="check" class="mt-[3px] size-[17px] text-dot-green" />Free</li>
+      <li class="inline-flex items-start gap-2">
+        <HomeIcon name="check" class="mt-[3px] size-[17px] text-dot-green" />Signed with Developer ID and notarized
+      </li>
+      <li class="inline-flex items-start gap-2">
+        <HomeIcon name="check" class="mt-[3px] size-[17px] text-dot-green" />Updates with Sparkle, with an optional beta channel
+      </li>
+    </ul>
+    <p class="mt-2.5 text-center text-[14.5px] text-muted">
+      Why not the Mac App Store? Stewed runs <code class="text-[0.88em]">xcrun simctl</code>, which a sandboxed app can’t
+      do.
+    </p>
+  </div>
+</section>

@@ -228,6 +228,19 @@
 /* ------------------------------------------------------------ helpers */
 
 /* A menu path such as Stewed ▸ Settings… ▸ Include beta updates. */
+/* The one underline for links in running text (§18; a11y-gotchas memory): a subtle
+   40% line that goes solid on hover. .prose a uses the same values. */
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 @utility menu-path {
   font-weight: 600;
   color: var(--color-text);
@@ -335,6 +348,9 @@
 .prose pre code {
   background: none;
   padding: 0;
+  /* Keep the highlighter's colours: .prose code's text colour is near-black on
+     Shiki's dark block in light mode (1.1:1). */
+  color: inherit;
 }
 
 .prose table {

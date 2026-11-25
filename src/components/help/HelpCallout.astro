@@ -1,0 +1,46 @@
+---
+// A callout inside a help article: `info` (blue i) or `warn` (orange !).
+//
+//   <HelpCallout><strong>Some runtimes can’t be deleted.</strong> …</HelpCallout>
+//   <HelpCallout variant="warn">…</HelpCallout>
+export interface Props {
+  variant?: 'info' | 'warn';
+}
+
+const { variant = 'info' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'help-callout my-[22px] flex gap-3 rounded-xl border px-[18px] py-4 text-[15px] leading-normal text-text-2',
+    variant === 'warn' ? 'help-callout-warn' : 'border-border-soft bg-bg-alt',
+  ]}
+>
+  {
+    variant === 'warn' ? (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-px size-5 flex-none text-dot-orange">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        <path d="M12 9v4M12 17h.01" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-px size-5 flex-none text-bp-link">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 11v6M12 7.5h.01" />
+      </svg>
+    )
+  }
+  <div class="min-w-0"><slot /></div>
+</div>
+
+<style>
+  .help-callout-warn {
+    background: rgb(255 149 0 / 0.08);
+    border-color: rgb(255 149 0 / 0.25);
+  }
+  .help-callout :global(p) {
+    margin: 0;
+  }
+  .help-callout :global(p + p) {
+    margin-top: 0.5rem;
+  }
+</style>
