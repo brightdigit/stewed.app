@@ -67,8 +67,8 @@ Copy atleast.app’s setup (`/home/user/brightdigit/atleast.app`, or brightdigit
 | `@astrojs/mdx` | current major compatible with Astro 7 (help articles may need components) |
 | `zod` | Astro’s bundled `astro/zod` (or `zod` `^4` if a direct dependency is needed for tests) |
 | `vitest` | current major (unit tests) |
-| `@lhci/cli` | `^0.15` (dev) |
-| `archiver` | `^7` (dev; press-kit zip) |
+| `@lhci/cli` | `^0.16` (dev) |
+| `archiver` | `^8` (dev; press-kit zip; ESM, `new ZipArchive(…)`) |
 | `sharp` | `^0.35` (dev; favicons/OG from the icon) |
 | `marked` | current major, only if needed to render release-note Markdown from JSON (§6.4) |
 
@@ -136,7 +136,7 @@ src/components/  Nav, Footer, BaseHead, Schema, LaunchBanner, DownloadCta, Comma
                  FeatureRow, HelpCard, OpensFromBadge, Breadcrumb, BlueprintGrid, BrightDigitLogo, Swatch,
                  HeroDrawing, StatusLegend, QuickHelp, Aside, PageHeaderBand, IdentityList, DimensionDrawing,
                  AppIcon, Glyph, TopicCard, Screenshot
-src/assets/icons/AppIcon-*.png (Icon Composer exports)  src/assets/screenshots/  src/assets/hero-drawing.svg  src/assets/og-image.png
+src/assets/app/ (hand copy of brightdigit/Stewed Marketing/Web/: app-icon/, screenshots/{light,dark}-mode/)  src/assets/hero-drawing.svg  src/assets/og-image.png
 src/pages/index.astro  help/index.astro  help/[slug].astro  releases/index.astro  releases/[tag].astro
           appcast.xml.ts  privacy.astro  terms.astro  support.astro  press.astro  404.astro
 src/styles/global.css
@@ -351,7 +351,7 @@ The System Blueprint designs (2026-11-02) already follow 1–11 below; they’re
 7. **Help card “Runtimes you can’t delete”** links to `/help/runtime-status#cant-delete` (a section, not its own page).
 8. **Release notes text** in the designs is invented and partly beyond v1 (for example “Also used by” in the inspector). Real notes come from `releases.json`.
 9. **Press “Release date”** reads “In public beta” in the beta state and the first stable release’s date once one exists (§15).
-10. **The delete-sheet screenshot** must not show a simulator count that the app’s shared-simulator rule contradicts. Use `assets/screenshots/delete-n0-{light,dark}.png` (the sheet with the checkbox hidden, N = 0, and the real icon) everywhere: the hero overlap, the delete FeatureRow, `/help/deleting-runtimes` and the press kit. Never use v1’s `delete-{light,dark}.png` (“5 simulators”), and never quote a count in copy or alt text.
+10. **The delete-sheet screenshot** must not show a simulator count that the app’s shared-simulator rule contradicts. Use `src/assets/app/screenshots/{light,dark}-mode/03-delete-confirmation-sheet.png` (the sheet with the checkbox hidden, N = 0, and the real icon) everywhere: the hero overlap, the delete FeatureRow, `/help/deleting-runtimes` and the press kit. Never use v1’s `delete-{light,dark}.png` (“5 simulators”), and never quote a count in copy or alt text.
 12. **Designs show `REPO_PUBLIC = false`.** With it on, the gated links in item 3 appear in the same places as in `v1-original/`.
 11. **Press “About the developer”** says Stewed is built on BrightDigit’s open-source SimulatorServices and BushelCatalog packages, with release data synced by BushelCloud.
 
@@ -704,7 +704,7 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 Sections in order. Blue bands are marked; everything else is paper (R5.1).
 
 1. **Launch banner** (beta state only, §7.3).
-2. **Hero** (blue band): **HeroDrawing** with the app icon at **128 px** (the drawing is no taller than about 170 px; no dashed outer circle) → “Stewed” → “Safely delete old beta simulator runtimes.” (h1, 64–72 px, “beta” on a red tab) → lede “Every Xcode beta leaves simulator runtimes behind, and each one can take several gigabytes. Stewed shows which betas have something newer installed on your Mac, and removes them after you confirm.” → DownloadCta (§7.3, `id="download"`) → requirements line → secondary line → main-window screenshot (`runtimes-light`/`runtimes-dark` via `<picture>` and `prefers-color-scheme`) with the N = 0 delete sheet overlapping (desktop only, §5.6.10).
+2. **Hero** (blue band): **HeroDrawing** with the app icon at **128 px** (the drawing is no taller than about 170 px; no dashed outer circle) → “Stewed” → “Safely delete old beta simulator runtimes.” (h1, 64–72 px, “beta” on a red tab) → lede “Every Xcode beta leaves simulator runtimes behind, and each one can take several gigabytes. Stewed shows which betas have something newer installed on your Mac, and removes them after you confirm.” → DownloadCta (§7.3, `id="download"`) → requirements line → secondary line → main-window screenshot (`{light,dark}-mode/01-runtimes-main` via `<picture>` and `prefers-color-scheme`) with the N = 0 delete sheet overlapping (desktop only, §5.6.10).
    - **Pins** 1–3 sit on the frame’s edge, outside the screenshot, with hairline leaders to their targets (info bar, Status column, inspector). They never cover app UI. The legend under the screenshot is an `<ol>` with the same numbers; the pins themselves are `aria-hidden`.
 3. **How Stewed decides what’s safe** (blue band): “A beta is only superseded when something newer is already on your Mac.” with a **QuickHelp** card defining *Superseded* (“A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.” See also → `/help/runtime-status`). Three example cards and four rules, as designed. Then the **StatusLegend** (§5.5). Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
 4. **Features** (paper + grid): “A Mac app for a messy folder.” FeatureRow “Every delete is confirmed.” (with the N = 0 delete sheet), FeatureRow “Simulators, too.” (context-menu screenshot), then six TopicCards: Runtimes at a glance, Superseded detection, The whole story, Copy and export, Stays current, Made for the Mac. Copy as designed; “Also deletes the simulators that only those runtimes could run.” stays exactly that.
@@ -793,11 +793,12 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 - **Fact sheet:** Developer BrightDigit; Founder Leo Dion; Platform macOS 27 or later; Price Free; License MIT, open source; Release date (derived: “In public beta” in `beta`, the first stable’s date in `released`, “To be announced” in `comingSoon`); Latest version (derived); Website stewed.app; Source (only when `REPO_PUBLIC`).
 - **Descriptions:** short and long, each with a Copy button, text as designed.
 - **Key features:** six, as designed.
-- **App icon:** 1024/512/128 PNG downloads made from the real Icon Composer export (`.agents/designs/assets/icons/AppIcon-Default-1024.png`), the six appearances (Default, Dark, Clear light, Clear dark, Tinted light, Tinted dark) shown as tiles and included in the zip, and the usage note as designed.
-- **Screenshots:** Runtimes light/dark, Simulators, Delete confirmation (the N = 0 sheet, §5.6.10).
+- **App icon:** 1024/512/128 PNG downloads (`app-icon/icon-{size}.png` from the app's `make web-assets`), the six appearances (Default, Dark, Clear light, Clear dark, Tinted light, Tinted dark) shown as tiles and included in the zip, and the usage note as designed.
+- **Screenshots:** Runtimes light/dark, Simulators light/dark, Delete confirmation (the N = 0 sheet, §5.6.10).
+- **Asset source and names:** every icon and screenshot comes from brightdigit/Stewed's `make web-assets` (`Marketing/Web/`), copied by hand into `src/assets/app/` with the script's file names and folders unchanged (`rsync -a --delete --exclude .DS_Store <Stewed>/Marketing/Web/ src/assets/app/`). Press downloads keep those names: `src/assets/app/<path>` is published as `/press/<path>`.
 - **Brand colours:** Pot red `#C8372D`, Lid red `#DA4B3E`, Rim `#8F211B`, Blueprint `#2468B8 → #164784`.
 - **About the developer** (§5.6.11) and **Contact** (`SUPPORT_EMAIL`).
-- **Zip at build time** *(mechanism non-normative)*: `scripts/generate-press-kit-zip.js` (prebuild, like atleast.app’s) zips `public/press/icons/*` (including the six appearance PNGs), `public/press/screenshots/*` and a generated `README.txt` (fact sheet + descriptions + contact) into `public/downloads/stewed-press-kit.zip`. The zip is gitignored and rebuilt every build.
+- **Zip at build time** *(mechanism non-normative)*: `scripts/generate-press-kit-zip.js` (prebuild, like atleast.app’s) copies the files listed by `pressFiles()` (src/lib/press-kit.js) from `src/assets/app/` to `public/press/` (gitignored), then zips `public/press/app-icon/*` (including the six appearance PNGs), `public/press/screenshots/*` and a generated `README.txt` (fact sheet + descriptions + contact) into `public/downloads/stewed-press-kit.zip`. The zip is gitignored and rebuilt every build.
 
 ---
 

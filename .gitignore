@@ -157,3 +157,6 @@ public/downloads/
 
 # Press-kit zip, rebuilt every build by scripts/generate-press-kit-zip.js
 public/downloads/stewed-press-kit.zip
+
+# Press downloads, published from src/assets/app/ every build by scripts/generate-press-kit-zip.js
+public/press/

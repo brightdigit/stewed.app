@@ -7,9 +7,10 @@ import FeatureRow from './FeatureRow.astro';
 import Kbd from './Kbd.astro';
 import Screenshot from './Screenshot.astro';
 import TopicCard from './TopicCard.astro';
-import deleteLight from '../assets/screenshots/delete-n0-light.png';
-import deleteDark from '../assets/screenshots/delete-n0-dark.png';
-import simulatorsMenu from '../assets/screenshots/simulators-context-menu.png';
+import deleteLight from '../assets/app/screenshots/light-mode/03-delete-confirmation-sheet.png';
+import deleteDark from '../assets/app/screenshots/dark-mode/03-delete-confirmation-sheet.png';
+import simulatorsMenu from '../assets/app/screenshots/light-mode/02-simulators-context-menu.png';
+import simulatorsMenuDark from '../assets/app/screenshots/dark-mode/02-simulators-context-menu.png';
 ---
 
 <section id="features" class="paper paper-grid section" aria-labelledby="features-title">
@@ -41,7 +42,7 @@ import simulatorsMenu from '../assets/screenshots/simulators-context-menu.png';
           width={420}
           widths={[420, 840]}
           sizes="(min-width: 480px) 420px, calc(100vw - 60px)"
-          alt="The delete confirmation sheet, titled “Delete 2 simulator runtimes?”. It lists iOS 27.0 Beta 5 and watchOS 27.0 Beta 5 with their builds and sizes, and warns that a booted iPhone 17 Pro will be shut down first. Cancel is the default button."
+          alt="The delete confirmation sheet, titled “Delete 5 simulator runtimes?”. It lists five beta runtimes for iOS, watchOS and visionOS with their builds and sizes, and warns that booted simulators will be shut down first. Cancel is the default button."
         />
       </Fragment>
     </FeatureRow>
@@ -57,10 +58,11 @@ import simulatorsMenu from '../assets/screenshots/simulators-context-menu.png';
       <Fragment slot="media">
         <Screenshot
           light={simulatorsMenu}
+          dark={simulatorsMenuDark}
           width={640}
           widths={[640, 1280, 1920]}
           sizes="(min-width: 1180px) 640px, (min-width: 820px) 55vw, calc(100vw - 50px)"
-          alt="The simulators list, grouped by runtime, with a context menu open on a simulator."
+          alt="The simulators list, grouped by runtime, with a context menu open on the selected simulators."
         />
       </Fragment>
     </FeatureRow>

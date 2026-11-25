@@ -14,7 +14,7 @@ Convention:
 - [Reference sites](reference-sites.md) — atleast.app is the stack/CI/layout reference; month.bar gave hero order, ContentLayout, LaunchBanner, press kit and 404
 - [releases.json and the appcast](releases-appcast-contract.md) — Stewed’s release CI appends one entry per beta and stable build; the site derives /appcast.xml, /releases and the CTA; URLs are opaque
 - [Help URL contract](help-url-contract.md) — the app hard-codes 11 `/help` paths plus `#cant-delete`; check-links enforces them
-- [Stale app mockups](stale-app-mockups.md) — exported Stewed PNGs 01/03/09/10 show a removed “Don’t ask again”; designer re-rendered from .dc.html; delete sheet still says “5 simulators”
+- [Stale app mockups](stale-app-mockups.md) — old exported mockups are wrong; since 2026-11-24 the site uses real app captures (delete sheet cropped from the full window); 04-runtime-menu not used yet
 - [Go-live plan](go-live-plan.md) — both repos public, REPO_PUBLIC on, Pages + DNS, real release data replaces the sample, SUFeedURL check
 - [Toolchain pins](toolchain-pins.md) — exact npm pins, TypeScript 6 (not 7) for @astrojs/check, Makefile falls back to npm without mise, running lhci with Playwright Chromium
 - [Accessibility gotchas](a11y-gotchas.md) — underline links in running text (`link-underline` utility), no aria-label on <kbd>, 404 exempt from the SEO budget, focusable scroll regions, dark accent-text now #E05A4C
@@ -24,3 +24,4 @@ Convention:
 - [MDX inline component whitespace](mdx-inline-component-whitespace.md) — an inline Astro component in MDX prose leaks spaces before punctuation; render it as one expression on one line
 - [QA screenshots and checks](qa-screenshots.md) — scroll before full-page shots (lazy images), axe in dark mode via node_modules/axe-core, Lighthouse on non-listed pages
 - [System Blueprint designs](system-blueprint-designs.md) — issue #19 hybrid, render-only fonts, the tight 640/760 fold budget, how the build organises tokens/CSS, `@source not .agents`
+- [App assets](app-assets.md) — icons/screenshots come from brightdigit/Stewed `make web-assets`; rsync Marketing/Web/ into src/assets/app/ by hand, keep the script's names; press files published from there
