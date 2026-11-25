@@ -1,0 +1,24 @@
+---
+// The “(?) Opens from …” marker on help cards and articles the app links to
+// (WEBSITE.md §5.5, R9.6). `from` completes the sentence, e.g.
+//   <OpensFromBadge from="the delete confirmation" />  →  “Opens from the delete confirmation”
+export interface Props {
+  from: string;
+  class?: string;
+}
+
+const { from, class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex min-h-[26px] items-center gap-1.5 rounded-full bg-badge-bg px-2.5 text-[12.5px] font-semibold text-bp-link',
+    className,
+  ]}
+>
+  <span
+    aria-hidden="true"
+    class="inline-flex size-[15px] items-center justify-center rounded-full text-[10px] font-bold shadow-[inset_0_0_0_1px_currentColor]"
+  >?</span>
+  Opens from {from}
+</span>

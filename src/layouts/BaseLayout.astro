@@ -1,0 +1,41 @@
+---
+// Every regular page (WEBSITE.md §5.5): <html lang="en">, BaseHead, skip link,
+// Nav, an optional banner (LaunchBanner goes in the `banner` slot), <main id="content">
+// and Footer.
+//
+//   <BaseLayout title="Support" description="…">
+//     <Fragment slot="head"><Schema … /></Fragment>   extra <head> content (JSON-LD…)
+//     <LaunchBanner slot="banner" />                   under the nav
+//     …page…
+//   </BaseLayout>
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+export type Props = HeadProps;
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead {...props} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-screen flex-col bg-bg text-text">
+    <a
+      href="#content"
+      class="sr-only z-[60] rounded-lg bg-accent px-4 py-2 font-semibold text-white no-underline focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+    >
+      Skip to content
+    </a>
+    <Nav />
+    <slot name="banner" />
+    <main id="content" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

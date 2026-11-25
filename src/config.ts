@@ -1,0 +1,91 @@
+// Every site switch and constant (WEBSITE.md §4). Nothing else hard-codes these
+// values. Each entry says who changes it and when.
+//
+// scripts/check-links.js and scripts/check-deploy-ready.js read APP_HELP_URLS and
+// DOWNLOAD_HOSTS from this file's text, so keep both as plain literals.
+
+// The app's name. Change only if the app is renamed (maintainer).
+export const APP_NAME = 'Stewed';
+export const SITE_URL = 'https://stewed.app';
+export const APP_REPO_URL = 'https://github.com/brightdigit/Stewed';
+export const SITE_REPO_URL = 'https://github.com/brightdigit/stewed.app';
+
+// Flip to true at go-live, when brightdigit/Stewed is public (maintainer issue).
+// While false, every GitHub link (nav, footer, "Report an issue", "Suggest an edit",
+// "All releases on GitHub", per-release "On GitHub") is omitted, and open-source copy
+// reads "MIT licensed, source coming soon."
+export const REPO_PUBLIC: boolean = false;
+
+export const SUPPORT_EMAIL = 'support@stewed.app'; // also the press contact
+
+export const COMPANY_NAME = 'BrightDigit';
+export const COMPANY_LEGAL_NAME = 'BrightDigit, LLC';
+export const COMPANY_URL = 'https://brightdigit.com';
+export const COPYRIGHT_YEAR = '2026';
+export const MIN_MACOS = '27'; // display; appcast uses releases.json
+
+export const MIT_LICENSE_URL = 'https://opensource.org/license/mit';
+
+export const HOMEBREW = {
+  tap: 'brightdigit/homebrew-tap',
+  install: 'brew install --cask brightdigit/tap/stewed',
+  upgrade: 'brew upgrade --cask stewed',
+  uninstall: 'brew uninstall --cask stewed',
+} as const;
+
+// Where "Follow BrightDigit for news" points in the coming-soon state.
+export const NEWS_URL = COMPANY_URL;
+
+// Analytics are off. Turning them on is a one-line change here plus a privacy-page
+// update in the same PR (agent-notes). BaseHead renders the Plausible script only
+// when provider === 'plausible'.
+export const ANALYTICS: { provider: null | 'plausible'; domain: string } = {
+  provider: null,
+  domain: 'stewed.app',
+};
+
+// Hosts that serve the DMG/zip files. Undecided (WEBSITE.md §24). Every download URL
+// in releases.json must use one of these hostnames, so the privacy page always names
+// the real download host. Set at go-live. The deploy job refuses the sample host.
+export const DOWNLOAD_HOSTS: ReadonlyArray<{
+  name: string; // shown on the privacy page, e.g. "GitHub"
+  hostnames: string[]; // exact hostnames used in releases.json URLs
+  privacyUrl: string | null;
+}> = [
+  { name: 'Sample download host', hostnames: ['downloads.example.invalid'], privacyUrl: null },
+];
+
+// The app's hard-coded help URLs (§9.1). check-links fails if any is missing, and
+// they can't be allow-listed. Never remove one; rename only with a redirect page.
+export const APP_HELP_URLS = [
+  '/help',
+  '/help/deleting-runtimes',
+  '/help/simctl-errors',
+  '/help/icloud',
+  '/help/xcode',
+  '/help/release-data',
+  '/help/runtime-status',
+  '/help/runtime-status#cant-delete',
+  '/help/simulators',
+  '/help/install',
+  '/help/keyboard-shortcuts',
+  '/help/copy-and-export',
+] as const;
+
+// Primary navigation (Nav, §5.3). GitHub and the CTA pill are added by Nav itself.
+export const NAV_LINKS = [
+  { href: '/help', label: 'Help' },
+  { href: '/releases', label: 'Releases' },
+  { href: '/press', label: 'Press' },
+  { href: '/support', label: 'Support' },
+] as const;
+
+// Footer link row (§5.4). GitHub (REPO_PUBLIC only) and brightdigit.com are added by Footer.
+export const FOOTER_LINKS = [
+  { href: '/help', label: 'Help' },
+  { href: '/releases', label: 'Release Notes' },
+  { href: '/press', label: 'Press Kit' },
+  { href: '/support', label: 'Support' },
+  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms of Use' },
+] as const;

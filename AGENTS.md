@@ -28,7 +28,7 @@ For facts about the app itself, the source of truth is the app’s `docs/SPEC.md
 
 ## Commands
 
-Always go through `make` (or `mise exec -- npm …`). Don’t call `npm` directly; it may not be on `PATH`.
+Always go through `make` (or `mise exec -- npm …`). Don’t call `npm` directly; it may not be on `PATH`. The `Makefile` uses `mise exec -- npm` when `mise` is installed and falls back to the `npm` on `PATH` otherwise (agent containers often have Node but no mise).
 
 ```bash
 make install      # install dependencies (npm ci)
@@ -38,6 +38,7 @@ make preview      # serve dist/
 make test         # unit tests (vitest): releases schema, release state, appcast
 make check-links  # internal link check over dist/, plus the app's required help URLs (run after make build)
 make lighthouse   # Lighthouse CI against dist/
+make check-deploy # refuses sample release data / download hosts (CI runs it on main only)
 ```
 
 Before opening a PR: `make build`, `make check-links` and `make test` must pass.

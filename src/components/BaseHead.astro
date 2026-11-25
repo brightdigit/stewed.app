@@ -1,0 +1,73 @@
+---
+// <head> contents for every page (WEBSITE.md §17): title, description, canonical,
+// Open Graph / Twitter, theme-color, color-scheme and favicons. JSON-LD is added
+// per page (Schema.astro arrives with the home page) via BaseLayout's `head` slot.
+import { ANALYTICS, APP_NAME, SITE_URL } from '../config';
+import { canonicalUrl } from '../lib/paths';
+
+export interface Props {
+  /** Page name, rendered as “{title} · Stewed”. Omit on the home page. */
+  title?: string;
+  /** Meta description, ≤ 160 characters. */
+  description: string;
+  /** `article` for help articles; `website` otherwise. */
+  ogType?: 'website' | 'article';
+  /** Adds `noindex` (404, per-release notes pages). */
+  noindex?: boolean;
+  /** Absolute or root-relative OG image. Defaults to /og.png. */
+  image?: string;
+  /** Overrides the canonical path (defaults to the current URL's path). */
+  canonicalPath?: string;
+}
+
+const HOME_TITLE = `${APP_NAME}: safely delete old beta simulator runtimes`;
+
+const { title, description, ogType = 'website', noindex = false, image = '/og.png', canonicalPath } =
+  Astro.props;
+
+const fullTitle = title ? `${title} · ${APP_NAME}` : HOME_TITLE;
+const canonical = canonicalUrl(SITE_URL, canonicalPath ?? Astro.url.pathname);
+const imageUrl = new URL(image, SITE_URL).href;
+
+if (import.meta.env.DEV && description.length > 160) {
+  console.warn(`BaseHead: description for “${fullTitle}” is ${description.length} characters (max 160).`);
+}
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={APP_NAME} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${APP_NAME}: safely delete old beta simulator runtimes.`} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+{/* Off by default (agent-notes 2026-10-31). Turning it on needs a privacy-page update. */}
+{
+  ANALYTICS.provider === 'plausible' && (
+    <script is:inline defer data-domain={ANALYTICS.domain} src="https://plausible.io/js/script.js" />
+  )
+}

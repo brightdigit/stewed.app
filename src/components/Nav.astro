@@ -1,0 +1,153 @@
+---
+// Site header (WEBSITE.md §5.3): icon + name, Help / Releases / Press / Support,
+// GitHub (REPO_PUBLIC only), and a pill CTA that follows the release state (§7.3).
+// Sticky with a translucent blur. Below 820 px the links collapse into a
+// <details> menu, which needs no JavaScript.
+import { APP_NAME, APP_REPO_URL, NAV_LINKS, REPO_PUBLIC } from '../config';
+import { linkState } from '../lib/paths';
+import { getReleaseState } from '../lib/releases';
+
+const { state } = getReleaseState();
+const cta =
+  state === 'beta'
+    ? { label: 'Get the Beta', href: '/#download' }
+    : state === 'released'
+      ? { label: 'Download', href: '/#download' }
+      : null;
+
+const pathname = Astro.url.pathname;
+const links = NAV_LINKS.map((link) => {
+  const current = linkState(pathname, link.href);
+  const ariaCurrent: 'page' | 'true' | undefined =
+    current === 'page' ? 'page' : current === 'section' ? 'true' : undefined;
+  return { ...link, ariaCurrent };
+});
+const homeCurrent: 'page' | undefined = linkState(pathname, '/') === 'page' ? 'page' : undefined;
+
+const linkClass =
+  'text-sm text-text-2 no-underline transition-colors hover:text-text aria-[current]:font-semibold aria-[current]:text-text';
+const menuLinkClass =
+  'block rounded-lg px-3 py-3 text-base text-text-2 no-underline transition-colors hover:bg-bg-alt hover:text-text aria-[current]:font-semibold aria-[current]:text-text';
+---
+
+<header class="sticky top-0 z-50 border-b border-border-soft bg-nav-bg backdrop-blur-xl backdrop-saturate-[1.8]">
+  <nav aria-label="Main" class="relative mx-auto flex h-[52px] max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 min-[820px]:h-14">
+    <a
+      href="/"
+      aria-current={homeCurrent}
+      class="flex shrink-0 items-center gap-2.5 text-[19px] font-semibold tracking-[-0.02em] text-text no-underline hover:opacity-85"
+    >
+      <img
+        src="/app-icon-64.png"
+        alt=""
+        width="30"
+        height="30"
+        class="size-[30px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.18)]"
+        loading="eager"
+        decoding="async"
+      />
+      {APP_NAME}
+    </a>
+
+    <div class="flex min-w-0 items-center gap-2 min-[380px]:gap-3 min-[820px]:gap-[26px]">
+      <ul class="hidden items-center gap-[26px] min-[820px]:flex">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={link.ariaCurrent} class={linkClass}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          REPO_PUBLIC && (
+            <li>
+              <a href={APP_REPO_URL} class:list={[linkClass, 'inline-flex items-center gap-1.5']}>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="size-[15px]">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+                </svg>
+                GitHub
+              </a>
+            </li>
+          )
+        }
+      </ul>
+
+      {
+        cta && (
+          <a
+            href={cta.href}
+            class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-accent-hover"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-[15px]"
+            >
+              <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+            </svg>
+            {cta.label}
+          </a>
+        )
+      }
+
+      <details class="group min-[820px]:hidden">
+        <summary
+          aria-label="Menu"
+          class="-mr-2 flex size-11 list-none items-center justify-center rounded-full text-text transition-colors hover:bg-bg-alt [&::-webkit-details-marker]:hidden"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            class="size-[22px] group-open:hidden"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            class="hidden size-[22px] group-open:block"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </summary>
+        <div class="absolute inset-x-0 top-full border-b border-border-soft bg-bg shadow-lg shadow-black/10">
+          <ul class="mx-auto flex max-w-6xl flex-col px-2 py-2 sm:px-4">
+            {
+              links.map((link) => (
+                <li>
+                  <a href={link.href} aria-current={link.ariaCurrent} class={menuLinkClass}>
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+            {
+              REPO_PUBLIC && (
+                <li>
+                  <a href={APP_REPO_URL} class={menuLinkClass}>
+                    GitHub
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>

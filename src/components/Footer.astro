@@ -1,0 +1,84 @@
+---
+// Site footer (WEBSITE.md §5.4), centred after atleast.app's Footer.
+import BrightDigitLogo from './BrightDigitLogo.astro';
+import {
+  APP_NAME,
+  APP_REPO_URL,
+  COMPANY_NAME,
+  COMPANY_URL,
+  COPYRIGHT_YEAR,
+  FOOTER_LINKS,
+  REPO_PUBLIC,
+} from '../config';
+
+const linkClass = 'text-sm text-muted no-underline transition-colors hover:text-text';
+const companyHost = new URL(COMPANY_URL).host;
+---
+
+<footer class="border-t border-border-soft bg-bg py-12 text-center min-[820px]:pt-14 min-[820px]:pb-12">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <img
+      src="/app-icon-128.png"
+      alt={`${APP_NAME} app icon`}
+      width="48"
+      height="48"
+      class="mx-auto mb-[18px] size-12 drop-shadow-[0_2px_4px_rgb(0_0_0/0.18)]"
+      loading="lazy"
+      decoding="async"
+    />
+    <a
+      href={COMPANY_URL}
+      class="group mb-[26px] inline-flex items-center gap-2 text-sm text-muted italic no-underline transition-colors hover:text-text"
+    >
+      {APP_NAME} is developed by
+      <BrightDigitLogo class="h-[26px] w-auto text-text not-italic transition-colors duration-300 group-hover:text-[#f9ed32]" />
+    </a>
+    <nav aria-label="Footer" class="mb-[22px]">
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2.5">
+        {
+          FOOTER_LINKS.map((link) => (
+            <li>
+              <a href={link.href} class={linkClass}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          REPO_PUBLIC && (
+            <li>
+              <a href={APP_REPO_URL} class={linkClass}>
+                GitHub
+              </a>
+            </li>
+          )
+        }
+        <li>
+          <a href={COMPANY_URL} class={linkClass}>{companyHost}</a>
+        </li>
+      </ul>
+    </nav>
+    <p class="text-[13px] leading-relaxed text-muted">
+      © {COPYRIGHT_YEAR}
+      {COMPANY_NAME}.
+      {
+        REPO_PUBLIC ? (
+          <>
+            {APP_NAME} is free and open source under the{' '}
+            <a
+              href={`${APP_REPO_URL}/blob/main/LICENSE`}
+              class="text-muted underline decoration-border underline-offset-2 hover:text-text"
+            >
+              MIT License
+            </a>
+            .
+          </>
+        ) : (
+          <>{APP_NAME} is free. MIT licensed, source coming soon.</>
+        )
+      }
+      <br />
+      Xcode, macOS and iCloud are trademarks of Apple Inc. {APP_NAME} isn’t affiliated with or endorsed by Apple.
+    </p>
+  </div>
+</footer>

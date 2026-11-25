@@ -1,0 +1,9 @@
+---
+// STUB (issue #1). The support issue replaces this file (WEBSITE.md §13).
+import ContentLayout from '../layouts/ContentLayout.astro';
+import { SUPPORT_EMAIL } from '../config';
+---
+
+<ContentLayout title="Support" description="Answers to common questions about Stewed, and how to reach us." lede="Answers to common questions, and how to reach us.">
+  <p>This page is being written. Until then, see <a href="/help">Help</a> or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+</ContentLayout>

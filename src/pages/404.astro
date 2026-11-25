@@ -1,0 +1,22 @@
+---
+// STUB (issue #1). The 404 issue replaces this file (WEBSITE.md §16).
+// GitHub Pages serves dist/404.html for missing paths.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlueprintGrid from '../components/BlueprintGrid.astro';
+---
+
+<BaseLayout title="Page not found" description="We couldn’t find the page you’re looking for." noindex>
+  <section class="relative isolate overflow-hidden">
+    <BlueprintGrid fade="edges" />
+    <div class="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+      <h1 class="text-5xl">This page has been cleaned up.</h1>
+      <p class="mt-4 text-xl text-muted">
+        We couldn’t find the page you’re looking for. It may have moved, or the link may be out of date.
+      </p>
+      <p class="mt-8 flex flex-wrap justify-center gap-6">
+        <a href="/">Go to the home page</a>
+        <a href="/help">Browse Help</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

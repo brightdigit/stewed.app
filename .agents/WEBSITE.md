@@ -109,7 +109,7 @@ export default defineConfig({
 |---|---|---|
 | `make install` | `npm ci` (`SHARP_IGNORE_GLOBAL_LIBVIPS=1`) | |
 | `make dev` | `npm run dev` | |
-| `make build` | `npm run build` | `prebuild` generates favicons and the press-kit zip. The build fails on invalid `releases.json` or config |
+| `make build` | `npm run build` → `astro check && astro build` | `prebuild` generates favicons and the press-kit zip. The build fails on type errors and on invalid `releases.json` or config |
 | `make preview` | `npm run preview` | |
 | `make test` | `npm test` → `vitest run` | |
 | `make check-links` | `npm run check:links` | After `make build` |
@@ -787,7 +787,8 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 - Every control works by keyboard with a visible focus ring (`:focus-visible`, accent outline, never removed).
 - Status dots and badges always carry text. Beta/Stable badges aren’t colour-only.
 - Screenshots have alt text describing what’s shown; decorative images and the grid are `alt=""`/`aria-hidden`.
-- `<kbd>` glyph sequences have an accessible name, e.g. `<kbd aria-label="Option Command B">⌥⌘B</kbd>`.
+- `<kbd>` glyph sequences have an accessible name, e.g. “Option Command B” for ⌥⌘B. The `Kbd` component gives it as visually hidden text beside `aria-hidden` glyphs, because axe reports `aria-label` on a `<kbd>` (a generic element) as prohibited.
+- Links inside running text (`.prose`) are underlined, not colour-only (WCAG 1.4.1; axe `link-in-text-block`). The red link colour alone is 1.9:1 against body text.
 - Copy buttons announce “Copied” through a live region.
 - Respect `prefers-reduced-motion` (no transitions or smooth scrolling when set).
 - No layout breaks at 200% zoom or at 320 px width; no horizontal scroll at 390.
@@ -798,6 +799,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 - Budget, asserted in `lighthouserc.json` as errors: **Accessibility ≥ 0.95, Performance ≥ 0.9, SEO ≥ 0.9, Best Practices ≥ 0.9** (atleast.app’s thresholds), with atleast.app’s PWA/CSP audits turned off.
 - `collect.staticDistDir: "./dist"`, `numberOfRuns: 3`, `url` list: `/`, `/help`, `/help/deleting-runtimes`, `/releases`, `/privacy`, `/support`, `/press`, `/404.html`.
+- `/404.html` is exempt from the SEO budget (an `assertMatrix` entry): it’s `noindex` on purpose (§16), which fails Lighthouse’s `is-crawlable` audit.
 - Images: screenshots as WebP/AVIF via Astro `<Image>`/`<Picture>` with `width`/`height`, lazy below the fold; the hero screenshot `fetchpriority="high"`.
 - No web fonts; total JS per page under 10 KB.
 
@@ -815,7 +817,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 ### 20.2 Workflows *(non-normative; copy atleast.app’s)*
 
-- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false`. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `deploy` (main only): `actions/deploy-pages@v4`, environment `github-pages`.
+- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `deploy` (main only): `actions/deploy-pages@v4`, environment `github-pages`.
 - `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) and `push` to `main` and `v*`; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
 - No `lfs: true` unless LFS is adopted.
 
