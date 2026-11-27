@@ -58,9 +58,27 @@ jobs:
         with:
           path: './dist'
 
-  deploy:
+  # Stewed's release CI stages each build as a draft Release on this repo plus a
+  # releases.json PR. Merging that PR is what publishes the build, so publish the
+  # drafts it lists before the site (and the appcast) points at them (WEBSITE.md §21).
+  publish-releases:
     if: github.ref == 'refs/heads/main'
     needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Publish staged Releases
+        run: node scripts/publish-staged-releases.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, publish-releases]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

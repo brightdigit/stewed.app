@@ -51,25 +51,26 @@ lighthouserc.json
 public/CNAME                      stewed.app
 public/                           favicons, OG image, robots.txt, press assets
 scripts/check-links.js            internal link + required-URL check
+scripts/publish-staged-releases.js  deploy step: publishes the draft Releases releases.json lists
 scripts/generate-press-kit-zip.js prebuild: public/downloads/stewed-press-kit.zip
 src/config.ts                     every site switch and constant (see WEBSITE.md §4)
-src/data/releases.json            WRITTEN BY STEWED'S RELEASE CI (see below)
+src/data/releases.json            WRITTEN BY STEWED'S RELEASE CI, via staging PRs (see below)
 src/lib/releases.ts               schema, validation and release-state derivation (pure, tested)
 src/lib/appcast.ts                Sparkle appcast rendering (pure, tested)
 src/pages/appcast.xml.ts          /appcast.xml endpoint
 src/content/help/                 help articles (Markdown/MDX)
 src/content/legal/                privacy and terms
 src/components/, src/layouts/, src/styles/global.css
-.github/workflows/deploy.yml      build on every PR; deploy to Pages on push to main
+.github/workflows/deploy.yml      build on every PR; on push to main, publish staged Releases, then deploy to Pages
 .github/workflows/lighthouse.yml  Lighthouse on every PR
 ```
 
 ## `src/data/releases.json` is written by Stewed’s release CI
 
-- Stewed’s release job (a GitHub App) appends one entry per shipped build, **beta and stable**. It’s the only writer in normal operation.
+- Stewed’s release job (a GitHub App) **stages** every build, **beta and stable**: a draft Release on this repo plus a PR adding its entry. The maintainer’s merge publishes it, and the deploy publishes the draft first (`WEBSITE.md` §21). It’s the only writer in normal operation, and it never pushes to `main`.
 - Agents never hand-edit release entries, except the clearly fake sample data that ships before the first real release, and only inside an issue that asks for it.
 - Every page, the download CTA, `/releases` and `/appcast.xml` read this file. Never hard-code a version, build, date, download URL or file name anywhere else.
-- Download URLs are **opaque absolute `https` URLs**. Where the binaries are hosted isn’t decided. Never build download URLs from a GitHub pattern, and never assume GitHub Releases.
+- Download URLs are **opaque absolute `https` URLs**. The binaries are this repo’s GitHub Release assets, but the site never builds a URL from a pattern: it uses the URLs the entry gives.
 - Changing the schema is a breaking change for the app’s release job. Update `WEBSITE.md` and open an issue in brightdigit/Stewed in the same PR.
 
 ## Help URLs are an API
