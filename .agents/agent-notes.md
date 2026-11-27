@@ -18,9 +18,11 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-10-31: The site launches in the beta state. Keep the coming-soon state working, but never make it the default.
 - 2026-10-31: Agents open PRs and never merge them. One branch per issue (`<issue#>-<slug>`); stack dependent PRs on their parent issue’s branch; independent ones target `v0.26.1101`.
 - 2026-10-31: Never add Claude/agent GitHub workflows (`claude.yml`, `claude-code-review.yml`).
-- 2026-10-31: stewed.app is Stewed’s Sparkle appcast host. Stewed’s release CI writes only `src/data/releases.json`; the site generates `/appcast.xml`, `/releases` and the download CTA from it. Never hard-code a version, build or download URL elsewhere.
+- 2026-10-31: stewed.app is Stewed’s Sparkle appcast host. Stewed’s release CI writes only `src/data/releases.json` (through a staging PR since 2026-11-27); the site generates `/appcast.xml`, `/releases` and the download CTA from it. Never hard-code a version, build or download URL elsewhere.
 - 2026-10-31: Help URLs the app uses (WEBSITE.md §9.1) must never 404 and must keep their anchors. Rename only with a redirect page at the old path.
 - 2026-10-31: Never overclaim. Everything the site says about the app must be true of the app SPEC’s v1 scope (brightdigit/Stewed `docs/SPEC.md`).
-- 2026-10-31: DMG/zip hosting is undecided. Keep download URLs opaque in releases.json and never assume GitHub Releases.
 - 2026-11-02: Visual direction is the round-2 A1 System Blueprint hybrid per REVIEW.md: system fonts, blue only for hero / How Stewed decides / closing CTA, blur on nav only; no fake Xcode chrome or console (A2) and no glass bands (A3).
 - 2026-11-24: App icons, screenshots and press images are generated in brightdigit/Stewed (`make web-assets` → `Marketing/Web/`, modelled on MonthBar). Copy them by hand into `src/assets/app/` (as month.bar does); don’t add a sync script. Use the app script’s file names and folders unchanged, on the site and for press downloads; never rename them.
+- 2026-11-26: The DMG and zip are GitHub Release assets on this repo, one Release per build (pre-release for betas). Download URLs stay opaque in releases.json. (Supersedes 2026-10-31’s “hosting is undecided”.)
+- 2026-11-27: Stewed’s release CI stages builds (draft Release + a releases.json PR) and never pushes to `main`; the maintainer’s merge publishes. The CI release App is never a bypass actor on `main`’s ruleset.
+- 2026-11-27: This repo goes public, with Pages, for the first beta. brightdigit/Stewed stays private, so `REPO_PUBLIC` stays false.

@@ -47,8 +47,9 @@ The site launches in the **beta** state: betas exist and no stable release does 
 | Press email | The same address. There’s no `press@` |
 | Company | BrightDigit. Legal name **BrightDigit, LLC**, a Michigan company |
 | Copyright | © 2026 BrightDigit |
-| App repo | `https://github.com/brightdigit/Stewed` (private until go-live; links gated by `REPO_PUBLIC`, §4) |
-| Website repo | `https://github.com/brightdigit/stewed.app` (private until go-live) |
+| App repo | `https://github.com/brightdigit/Stewed` (stays private after go-live, for as long as possible; links gated by `REPO_PUBLIC`, §4) |
+| Website repo | `https://github.com/brightdigit/stewed.app`. Public, with Pages on, from the first beta (needed for Pages on GitHub’s Free plan, for downloads from its Releases and for the `main` ruleset in §21) |
+| Binaries | GitHub Release assets on **this repo**, one Release per build (pre-release for betas), staged as drafts by Stewed’s release CI (§21; decided 2026-11-26, app SPEC §10.1) |
 | Homebrew | Tap repo `brightdigit/homebrew-tap`. Install: `brew install --cask brightdigit/tap/stewed`. Stable releases only |
 | Appcast | `https://stewed.app/appcast.xml` |
 
@@ -364,9 +365,9 @@ The System Blueprint designs (2026-11-02) already follow 1–11 below; they’re
 ### 6.1 Requirements
 
 - **R6.1** `src/data/releases.json` is the single source for every version, build, date, download URL, size, signature and release note on the site, including `/appcast.xml`. Nothing else hard-codes them.
-- **R6.2** Stewed’s release CI writes it (§21). People and agents edit it only to replace sample data.
+- **R6.2** Stewed’s release CI writes it, through a staging PR that the maintainer merges (§21). People and agents edit it only to replace sample data.
 - **R6.3** The build **fails** on invalid data, with a message that names the entry and the field. An invalid push from CI must never produce a deployed site with a broken appcast. (A failed build leaves the previous Pages deployment live.)
-- **R6.4** Download URLs are opaque absolute `https` URLs. The site never builds them from a pattern, never parses a tag out of them, and never assumes GitHub Releases.
+- **R6.4** Download URLs are opaque absolute `https` URLs. The site never builds them from a pattern and never parses a tag out of them. The binaries are this repo’s GitHub Release assets (§2), but that’s the release job’s business: the site only reads the URLs it’s given.
 - **R6.5** The schema is versioned by this spec. Changing it is a breaking change for the app’s release job (§21.4).
 
 ### 6.2 Schema
@@ -872,14 +873,14 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 ### 20.1 Requirements
 
 - **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, and Lighthouse.
-- **R20.2** A push to `main` builds, checks and deploys to GitHub Pages. Nothing else deploys.
+- **R20.2** A push to `main` builds, checks, publishes the staged Releases that `releases.json` lists (§21, R21.3), and deploys to GitHub Pages. Nothing else deploys or publishes a Release.
 - **R20.3** The deploy refuses placeholder data (R4.2).
 - **R20.4** No Claude/agent workflows.
-- **R20.5** The workflows need no secrets except the optional `LHCI_GITHUB_APP_TOKEN`.
+- **R20.5** The workflows need no secrets except the optional `LHCI_GITHUB_APP_TOKEN`. Publishing staged Releases uses the workflow’s own `GITHUB_TOKEN` (`contents: write`, in that job only).
 
 ### 20.2 Workflows *(non-normative; copy atleast.app’s)*
 
-- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `deploy` (main only): `actions/deploy-pages@v4`, environment `github-pages`.
+- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v4`, environment `github-pages`.
 - `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) and `push` to `main` and `v*`; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
 - No `lfs: true` unless LFS is adopted.
 
@@ -903,22 +904,29 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 ## 21. Integration contract with Stewed’s release CI
 
+Revised 2026-11-27 with the app SPEC’s §10.1 rules 1, 2 and 6: Stewed’s release CI **stages** every build, and the maintainer’s merge here **publishes** it. Nothing reaches users without that merge. That’s the control, because brightdigit/Stewed stays private on GitHub’s Free plan, where its release secrets can’t be limited to its `main`.
+
 ### 21.1 Requirements
 
-- **R21.1** For **every** shipped build, beta and stable, Stewed’s release job adds one entry to `src/data/releases.json` on `main` of brightdigit/stewed.app. This replaces two steps of the app SPEC §10.2 for this site: step 7 (“Update the appcast”) and step 9 (“Update the website download link”, which becomes both channels). The Homebrew cask (step 8) stays stable-only.
-- **R21.2** It writes only that file. The site derives the appcast, `/releases` and the CTA from it; the homepage CTA follows the derived state (§7), so a beta never replaces a stable download button.
-- **R21.3** It writes an entry only after the DMG and zip are published and downloadable at the URLs it writes, because the appcast goes live as soon as Pages deploys.
-- **R21.4** Idempotent per `build`: re-running for a build (app SPEC case C, `republish_tag`) replaces that build’s entry and never removes or changes others.
-- **R21.5** The entry passes §6.2 validation. If it doesn’t, the site build fails and the previous deployment stays live; the release job should treat a failed site deploy as a failed publish step.
-- **R21.6** Download URLs are whatever the release job published (opaque `https` URLs on a host in `DOWNLOAD_HOSTS`). The binary host is undecided (§24).
-- **R21.7** Schema changes are coordinated: a PR here that changes §6.2 links an issue in brightdigit/Stewed, and vice versa.
+- **R21.1** For **every** build, beta and stable, Stewed’s release job **stages** it here:
+  - a **draft** GitHub Release on this repo, tagged with the build’s tag (`vX.Y.Z-beta.N` or `vX.Y.Z`, a pre-release for betas), with the DMG and zip attached;
+  - a **staging PR** against `main` that adds the build’s entry to `src/data/releases.json`. The PR body names the version, build, channel, the Stewed commit and the release workflow run.
+  The Homebrew cask is stable-only and gets its own PR on `brightdigit/homebrew-tap`.
+- **R21.2** The staging PR changes only `src/data/releases.json`. The site derives the appcast, `/releases` and the CTA from it; the homepage CTA follows the derived state (§7), so a beta never replaces a stable download button.
+- **R21.3** **The maintainer publishes a build by merging its staging PR.** The deploy on `main` then publishes every draft Release that `releases.json` lists, and only then deploys Pages (§20). The appcast therefore never points at a draft’s assets, and an entry with no Release fails the deploy, leaving the previous site live. Download URLs in the entry are the Release’s final asset URLs (`https://github.com/brightdigit/stewed.app/releases/download/{tag}/{file}`), which work once the draft is published.
+- **R21.4** `main` has a **ruleset**: changes go through a PR, the site build is a required check, and there are **no bypass actors**. In particular, the CI release GitHub App can open PRs and create draft Releases but can’t push to `main`, so neither the release job nor anything holding its credentials can publish.
+- **R21.5** Idempotent per `build`: re-running for a build (app SPEC case C, `republish_tag`) reuses its draft Release and updates its open staging PR, and never removes or changes other entries.
+- **R21.6** The entry passes §6.2 validation in the staging PR’s own checks, before anyone merges it.
+- **R21.7** Several builds can be staged at once (for example two merges into Stewed’s `main` before a review). Merge the newest and close the others. A closed staging PR leaves its draft Release unpublished; delete the draft by hand. Its build number is never reused (app SPEC §10.1 rule 3).
+- **R21.8** Schema changes are coordinated: a PR here that changes §6.2 links an issue in brightdigit/Stewed, and vice versa.
 
 ### 21.2 Mechanism *(non-normative)*
 
-- Identity: the same **CI release GitHub App** the app SPEC uses for its other pushes, installed on brightdigit/stewed.app with `contents: write` (and as a bypass actor if `main` has rules). Never a PAT.
-- Steps: check out `main` of brightdigit/stewed.app; read `releases.json`; drop any entry with the same `build`; insert the new entry; write it back sorted by `build` descending, 2-space indent, trailing newline; if the file still says `"sample": true`, set it to `false` and remove sample entries (first real release); commit as “Release {tag} (build {build})”; push to `main`. Optionally run `make install test build` first.
-- The push triggers `deploy.yml`, which publishes `/appcast.xml` within a few minutes.
-- `zip.edSignature` and `zip.length` come from Sparkle’s `sign_update` output for the exact zip uploaded; `minimumSystemVersion` from the built app’s `LSMinimumSystemVersion`; `notes` from the release’s notes (e.g. the GitHub Release body or `fastlane` changelog).
+- Identity: the **CI release GitHub App**, installed here with `contents: write` and `pull_requests: write`. Never a bypass actor on `main`. Never a PAT.
+- Draft Release: create it (or reuse the existing draft for the tag), upload `Stewed-{version}.dmg` and `Stewed-{version}.zip`, and mark betas as pre-releases. The tag is created when the Release is published, on `main`’s head at that moment; it’s only a label here, and the source tag is Stewed’s.
+- Staging PR: branch `release/{tag}` from `main`; read `releases.json`; drop any entry with the same `build`; insert the new entry; write it back sorted by `build` descending, 2-space indent, trailing newline; if the file still says `"sample": true`, set it to `false` and remove sample entries (first real release); commit as “Release {tag} (build {build})”; open or update the PR titled the same.
+- `zip.edSignature` and `zip.length` come from Sparkle’s `sign_update` output for the exact zip uploaded; `minimumSystemVersion` from the built app’s `LSMinimumSystemVersion`; `notes` from the app’s What to Test (betas) or What’s New (stables).
+- After the merge, `deploy.yml` runs `scripts/publish-staged-releases.js`, then deploys. The maintainer can download the draft’s DMG before merging to try the build.
 
 ### 21.3 The app side
 
@@ -962,7 +970,7 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 - Localisation (English only).
 - SEO article collections or a blog.
 - Email capture, newsletters, forms, accounts or any backend.
-- Hosting the binaries on this site (unless chosen in §24).
+- Hosting the binaries on the Pages site itself. They’re Release assets on this repo (§2), not files in `dist/`.
 - Sparkle delta updates, critical updates, phased rollouts or informational updates.
 - A Mac App Store badge (Stewed isn’t on the App Store).
 - A theme toggle (system appearance only).
@@ -972,18 +980,14 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 
 ## 24. Open questions
 
-Resolved since the design README: Homebrew tap (`brightdigit/homebrew-tap`, `brightdigit/tap/stewed`); appcast host (this site); emails (`support@stewed.app` only, no `press@`); analytics (none); Sparkle system profiling (off); terms (plain-language, BrightDigit, LLC, Michigan; reviewed in the PR); help search (dropped in v1).
+Resolved since the design README: binary host (GitHub Release assets on this repo, 2026-11-26); Homebrew tap (`brightdigit/homebrew-tap`, `brightdigit/tap/stewed`); appcast host (this site); emails (`support@stewed.app` only, no `press@`); analytics (none); Sparkle system profiling (off); terms (plain-language, BrightDigit, LLC, Michigan; reviewed in the PR); help search (dropped in v1).
 
 Still open. None of them blocks the build; the site’s design doesn’t depend on the answers:
 
-1. **Where the DMG/zip binaries are hosted.** Options and trade-offs:
-   - *GitHub Release assets on brightdigit/Stewed*: free, already part of the release flow, but needs brightdigit/Stewed public, and downloads redirect to `objects.githubusercontent.com` / `release-assets.githubusercontent.com` (both hostnames would need listing in `DOWNLOAD_HOSTS`).
-   - *This website repo (GitHub Pages)*: same origin as the appcast, but every build bloats the site repo; Git LFS files aren’t served by Pages, so binaries must be plain files under GitHub’s 100 MB file limit and the 1 GB Pages size guidance.
-   - *A CDN or object storage* (S3/R2/Bunny…): clean URLs and no repo bloat, but a new account, cost and credentials in the release job.
-   The site only needs the answer for `DOWNLOAD_HOSTS` and the privacy page.
+1. **`DOWNLOAD_HOSTS` for GitHub Release assets** (#25). The host is decided (§2). Release download URLs are on `github.com` and redirect to `release-assets.githubusercontent.com` (older assets used `objects.githubusercontent.com`); list the hostnames the entries use, with GitHub’s privacy statement. This lands with the first real release, because the sample data still uses the sample host.
 2. **Delete-sheet simulator count.** The site now uses an N = 0 re-render with the checkbox hidden (§5.6.10). The app’s own mockup source and SPEC §4.2’s success message still need the fix (issue in brightdigit/Stewed); re-render from the fixed source when it lands. Also wanted from the real-assets issue: a `simulators-dark` screenshot (the Simulators image is light in dark mode).
 3. **Coming-soon CTA destination.** “Follow BrightDigit for news” → brightdigit.com. A newsletter, Mastodon or the GitHub repo might be better. Rarely matters, since the site launches in beta.
 4. **Trademark note.** Is a “Stewed and the Stewed icon are trademarks of BrightDigit” line wanted in the footer, or only in the terms?
-5. **Release-notes source in the release job.** Where the Markdown in `notes` comes from (GitHub Release body, a changelog file, or the PR description). The site only needs non-empty Markdown.
+5. ~~Release-notes source~~ Resolved: What to Test for betas, What’s New for stables (§21.2).
 6. **Feed length.** The appcast lists every release. If it grows large, should it keep only the newest N per channel? (It must always keep the newest of each channel.)
 7. **`/help/install` in the app.** The app has no button for it yet. Should Settings ▸ Include beta updates or the About window link to it?
