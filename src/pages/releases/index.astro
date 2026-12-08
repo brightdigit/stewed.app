@@ -9,7 +9,7 @@ import PageHeaderBand from '../../components/PageHeaderBand.astro';
 import ReleaseArticle from '../../components/ReleaseArticle.astro';
 import ReleaseFilter from '../../components/ReleaseFilter.astro';
 import ReleaseSidebar from '../../components/ReleaseSidebar.astro';
-import { APP_REPO_URL, REPO_PUBLIC } from '../../config';
+import { RELEASES_REPO_URL, REPO_PUBLIC } from '../../config';
 import { isLatestRelease } from '../../lib/release-notes';
 import { deriveReleaseState, getReleases } from '../../lib/releases';
 
@@ -25,7 +25,7 @@ const lede = 'What’s new in each version of Stewed. Stable releases go to ever
       (releases.length > 0 || REPO_PUBLIC) && (
         <div class="releases-tools">
           {releases.length > 0 && <ReleaseFilter />}
-          {REPO_PUBLIC && <a href={`${APP_REPO_URL}/releases`}>All releases on GitHub</a>}
+          {REPO_PUBLIC && <a href={`${RELEASES_REPO_URL}/releases`}>All releases on GitHub</a>}
         </div>
       )
     }
@@ -53,7 +53,7 @@ const lede = 'What’s new in each version of Stewed. Stable releases go to ever
           REPO_PUBLIC && (
             <p class="releases-older">
               Older releases are on{' '}
-              <a href={`${APP_REPO_URL}/releases`} class="link-underline">
+              <a href={`${RELEASES_REPO_URL}/releases`} class="link-underline">
                 GitHub
               </a>
               .

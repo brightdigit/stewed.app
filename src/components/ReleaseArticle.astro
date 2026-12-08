@@ -10,7 +10,7 @@
 import ReleaseBadge from './ReleaseBadge.astro';
 import ReleaseIcon from './ReleaseIcon.astro';
 import ReleaseNotesBody from './ReleaseNotesBody.astro';
-import { ANALYTICS, APP_REPO_URL, REPO_PUBLIC } from '../config';
+import { ANALYTICS, RELEASES_REPO_URL, REPO_PUBLIC } from '../config';
 import { downloadEventClasses } from '../lib/analytics';
 import { formatMegabytes, formatReleaseDate } from '../lib/release-notes';
 import { releaseTitle, releaseVersionLabel, type Release } from '../lib/releases';
@@ -23,7 +23,7 @@ export interface Props {
 const { release, latest } = Astro.props;
 const title = releaseTitle(release);
 // The GitHub release page (never a download URL), shown only when REPO_PUBLIC (§14.1).
-const githubUrl = `${APP_REPO_URL}/releases/tag/${encodeURIComponent(release.tag)}`;
+const githubUrl = `${RELEASES_REPO_URL}/releases/tag/${encodeURIComponent(release.tag)}`;
 const stable = release.channel === 'stable';
 const eventProps = { location: 'releases', channel: release.channel, version: releaseVersionLabel(release) } as const;
 const dmgClasses = downloadEventClasses(ANALYTICS, { ...eventProps, file: 'dmg' });

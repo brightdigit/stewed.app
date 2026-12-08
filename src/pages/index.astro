@@ -13,13 +13,13 @@ import HomeOpenSource from '../components/HomeOpenSource.astro';
 import HomeClosing from '../components/HomeClosing.astro';
 import {
   APP_NAME,
-  APP_REPO_URL,
   BETA_SIGNUP,
   COMPANY_NAME,
   COMPANY_URL,
   HOMEBREW,
   MIN_MACOS,
   MIT_LICENSE_URL,
+  RELEASES_REPO_URL,
   REPO_PUBLIC,
   SITE_URL,
 } from '../config';
@@ -29,7 +29,7 @@ import { getReleaseState } from '../lib/releases';
 const release = getReleaseState();
 const cta = downloadCta(release, {
   repoPublic: REPO_PUBLIC,
-  appRepoUrl: APP_REPO_URL,
+  releasesRepoUrl: RELEASES_REPO_URL,
   homebrewInstall: HOMEBREW.install,
   minMacos: MIN_MACOS,
   betaSignup: BETA_SIGNUP,
