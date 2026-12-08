@@ -9,6 +9,8 @@
 //   The app hard-codes these, so they can never be allow-listed.
 // - Once src/pages/appcast.xml.ts exists, checks dist/appcast.xml exists and
 //   every /releases/<tag>/ page it links to exists.
+// - Once src/pages/llms.txt.ts (or public/llms.txt) exists, checks dist/llms.txt
+//   exists and every internal link (with fragment) in it resolves in dist/.
 // - Checks every REQUIRED_FILES build output exists in dist/ (press-kit zip).
 // - scripts/check-links.allow lists temporary exceptions (one path per line; a
 //   trailing `*` makes it a prefix, e.g. /releases/v*).
@@ -22,8 +24,10 @@ import {
   allowMatcher,
   fragmentOf,
   idsIn,
+  internalPathOf,
   linkKind,
   linksIn,
+  markdownLinksIn,
   normalizePath,
   readStringArray,
 } from './lib/site-checks.js';
@@ -160,6 +164,29 @@ if (existsSync(join(ROOT, 'src', 'pages', 'appcast.xml.ts'))) {
       if (isAllowed(path)) continue;
       const problem = problemWith(normalizePath(path), null);
       if (problem) failures.push(`${url} — ${problem} (linked from /appcast.xml)`);
+    }
+  }
+}
+
+// 4. /llms.txt and every internal link (including fragments) inside it.
+if (existsSync(join(ROOT, 'src', 'pages', 'llms.txt.ts')) || existsSync(join(ROOT, 'public', 'llms.txt'))) {
+  const llms = join(DIST, 'llms.txt');
+  if (!existsSync(llms)) {
+    failures.push('/llms.txt — not in dist/ (llms.txt source exists)');
+  } else {
+    const markdown = readFileSync(llms, 'utf8');
+    let checked = 0;
+    for (const url of markdownLinksIn(markdown)) {
+      const path = internalPathOf(url, SITE_URL);
+      if (path === null) continue;
+      checked += 1;
+      const normalized = normalizePath(path);
+      if (isAllowed(normalized)) continue;
+      const problem = problemWith(normalized, fragmentOf(path));
+      if (problem) failures.push(`${url} — ${problem} (linked from /llms.txt)`);
+    }
+    if (checked === 0) {
+      failures.push('/llms.txt — contains no internal links');
     }
   }
 }

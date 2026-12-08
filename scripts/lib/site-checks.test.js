@@ -5,8 +5,10 @@ import {
   deployProblems,
   fragmentOf,
   idsIn,
+  internalPathOf,
   linkKind,
   linksIn,
+  markdownLinksIn,
   normalizePath,
   readStringArray,
 } from './site-checks.js';
@@ -110,5 +112,42 @@ describe('allowMatcher', () => {
     expect(allowed('/releases/v1.0.0-beta.2/')).toBe(true);
     expect(allowed('/releases')).toBe(false);
     expect(allowed('/releases/')).toBe(false);
+  });
+});
+
+describe('markdownLinksIn', () => {
+  it('extracts inline link URLs and skips images', () => {
+    const md = [
+      '- [Home](https://stewed.app/): Overview.',
+      '- [Can’t delete](https://stewed.app/help/runtime-status/#cant-delete): Bundled.',
+      '- [Appcast](<https://stewed.app/appcast.xml> "Feed")',
+      '![Logo](https://stewed.app/og.png)',
+      '- [BrightDigit](https://brightdigit.com): Developer.',
+    ].join('\n');
+    expect(markdownLinksIn(md)).toEqual([
+      'https://stewed.app/',
+      'https://stewed.app/help/runtime-status/#cant-delete',
+      'https://stewed.app/appcast.xml',
+      'https://brightdigit.com',
+    ]);
+  });
+});
+
+describe('internalPathOf', () => {
+  it('converts same-origin URLs and root-relative paths to internal paths', () => {
+    expect(internalPathOf('https://stewed.app', 'https://stewed.app')).toBe('/');
+    expect(internalPathOf('https://stewed.app/', 'https://stewed.app')).toBe('/');
+    expect(internalPathOf('https://stewed.app/help/icloud/', 'https://stewed.app/')).toBe('/help/icloud/');
+    expect(internalPathOf('https://stewed.app/help/runtime-status/#cant-delete', 'https://stewed.app')).toBe(
+      '/help/runtime-status/#cant-delete',
+    );
+    expect(internalPathOf('https://stewed.app#download', 'https://stewed.app')).toBe('/#download');
+    expect(internalPathOf('/appcast.xml', 'https://stewed.app')).toBe('/appcast.xml');
+  });
+
+  it('ignores external URLs and prefix-spoofed hosts', () => {
+    expect(internalPathOf('https://stewed.app.example/help', 'https://stewed.app')).toBeNull();
+    expect(internalPathOf('https://brightdigit.com', 'https://stewed.app')).toBeNull();
+    expect(internalPathOf('mailto:support@stewed.app', 'https://stewed.app')).toBeNull();
   });
 });

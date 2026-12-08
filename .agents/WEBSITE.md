@@ -132,6 +132,7 @@ src/config.ts
 src/data/releases.json
 src/lib/releases.ts  src/lib/releases.test.ts
 src/lib/appcast.ts   src/lib/appcast.test.ts
+src/lib/llms.ts      src/lib/llms.test.ts
 src/content.config.ts
 src/content/help/*.md(x)  src/content/legal/{privacy,terms}.md(x)
 src/layouts/BaseLayout.astro  ContentLayout.astro  HelpLayout.astro  NotesLayout.astro
@@ -141,7 +142,7 @@ src/components/  Nav, Footer, BaseHead, Schema, LaunchBanner, DownloadCta, Comma
                  AppIcon, Glyph, TopicCard, Screenshot
 src/assets/app/ (hand copy of brightdigit/Stewed Marketing/Web/: app-icon/, screenshots/{light,dark}-mode/)  src/assets/hero-drawing.svg  src/assets/og-image.png
 src/pages/index.astro  help/index.astro  help/[slug].astro  releases/index.astro  releases/[tag].astro
-          appcast.xml.ts  privacy.astro  terms.astro  support.astro  press.astro  404.astro
+          appcast.xml.ts  llms.txt.ts  privacy.astro  terms.astro  support.astro  press.astro  404.astro
 src/styles/global.css
 ```
 
@@ -816,6 +817,7 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 - `BaseHead`: `<title>` as “{Page} · Stewed” (home: “Stewed: safely delete old beta simulator runtimes”), meta description (≤ 160 chars), canonical URL (`SITE_URL` + path in the trailing-slash form Pages serves, e.g. `/help/icloud/`), `theme-color` for light and dark, favicon set and `apple-touch-icon` (from the real Icon Composer exports), `color-scheme` meta.
 - **Open Graph / Twitter:** `og:type` website (article for help), `og:title`, `og:description`, `og:url`, `og:image` `https://stewed.app/og.png` (1200 × 630, from `.agents/designs/assets/og-image.png`; it shows no version, so it never goes stale), `og:site_name` Stewed, `twitter:card` `summary_large_image`.
 - **Sitemap:** `@astrojs/sitemap`, excluding `/releases/v*` and 404. `public/robots.txt`: allow all, `Sitemap: https://stewed.app/sitemap-index.xml`.
+- **`/llms.txt`:** static endpoint (`src/pages/llms.txt.ts`, pure renderer in `src/lib/llms.ts`) giving LLM tools a plain-text Markdown summary of Stewed and categorized links to the home page, help index, all help articles, releases, support, press, privacy, terms and `/appcast.xml`. Generated at build time from `src/config.ts`, `deriveReleaseState()`, and the `help` and `legal` content collections so versions, state, `REPO_PUBLIC` gating and URLs never drift.
 - **JSON-LD** on the home page (`Schema.astro`):
 
 ```json
@@ -892,6 +894,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 - Also checks fragments on internal links (`/help/runtime-status#cant-delete` needs an element with that `id`).
 - Also checks that every path in `APP_HELP_URLS` resolves, with its fragment (§9.1). (Read the list from `src/config.ts` with a regex, or keep a mirrored `scripts/app-help-urls.json` and a unit test that the two match.)
 - Checks that `dist/appcast.xml` exists and every `/releases/{tag}` it links to exists.
+- Checks that `dist/llms.txt` exists and every internal link (and fragment) in it resolves in `dist/`.
 - `scripts/check-links.allow` for temporary exceptions (one per line). The app help URLs can never be allow-listed.
 
 `scripts/check-deploy-ready.js` fails if `releases.json` has `"sample": true` or `DOWNLOAD_HOSTS` contains `downloads.example.invalid`.

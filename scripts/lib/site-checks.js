@@ -130,3 +130,30 @@ export function allowMatcher(entries) {
     return exact.has(normalized) || prefixes.some((prefix) => normalized.startsWith(prefix));
   };
 }
+
+/**
+ * Every Markdown inline link destination `[label](url)` in a text document
+ * (excluding images `![alt](url)`).
+ */
+export function markdownLinksIn(text) {
+  const out = [];
+  const LINK = /(?<!!)\[[^\]]*\]\(\s*<?([^>\s)]+)>?(?:\s+["'][^"']*["'])?\s*\)/g;
+  let match;
+  while ((match = LINK.exec(text)) !== null) {
+    out.push(match[1].trim());
+  }
+  return out;
+}
+
+/**
+ * If `url` targets `siteUrl` (exact origin) or is a root-relative internal path,
+ * return its root-relative path (preserving any query/fragment); otherwise null.
+ */
+export function internalPathOf(url, siteUrl) {
+  const origin = siteUrl.replace(/\/+$/, '');
+  if (url === origin) return '/';
+  if (url.startsWith(`${origin}/`)) return url.slice(origin.length);
+  if (url.startsWith(`${origin}#`) || url.startsWith(`${origin}?`)) return `/${url.slice(origin.length)}`;
+  if (linkKind(url) === 'internal') return url;
+  return null;
+}
