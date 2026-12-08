@@ -3,8 +3,8 @@ title: "Managing simulators"
 description: "Boot, shut down, erase and delete simulators, and clean up ones whose runtime is gone."
 topic: simulators
 order: 1
-opensFrom: "the Simulators screen"
-updated: 2026-11-01
+opensFrom: "the Simulators info bar, inspector and confirmation sheets"
+updated: 2026-12-08
 related: [deleting-runtimes, keyboard-shortcuts]
 ---
 
@@ -47,13 +47,13 @@ The shortcuts for Show Data in Finder, Copy UDIDs and Delete are on the Runtime 
 
 Boot acts on the selected simulators that are shut down, and Shut Down on the ones that are booted. Erase Contents… works when every selected simulator is shut down.
 
-**Erase Contents…** and **Delete N Simulators…** always ask first. **Cancel** is the default button, so Return and Esc cancel.
+**Erase Contents…** and **Delete N Simulators…** always open a confirmation sheet with a Help (?) button. **Cancel** is the default button, so Return and Esc cancel. The destructive button has no keyboard shortcut — click it, or press Tab to move to it and press Space.
 
 ## Unavailable simulators
 
 A simulator is unavailable when its runtime isn’t installed, for example after you delete the runtime and keep its simulators. It can’t boot.
 
-When there are any, the info bar counts them and offers **Delete Unavailable…**. It asks first, then deletes exactly the simulators it listed.
+When there are any, the info bar counts them and offers **Delete Unavailable…** alongside a Help (?) button. It opens a confirmation sheet (with **Cancel** as the default and a Help (?) button), then deletes exactly the simulators it listed.
 
 ## The inspector
 
