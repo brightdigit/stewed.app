@@ -11,10 +11,16 @@ export default defineConfig({
   site: 'https://stewed.app',
   // Directory output: /help/icloud is dist/help/icloud/index.html. GitHub Pages answers
   // /help/icloud with a 301 to /help/icloud/, so the app's slash-less URLs keep working.
-  build: { format: 'directory' },
+  // Keep stylesheets external (`inlineStylesheets: 'never'`) so MDX-imported component
+  // CSS loads via `'self'` rather than unhashed inline `<style>` blocks under CSP.
+  build: { format: 'directory', inlineStylesheets: 'never' },
   // Astro 7 defaults compressHTML to 'jsx', which strips whitespace between inline
   // elements in prose. `true` keeps the whitespace-safe minification (as atleast.app).
   compressHTML: true,
+  // Emit a <meta http-equiv="content-security-policy"> tag with per-page SHA-256
+  // hashes for Astro's inlined scripts and styles (directives are registered in
+  // BaseHead.astro via src/lib/csp.ts).
+  security: { csp: true },
   integrations: [
     mdx(),
     sitemap({
