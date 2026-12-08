@@ -1,0 +1,50 @@
+---
+title: "Can’t Read from simctl"
+description: "Why Stewed couldn’t read your runtimes on launch, what each button does, and how to fix it."
+topic: troubleshooting
+order: 3
+opensFrom: "the Can’t Read from simctl screen"
+updated: 2026-12-08
+related: [simctl-errors, xcode, /support]
+---
+
+import Kbd from '../../components/Kbd.astro';
+import HelpInShort from '../../components/help/HelpInShort.astro';
+
+<HelpInShort>
+
+- Stewed shows this screen when its very first `simctl` read fails. A later failed re-read keeps the last lists instead.
+- Click **Show Activity** to open <span class="menu-path">Window ▸ Activity</span> <Kbd keys="⌥⌘0" /> and see the exact command, exit code and standard error.
+- Open Xcode once to finish installing its components, check your active Xcode, or wait a moment after a restart and click **Retry**.
+
+</HelpInShort>
+
+## What it means
+
+Stewed reads your runtimes and simulators by running `xcrun simctl runtime list -j` and `simctl list -j` from the active Xcode.
+
+You see **Can’t Read from simctl** when that very first read fails and Stewed has no lists to show yet. If a later re-read fails after Stewed has already loaded your lists, it keeps the last lists and doesn’t show this screen.
+
+This is separate from a delete failure, which shows an alert naming the runtime that couldn’t be deleted. [When a delete fails](/help/simctl-errors)
+
+## The buttons
+
+From leading to trailing, the screen has five buttons:
+
+- **Help (?)** opens this page.
+- **Show Activity** opens <span class="menu-path">Window ▸ Activity</span> <Kbd keys="⌥⌘0" /> at the failed read, where the exact command, exit code and standard error are shown and can be copied.
+- **Choose Xcode…** opens <span class="menu-path">Settings ▸ Xcode</span> so you can pick another installed copy of Xcode.
+- **Open Xcode** opens the active Xcode.
+- **Retry** is the default button (<Kbd keys={['Return']} />). It reads your runtimes and simulators again.
+
+## Common fixes
+
+The exact error comes from `simctl` and depends on what’s happening with Xcode on your Mac. Three things clear up most first-read failures:
+
+- **Open Xcode once and let it finish installing its components.** Click **Open Xcode** (or open Xcode yourself), let it finish setup, and check <span class="menu-path">Xcode ▸ Settings ▸ Components</span>. On a fresh Mac, `simctl` can fail if “Installing System Components” never ran.
+- **Point `xcode-select` at a full Xcode, not the Command Line Tools.** Or click **Choose Xcode…** to pick a full Xcode in <span class="menu-path">Settings ▸ Xcode</span>. [Xcode and the Command Line Tools](/help/xcode)
+- **Wait and click Retry after a restart.** Right after restarting your Mac, a cold `simctl` can take over a minute to respond. Give it a moment and press <Kbd keys={['Return']} /> or click **Retry**.
+
+## Getting help
+
+If Stewed still can’t read from `simctl`, click **Show Activity** (or choose <span class="menu-path">Window ▸ Activity</span> <Kbd keys="⌥⌘0" />), select the failed entry, and press <Kbd keys="⌘C" /> to copy it. Include the copied entry in a bug report via [Support](/support), along with your macOS, Xcode and Stewed versions.

@@ -64,6 +64,7 @@ export const DOWNLOAD_HOSTS: ReadonlyArray<{
 export const APP_HELP_URLS = [
   '/help',
   '/help/deleting-runtimes',
+  '/help/simctl',
   '/help/simctl-errors',
   '/help/icloud',
   '/help/xcode',
