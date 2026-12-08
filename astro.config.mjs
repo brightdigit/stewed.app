@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
+// @ts-expect-error astro-agentation ships JS without .d.ts declarations
+import agentation from 'astro-agentation';
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,6 +21,7 @@ export default defineConfig({
       // Machine-readable and per-release notes pages aren't for search.
       filter: (page) => !page.includes('/releases/v') && !/\/404\/?$/.test(page),
     }),
+    agentation(),
   ],
   vite: { plugins: [tailwindcss()] },
 });

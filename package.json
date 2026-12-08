@@ -34,6 +34,7 @@
     "@astrojs/check": "0.9.12",
     "@lhci/cli": "0.16.1",
     "archiver": "8.0.0",
+    "astro-agentation": "github:gautierlp/astro-agentation",
     "fast-xml-parser": "5.12.1",
     "sharp": "0.35.5",
     "typescript": "6.0.3",
