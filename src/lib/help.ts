@@ -128,6 +128,7 @@ export const HELP_CARD_GLYPHS: Readonly<Record<string, GlyphName>> = {
   '/help/deleting-runtimes': 'trash',
   '/help/runtime-status#cant-delete': 'lock',
   '/help/simulators': 'phone',
+  '/help/simctl': 'alert',
   '/help/simctl-errors': 'warning',
   '/help/release-data': 'cloudOff',
   '/help/keyboard-shortcuts': 'keyboard',

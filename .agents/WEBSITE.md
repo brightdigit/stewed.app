@@ -238,7 +238,7 @@ export const DOWNLOAD_HOSTS: ReadonlyArray<{
 
 // The app's hard-coded help URLs (§9.1). check-links fails if any is missing.
 export const APP_HELP_URLS = [
-  '/help', '/help/deleting-runtimes', '/help/simctl-errors', '/help/icloud', '/help/xcode',
+  '/help', '/help/deleting-runtimes', '/help/simctl', '/help/simctl-errors', '/help/icloud', '/help/xcode',
   '/help/release-data', '/help/runtime-status', '/help/runtime-status#cant-delete',
   '/help/simulators', '/help/install', '/help/keyboard-shortcuts', '/help/copy-and-export',
 ] as const;
@@ -611,6 +611,7 @@ The app links to these paths. They are an API: **they must exist, keep their anc
 |---|---|---|
 | `/help` | Help ▸ Stewed Help | Stewed Help |
 | `/help/deleting-runtimes` | Delete confirmation, Help (?) button (app SPEC §4.2) | Deleting runtimes safely |
+| `/help/simctl` | “Can’t Read from simctl” screen, Help (?) button (§4.4, §4.7) | Can’t Read from simctl |
 | `/help/simctl-errors` | `simctl` failure alert, Help (?) button (§4.4) | When a delete fails |
 | `/help/icloud` | Sign In to iCloud screen (§4.4) | Why Stewed needs iCloud |
 | `/help/xcode` | Xcode Is Required screen (§4.4) and Settings ▸ Xcode | Xcode and the Command Line Tools |
@@ -656,7 +657,7 @@ Header “Stewed Help”, lede “How Stewed decides what’s safe to delete, an
 - **Getting started:** Installing and updating Stewed (`install`), Why Stewed needs iCloud (`icloud`), Xcode and the Command Line Tools (`xcode`).
 - **Runtimes:** How runtime statuses work (`runtime-status`), Deleting runtimes safely (`deleting-runtimes`), Runtimes you can’t delete (→ `/help/runtime-status#cant-delete`).
 - **Simulators:** Managing simulators (`simulators`).
-- **Troubleshooting:** When a delete fails (`simctl-errors`), Release data unavailable (`release-data`).
+- **Troubleshooting:** When a delete fails (`simctl-errors`), Release data unavailable (`release-data`), Can’t Read from simctl (`simctl`).
 - **Reference:** Keyboard shortcuts (`keyboard-shortcuts`), Copying and exporting lists (`copy-and-export`).
 
 Footer line: “Can’t find an answer? Visit [Support](/support).” plus “or open an issue” only when `REPO_PUBLIC`.
@@ -683,6 +684,13 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - Inspector fields Shipped with (Xcode), Released and Replaced by show “—” when unknown.
 - `## Runtimes you can’t delete` with `id="cant-delete"`: runtimes bundled with Xcode and legacy runtimes that aren’t disk images are listed but can’t be deleted; Delete is disabled, Select Superseded Betas skips them, and the inspector says why. Stewed doesn’t delete legacy runtimes (that would need administrator access). A final bundled with Xcode still counts as installed for superseding a downloaded beta.
 - Related: deleting-runtimes, release-data.
+
+**`simctl` — Can’t Read from simctl.**
+- What it means: Stewed reads runtimes and simulators with `xcrun simctl runtime list -j` and `simctl list -j` from the active Xcode. Shows when the very first read fails; a later failed re-read keeps the last lists and doesn’t show it.
+- Buttons (leading to trailing): **Help (?)**, **Show Activity** (opens Window ▸ Activity `⌥⌘0` at the failed read, showing exact command, exit code and standard error), **Choose Xcode…** (Settings ▸ Xcode), **Open Xcode**, **Retry** (default, Return).
+- Common fixes (generic advice, no quoted `simctl` stderr or per-cause messages): open Xcode once to finish installing components (Xcode ▸ Settings ▸ Components), point `xcode-select` at a full Xcode or pick one in Settings ▸ Xcode, wait and Retry after a restart (cold `simctl` can take over a minute).
+- Getting help: copy the Activity entry (`⌘C`) into a bug report.
+- Related: simctl-errors, xcode, `/support`.
 
 **`simctl-errors` — When a delete fails.**
 - Stewed runs `simctl` once per runtime and simulator, so one failure doesn’t stop the rest.
