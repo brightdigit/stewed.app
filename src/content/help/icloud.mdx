@@ -3,8 +3,8 @@ title: "Why Stewed needs iCloud"
 description: "Release data comes from a public CloudKit database that only signed-in iCloud users can read."
 topic: getting-started
 order: 2
-opensFrom: "the Sign In to iCloud screen"
-updated: 2026-11-01
+opensFrom: "the Sign In to iCloud screen and the iCloud warning banner"
+updated: 2026-12-08
 related: [release-data, xcode, /privacy]
 ---
 
@@ -14,22 +14,32 @@ import HelpSteps from '../../components/help/HelpSteps.astro';
 <HelpInShort>
 
 - Stewed reads public release data from a CloudKit database. Only signed-in iCloud users can read it.
-- Stewed needs a signed-in iCloud account for everything, including deleting runtimes.
+- With cached or bundled release data on your Mac, Stewed stays usable when you’re signed out and shows a warning banner.
 - It never writes to your iCloud, and it doesn’t ask for your name, email or contacts.
 
 </HelpInShort>
 
 ## What Stewed uses iCloud for
 
-Stewed reads **release data** from a public CloudKit database run by BrightDigit: which Xcode shipped a runtime, when a final release came out, and what replaced it. That’s how it can tell you, for example, that the final release of a beta is available.
+Stewed reads **release data** from a public CloudKit database run by BrightDigit: Apple’s beta, RC and final runtime labels, which Xcode shipped a runtime, when a final release came out, and what replaced it. That’s how it can tell you, for example, that the final release of a beta is available.
 
 Only signed-in iCloud users can read that database. That keeps out anonymous abuse, and it means no key or password has to ship inside the app.
 
 ## What you see when you’re not signed in
 
-Stewed needs a signed-in iCloud account for the whole app, including deleting runtimes. Until you sign in, it shows a **Sign In to iCloud** screen and nothing else.
+Stewed needs a signed-in iCloud account to fetch fresh release data. What you see depends on whether Stewed already has release data on your Mac:
 
-If Xcode isn’t installed, you see **Xcode Is Required** first, because Stewed can’t do anything without Xcode. After you install Xcode, you see the iCloud screen. [Xcode and the Command Line Tools](/help/xcode)
+- **With release data on your Mac** (a previous cache or the snapshot bundled with Stewed): the main window opens and works as normal, with a warning banner above the Runtimes list explaining why release data can’t update.
+  - **Signed out:** “You’re not signed in to iCloud, so release data can’t update. Statuses use the release data already on this Mac.” with **Sign In to iCloud…**.
+  - **Restricted:** “iCloud is restricted on this Mac, so release data can’t update. Statuses use the release data already on this Mac.” with **Sign In to iCloud…**.
+  - **Needs attention:** “iCloud isn’t available right now, so release data can’t update. Statuses use the release data already on this Mac.” with **Open System Settings**.
+- **Without any release data on your Mac:** Stewed shows a full-window screen (**Sign In to iCloud**, or **iCloud Isn’t Available** when your account needs attention) with an alert (**You’re Not Signed In to iCloud**, **iCloud Is Restricted**, or **iCloud Isn’t Available**). The screen explains “Stewed uses your iCloud account to load Apple’s release data.” followed by what’s needed for your account.
+
+At launch, if checking your iCloud account takes more than a second, Stewed shows “Checking your iCloud account…” until it has an answer.
+
+Not having an internet connection isn’t treated as being signed out. When you’re offline, Stewed stays in its main window and shows the offline banner instead — never a sign-in button or alert. [Release data unavailable](/help/release-data)
+
+If Xcode isn’t installed, you see **Xcode Is Required** first, because Stewed can’t do anything without Xcode. After you install Xcode, Stewed checks iCloud. [Xcode and the Command Line Tools](/help/xcode)
 
 ## What Stewed does with your account
 
@@ -44,15 +54,15 @@ The [Privacy Policy](/privacy) has the details.
 
 <HelpSteps>
 
-1. On the Sign In to iCloud screen, click **Open System Settings**.
-2. Sign in to your Apple Account.
+1. Click **Sign In to iCloud…** in the banner, or **Open System Settings** in the banner, alert or screen.
+2. Sign in to or verify your Apple Account in System Settings.
 
 </HelpSteps>
 
-Stewed notices the change on its own and opens its main window. You don’t need to relaunch it.
+Stewed re-checks automatically when your iCloud account changes, when you switch back to Stewed, or when your network connection returns — you don’t need to relaunch it. Once iCloud is available again, the banner or screen clears and Stewed refreshes release data.
 
-The message on the screen depends on why iCloud isn’t available:
+The message depends on why iCloud isn’t available:
 
 - **No account.** Sign in to an Apple Account in System Settings.
-- **iCloud is restricted**, for example by Screen Time or by a management profile from your organization. Whoever set the restriction can lift it.
-- **iCloud is temporarily unavailable.** Wait a moment. Stewed checks again on its own.
+- **iCloud is restricted**, for example by Screen Time or by a management profile from your organization. Ask whoever manages your Mac to allow iCloud.
+- **iCloud isn’t available right now.** Check your Apple Account in System Settings — it may need you to sign in again or verify it. Apple’s [System Status](https://www.apple.com/support/systemstatus/) page can also show “iCloud Account & Sign In” issues when iCloud is temporarily unavailable.

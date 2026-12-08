@@ -4,7 +4,7 @@ description: "Deleting a simulator runtime frees its disk space. You can’t und
 topic: runtimes
 order: 2
 opensFrom: "the delete confirmation"
-updated: 2026-11-24
+updated: 2026-12-08
 related: [runtime-status, simctl-errors, simulators, keyboard-shortcuts]
 ---
 
@@ -70,15 +70,15 @@ Stewed always asks before deleting. There’s no setting or shortcut that skips 
 
 ## Simulators that go with it
 
-With “Also delete the N simulators that use them” turned on, Stewed also deletes simulators that **no remaining installed runtime** can run. Their apps and data go with them.
+With “Also delete the N simulators that use them” (or “Also delete the simulator that uses them” for a single simulator) turned on, Stewed also deletes simulators that **no remaining installed runtime** can run. Their apps and data go with them.
 
-A beta and the final of the same version share their simulators. So when you delete a beta whose final is installed, its simulators usually stay, because the final still runs them. In that case N is often 0, and the checkbox is hidden.
+A beta and the final of the same version share a runtime identifier and share their simulators. When you delete a beta whose final is installed, its simulators stay because the final still runs them — N is 0, and the checkbox is hidden. The checkbox appears only when you’re deleting the last installed runtime with that identifier.
 
 Turn the option off to keep every simulator. Ones that can no longer boot move to the **Unavailable** group, where <span class="menu-path">Delete Unavailable…</span> removes them later. [Managing simulators](/help/simulators)
 
 ## After you delete
 
-The runtimes disappear from the list, and the status bar tells you what happened:
+The runtimes disappear from the list, and the status bar tells you what happened (including any simulators that were deleted):
 
 <HelpStatusBar message="Deleted 2 runtimes — 12.7 GB freed." />
 
