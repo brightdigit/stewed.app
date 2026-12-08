@@ -15,7 +15,7 @@ const RELEASED = stateOf(released);
 const BREW = 'brew install --cask brightdigit/tap/stewed';
 const options = (repoPublic: boolean): HomeOptions => ({
   repoPublic,
-  appRepoUrl: 'https://github.com/brightdigit/Stewed',
+  releasesRepoUrl: 'https://github.com/brightdigit/stewed.app',
   homebrewInstall: BREW,
   minMacos: '27',
   betaSignup: {
@@ -88,7 +88,7 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
       expect(cta.secondary).toEqual([{ label: 'Release notes', href: '/releases' }]);
       expect(downloadCta(BETA, options(true)).secondary.at(-1)).toEqual({
         label: 'All releases on GitHub',
-        href: 'https://github.com/brightdigit/Stewed/releases',
+        href: 'https://github.com/brightdigit/stewed.app/releases',
       });
     });
   });

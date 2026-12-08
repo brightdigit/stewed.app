@@ -172,6 +172,9 @@ export const APP_NAME = 'Stewed';
 export const SITE_URL = 'https://stewed.app';
 export const APP_REPO_URL = 'https://github.com/brightdigit/Stewed';
 export const SITE_REPO_URL = 'https://github.com/brightdigit/stewed.app';
+// Where the GitHub Releases (and their DMG/zip assets) live: this site's repo, not
+// the app's (§2, decided 2026-11-26). Used for the "On GitHub" links.
+export const RELEASES_REPO_URL = SITE_REPO_URL;
 
 // Flip to true at go-live, when brightdigit/Stewed is public (maintainer issue).
 // While false, every GitHub link (nav, footer, "Report an issue", "Suggest an edit",
@@ -214,14 +217,21 @@ export const ANALYTICS = {
   eventEndpoint: 'https://plausible.io/api/event',
 };
 
-// Hosts that serve the DMG/zip files. Undecided (WEBSITE.md §24). Every download URL
-// in releases.json must use one of these hostnames, so the privacy page always names
-// the real download host. Set at go-live.
+// Hosts that serve the DMG/zip files: GitHub Release assets on brightdigit/stewed.app
+// (§2). Asset URLs are github.com/…/releases/download/… and redirect to GitHub's asset
+// hosts, so all three are listed. Every download URL in releases.json must use one of
+// these hostnames, so the privacy page always names the real download host. The sample
+// host goes when the sample data does (#26); the deploy job refuses it.
 export const DOWNLOAD_HOSTS: ReadonlyArray<{
   name: string;            // shown on the privacy page, e.g. "GitHub"
   hostnames: string[];     // exact hostnames used in releases.json URLs
   privacyUrl: string | null;
 }> = [
+  {
+    name: 'GitHub',
+    hostnames: ['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'],
+    privacyUrl: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+  },
   { name: 'Sample download host', hostnames: ['downloads.example.invalid'], privacyUrl: null },
 ];
 
@@ -371,7 +381,7 @@ The System Blueprint designs (2026-11-02) already follow 1–11 below; they’re
 1. **No help search field** on `/help` in v1. Drop it and the “Popular” row stays.
 2. **No `press@` address.** The press kit contact is `support@stewed.app`.
 3. **GitHub links are gated by `REPO_PUBLIC`** (§4): nav GitHub, footer GitHub, “All releases on GitHub”, “Older releases are on GitHub”, per-release “On GitHub”, “Suggest an edit on GitHub”, support’s “Open an issue on GitHub”, home’s “View on GitHub” / “Report an issue”, press “Source” row.
-4. **Downloads aren’t assumed to be on GitHub.** The privacy page names the download host from `DOWNLOAD_HOSTS` (§11), not “GitHub”, and download links come only from `releases.json`.
+4. **Download links come only from `releases.json`.** The privacy page names the download host from `DOWNLOAD_HOSTS` (§11), which is GitHub (§2). “On GitHub” and “All releases on GitHub” links go to brightdigit/stewed.app’s Releases (`RELEASES_REPO_URL`), not the app repo’s.
 5. **No “build it yourself” block.** The home page’s terminal shows only the Homebrew install (stable state). Remove `git clone … && make xcode`: only BrightDigit-team builds can pass the app’s iCloud gate (app SPEC §10.2), and `make xcode` doesn’t exist.
 6. **Terms** name BrightDigit, LLC and Michigan law, and have no “Draft” banner (the maintainer reviews the wording in the PR).
 7. **Help card “Runtimes you can’t delete”** links to `/help/runtime-status#cant-delete` (a section, not its own page).
@@ -805,7 +815,7 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 - **R14.1** Lists every release from `releases.json`, newest first by `build`, each with `id="{tag}"` for deep links from the CTA and appcast.
 - Header “Release Notes”, lede “What’s new in each version of Stewed. Stable releases go to everyone. Betas are for people who opt in.”
 - Filter: All / Stable / Beta as a segmented control. Works without JS by showing everything; with JS it filters and updates `?channel=`.
-- Each entry: date (`<time>`), tag (mono), “Stewed {version}[ beta {n}] ({build})”, badge Beta or Stable, “Latest” on `latestStable` (and on `latestBeta` in the beta state), rendered notes, and links **DMG** (`dmg.url`, with size in decimal MB) and **Zip** (`zip.url`), plus “More details” (`notesUrl`) and “On GitHub” (`{APP_REPO_URL}/releases/tag/{tag}`) only when `REPO_PUBLIC`.
+- Each entry: date (`<time>`), tag (mono), “Stewed {version}[ beta {n}] ({build})”, badge Beta or Stable, “Latest” on `latestStable` (and on `latestBeta` in the beta state), rendered notes, and links **DMG** (`dmg.url`, with size in decimal MB) and **Zip** (`zip.url`), plus “More details” (`notesUrl`) and “On GitHub” (`{RELEASES_REPO_URL}/releases/tag/{tag}`) only when `REPO_PUBLIC`.
 - Empty state (`comingSoon`): “No releases yet.”
 - Sidebar: **Getting updates** (Check for Updates…; Stable — everyone; Beta — Stewed ▸ Settings… ▸ Include beta updates), **Homebrew** (`released` only: “The cask follows stable releases.” + `HOMEBREW.upgrade`), **Leaving the beta** (never downgrades, as in §9.5 `install`).
 - “Older releases are on GitHub.” only when `REPO_PUBLIC`.
@@ -1036,7 +1046,7 @@ Resolved since the design README: binary host (GitHub Release assets on this rep
 
 Still open. None of them blocks the build; the site’s design doesn’t depend on the answers:
 
-1. **`DOWNLOAD_HOSTS` for GitHub Release assets** (#25). The host is decided (§2). Release download URLs are on `github.com` and redirect to `release-assets.githubusercontent.com` (older assets used `objects.githubusercontent.com`); list the hostnames the entries use, with GitHub’s privacy statement. This lands with the first real release, because the sample data still uses the sample host.
+1. ~~`DOWNLOAD_HOSTS` for GitHub Release assets~~ Resolved (#38): `DOWNLOAD_HOSTS` lists GitHub (`github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com`) with GitHub’s privacy statement; the sample host stays until `#26` replaces the sample data.
 2. **Delete-sheet simulator count.** The site now uses an N = 0 re-render with the checkbox hidden (§5.6.10). The app’s own mockup source and SPEC §4.2’s success message still need the fix (issue in brightdigit/Stewed); re-render from the fixed source when it lands. Also wanted from the real-assets issue: a `simulators-dark` screenshot (the Simulators image is light in dark mode).
 3. ~~Coming-soon CTA destination~~ Resolved: the coming-soon state shows the Join the Waitlist form beside the disabled button (§7.3), 2026-12-10.
 4. **Trademark note.** Is a “Stewed and the Stewed icon are trademarks of BrightDigit” line wanted in the footer, or only in the terms?

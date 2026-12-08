@@ -9,6 +9,9 @@ export const APP_NAME = 'Stewed';
 export const SITE_URL = 'https://stewed.app';
 export const APP_REPO_URL = 'https://github.com/brightdigit/Stewed';
 export const SITE_REPO_URL = 'https://github.com/brightdigit/stewed.app';
+// Where the GitHub Releases (and their DMG/zip assets) live: this site's repo, not
+// the app's (WEBSITE.md §2, decided 2026-11-26). Used for the "On GitHub" links.
+export const RELEASES_REPO_URL = SITE_REPO_URL;
 
 // Flip to true at go-live, when brightdigit/Stewed is public (maintainer issue).
 // While false, every GitHub link (nav, footer, "Report an issue", "Suggest an edit",
@@ -71,14 +74,22 @@ export const ANALYTICS: {
   eventEndpoint: 'https://plausible.io/api/event',
 };
 
-// Hosts that serve the DMG/zip files. Undecided (WEBSITE.md §24). Every download URL
-// in releases.json must use one of these hostnames, so the privacy page always names
-// the real download host. Set at go-live. The deploy job refuses the sample host.
+// Hosts that serve the DMG/zip files: GitHub Release assets on brightdigit/stewed.app
+// (decided 2026-11-26, WEBSITE.md §2). Asset URLs are github.com/…/releases/download/…
+// and redirect to GitHub's asset hosts, so all three are listed. Every download URL in
+// releases.json must use one of these hostnames, so the privacy page always names the
+// real download host. The sample host goes when the sample data does (#26); the deploy
+// job refuses it.
 export const DOWNLOAD_HOSTS: ReadonlyArray<{
   name: string; // shown on the privacy page, e.g. "GitHub"
   hostnames: string[]; // exact hostnames used in releases.json URLs
   privacyUrl: string | null;
 }> = [
+  {
+    name: 'GitHub',
+    hostnames: ['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'],
+    privacyUrl: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+  },
   { name: 'Sample download host', hostnames: ['downloads.example.invalid'], privacyUrl: null },
 ];
 

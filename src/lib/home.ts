@@ -10,8 +10,8 @@ import { releaseVersionLabel, type Release, type ReleaseState } from './releases
 export interface HomeOptions {
   /** REPO_PUBLIC: GitHub links and “Open source” copy (§4, R4.3). */
   repoPublic: boolean;
-  /** APP_REPO_URL, used only when repoPublic. */
-  appRepoUrl: string;
+  /** RELEASES_REPO_URL (where the GitHub Releases live), used only when repoPublic. */
+  releasesRepoUrl: string;
   /** HOMEBREW.install, shown only in the released state (R7.3). */
   homebrewInstall: string;
   /** MIN_MACOS, e.g. "27". */
@@ -56,7 +56,7 @@ export function releaseAnchor(release: Pick<Release, 'tag'>): string {
 /** The download CTA for a release state, row by row as in WEBSITE.md §7.3. */
 export function downloadCta(release: ReleaseState, options: HomeOptions): DownloadCtaModel {
   const allReleasesOnGitHub: CtaSecondaryItem[] = options.repoPublic
-    ? [{ label: 'All releases on GitHub', href: `${options.appRepoUrl}/releases` }]
+    ? [{ label: 'All releases on GitHub', href: `${options.releasesRepoUrl}/releases` }]
     : [];
   const releaseNotes: CtaSecondaryItem = { label: 'Release notes', href: '/releases' };
   const waitlist = {
