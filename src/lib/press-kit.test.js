@@ -46,12 +46,12 @@ describe('buildPressReadme', () => {
     expect(buildPressReadme({ ...config, repoPublic: true })).toContain('https://github.com/brightdigit/Stewed');
   });
 
-  it('includes the fact sheet, descriptions and the BushelCatalog credit', () => {
+  it('includes the fact sheet, descriptions and the SwoopCloudKit credit', () => {
     expect(readme).toContain('macOS 27 or later');
     expect(readme).toContain('Short description');
     expect(readme).toContain('Long description');
-    expect(PRESS_ABOUT.join(' ')).toContain('BushelCatalog');
-    expect(readme).toContain('BushelCatalog');
+    expect(PRESS_ABOUT.join(' ')).toContain('SwoopCloudKit');
+    expect(readme).toContain('SwoopCloudKit');
   });
 
   it('wraps lines at 78 columns', () => {

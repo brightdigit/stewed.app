@@ -137,7 +137,7 @@ src/content/help/*.md(x)  src/content/legal/{privacy,terms}.md(x)
 src/layouts/BaseLayout.astro  ContentLayout.astro  HelpLayout.astro  NotesLayout.astro
 src/components/  Nav, Footer, BaseHead, Schema, LaunchBanner, DownloadCta, CommandBox, Kbd, StatusDot,
                  FeatureRow, HelpCard, OpensFromBadge, Breadcrumb, BlueprintGrid, BrightDigitLogo, Swatch,
-                 HeroDrawing, StatusLegend, QuickHelp, Aside, PageHeaderBand, IdentityList, DimensionDrawing,
+                 HeroDrawing, QuickHelp, Aside, PageHeaderBand, DimensionDrawing,
                  AppIcon, Glyph, TopicCard, Screenshot
 src/assets/app/ (hand copy of brightdigit/Stewed Marketing/Web/: app-icon/, screenshots/{light,dark}-mode/)  src/assets/hero-drawing.svg  src/assets/og-image.png
 src/pages/index.astro  help/index.astro  help/[slug].astro  releases/index.astro  releases/[tag].astro
@@ -331,11 +331,9 @@ Centred, after atleast.app’s Footer, on `--color-bg-alt` with a top hairline:
 - **CommandBox**: a shell command in SF Mono with a non-selectable `$` prompt and a **Copy** button. Without JS the command is still selectable text, and the button is hidden. After copying, the button reads “Copied” for 2 s and announces it through an `aria-live="polite"` region.
 - **Kbd**: `<kbd>` with Mac glyphs.
 - **StatusDot**: a coloured dot always followed by its text label (never colour alone).
-- **StatusLegend**: every runtime status in the app’s first-match order (§9.5 `runtime-status`), each as StatusDot + label + what it means in words: “superseded”, “kept, …” or “can’t be deleted”. Used on the home page; the help article’s table is its long form.
 - **QuickHelp**: a card with a “Quick Help” label, a term in SF Mono, a one-sentence definition and “See also”. On the home page it defines **Superseded**; in help articles it carries the “In short” bullets (R9.7).
 - **Aside**: DocC-style Note, Important and Tip callouts in articles: hairline border, a coloured left rule and the word label (never colour alone).
 - **HeroDrawing**: the hero’s construction drawing (`.agents/designs/assets/hero-drawing.svg`) with the 128 px icon on it. `aria-hidden`.
-- **IdentityList**: a `<dl>` of Version, Channel, Price, License, Signing and Updates on the home page. Version and channel come from the derived release state (R7.1).
 - **DimensionDrawing**: the press header art, the icon at 256 px with 1024 pt dimension lines. `aria-hidden`.
 - **OpensFromBadge**: the “(?) Opens from …” marker on help cards and articles that the app links to.
 - **FeatureRow** (atleast.app): text beside a screenshot on a plate, alternating sides, stacking on mobile.
@@ -356,7 +354,7 @@ The System Blueprint designs (2026-11-02) already follow 1–11 below; they’re
 9. **Press “Release date”** reads “In public beta” in the beta state and the first stable release’s date once one exists (§15).
 10. **The delete-sheet screenshot** must not show a simulator count that the app’s shared-simulator rule contradicts. Use `src/assets/app/screenshots/{light,dark}-mode/03-delete-confirmation-sheet.png` (the sheet with the checkbox hidden, N = 0, and the real icon) everywhere: the hero overlap, the delete FeatureRow, `/help/deleting-runtimes` and the press kit. Never use v1’s `delete-{light,dark}.png` (“5 simulators”), and never quote a count in copy or alt text.
 12. **Designs show `REPO_PUBLIC = false`.** With it on, the gated links in item 3 appear in the same places as in `v1-original/`.
-11. **Press “About the developer”** says Stewed is built on BrightDigit’s open-source SimulatorServices and BushelCatalog packages, with release data synced by BushelCloud.
+11. **Press “About the developer”** says Stewed is built on BrightDigit’s open-source SimulatorServices and SwoopCloudKit packages, with release data synced by SwoopMistKit.
 
 ---
 
@@ -495,9 +493,9 @@ Derived at build time from the validated releases (`deriveReleaseState(releases)
 | Nav pill | hidden | “Get the Beta” → `/#download` | “Download” → `/#download` |
 | Hero chip | “Coming soon to the Mac” | none | none |
 | Primary button | disabled “Not available yet”, sub “Free · Open source · macOS 27” (“Free · macOS 27” if not `REPO_PUBLIC`) | **Download the Beta**, sub “Version {v} beta {n} · Pre-release” → `latestBeta.dmg.url` | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
-| Beside the button | “Follow BrightDigit for news” → `NEWS_URL` | Note box: “Homebrew arrives with 1.0. To get each new beta, turn on **Stewed ▸ Settings… ▸ Include beta updates**.” | CommandBox `HOMEBREW.install` |
-| Requirements line | macOS 27 or later · Xcode · iCloud account required · [Why?](/help/icloud) | same | same |
-| Secondary line | — | Notarized by Apple · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | Notarized by Apple · [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
+| Beside the button | “Follow BrightDigit for news” → `NEWS_URL` | none | CommandBox `HOMEBREW.install` |
+| Requirements line | macOS 27 or later · Xcode · iCloud account | same | same |
+| Secondary line | — | [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
 
 “{v} beta {n}” is `version` + “ beta ” + `betaNumber` (e.g. “1.0.0 beta 2”). Tags (`v1.0.0-beta.2`) appear only in monospace labels and anchors.
 
@@ -707,13 +705,13 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 Sections in order. Blue bands are marked; everything else is paper (R5.1).
 
 1. **Launch banner** (beta state only, §7.3).
-2. **Hero** (blue band): **HeroDrawing** with the app icon at **128 px** (the drawing is no taller than about 170 px; no dashed outer circle) → “Stewed” → “Safely delete old beta simulator runtimes.” (h1, 64–72 px, “beta” on a red tab) → lede “Every Xcode beta leaves simulator runtimes behind, several gigabytes each, counted in your Mac’s System Data. Stewed shows which betas have something newer installed, and removes them after you confirm.” → DownloadCta (§7.3, `id="download"`) → requirements line → secondary line → main-window screenshot (`{light,dark}-mode/01-runtimes-main` via `<picture>` and `prefers-color-scheme`) with the N = 0 delete sheet overlapping (desktop only, §5.6.10).
+2. **Hero** (blue band): **HeroDrawing** with the app icon at **128 px** (the drawing is no taller than about 170 px; no dashed outer circle) → “Stewed” → “Safely delete old beta simulator runtimes.” (h1, 64–72 px, “beta” on a red tab) → lede “Xcode doesn’t clean up old beta runtimes, and each one takes gigabytes. Stewed finds the ones you’ve replaced, and deletes them when you confirm.” → DownloadCta (§7.3, `id="download"`) → requirements line → secondary line → main-window screenshot (`{light,dark}-mode/01-runtimes-main` via `<picture>` and `prefers-color-scheme`) with the N = 0 delete sheet overlapping (desktop only, §5.6.10).
    - **Pins** 1–3 sit on the frame’s edge, outside the screenshot, with hairline leaders to their targets (info bar, Status column, inspector). They never cover app UI. The legend under the screenshot is an `<ol>` with the same numbers; the pins themselves are `aria-hidden`.
-3. **How Stewed decides what’s safe** (blue band): “A beta is only superseded when something newer is already on your Mac.” with a **QuickHelp** card defining *Superseded* (“A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.” See also → `/help/runtime-status`). Three example cards and four rules, as designed. Then the **StatusLegend** (§5.5). Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
-4. **Features** (paper + grid): “A Mac app for a messy folder.” FeatureRow “Every delete is confirmed.” (with the N = 0 delete sheet), FeatureRow “Simulators, too.” (context-menu screenshot), then six TopicCards: Runtimes at a glance, Superseded detection, The whole story, Copy and export, Stays current, Made for the Mac. Copy as designed, except Superseded detection, which opens with “Xcode doesn’t remove old runtimes on its own.” (from the pain-point research); “Also deletes the simulators that only those runtimes could run.” stays exactly that.
-5. **Requirements** (paper + grid): “What you need.” macOS 27 or later; Xcode (→ `/help/xcode`); An iCloud account (Required) with the two design paragraphs (→ `/help/icloud`). Then the **IdentityList** (Version, Channel, Price Free, License MIT, Signing “Developer ID, notarized”, Updates “Sparkle, optional beta channel”). “Why not the Mac App Store? Stewed runs `xcrun simctl`, which a sandboxed app can’t do.”
-6. **Open source** (paper + grid): “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and BushelCloud (“Syncs Apple’s release data into the public CloudKit database.”), linking to their public repos, then “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” In the `released` state a CommandBox with the Homebrew install follows (no imitation terminal output, R5.4); otherwise it’s omitted (§5.6.5).
-7. **Closing CTA** (blue band, one soft radial glow behind the icon, no glass): icon, “Clear out the old betas.”, “Free for macOS 27 or later.”, DownloadCta again (no `id`).
+3. **How Stewed decides what’s safe** (blue band): “A beta is only superseded when something newer is already on your Mac.” with a **QuickHelp** card defining *Superseded* (“A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.” See also → `/help/runtime-status`). No intro paragraph and no example cards. Three rules: release data alone never counts; a later version never counts; some runtimes can’t be deleted. Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
+4. **Features** (paper + grid): “A Mac app for a messy folder.” (no intro paragraph). FeatureRow “Every delete is confirmed.” (with the N = 0 delete sheet, two bullets), FeatureRow “Simulators, too.” (context-menu screenshot, two bullets), then three TopicCards: Copy and export, Stays current, Made for the Mac, one short sentence or two each. “Also deletes the simulators that only those runtimes could run.” stays exactly that. The pain-point line “Xcode doesn’t clean up old beta runtimes” now opens the hero lede.
+5. **Requirements** (paper + grid): “What you need.” macOS 27 or later; Xcode (→ `/help/xcode`); An iCloud account (“Stewed reads Apple’s release data from iCloud. Nothing is saved to your account.” → `/help/icloud`). Three equal cards, no Required badge, no identity list and no Mac App Store line (both live in help and support).
+6. **Open source** (paper + grid): “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and SwoopCloudKit (“The Swift package Stewed uses to read Apple’s release data.”), linking to their public repos, then “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” In the `released` state a CommandBox with the Homebrew install follows (no imitation terminal output, R5.4); otherwise it’s omitted (§5.6.5).
+7. **Closing CTA** (blue band, one soft radial glow behind the icon, no glass): icon, “Clear out old runtimes and simulators.”, “Free for macOS 27 or later.”, DownloadCta again (no `id`).
 
 Requirements:
 
@@ -845,7 +843,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 - axe reports no violations in light **and** dark mode (Lighthouse only runs light).
 - Skip link, landmarks (`header`, `nav`, `main`, `footer`), one `h1` per page, ordered headings.
 - Every control works by keyboard with a visible focus ring (`:focus-visible`, accent outline, never removed).
-- Status dots and badges always carry text. Beta/Stable badges aren’t colour-only. The StatusLegend says “superseded”, “kept” or “can’t be deleted” in words; asides carry the words Note, Important or Tip.
+- Status dots and badges always carry text. Beta/Stable badges aren’t colour-only; asides carry the words Note, Important or Tip.
 - The screenshot pins are `aria-hidden`; their meaning is in the `<ol>` legend. Drawing labels and the hero, press and 404 drawings are `aria-hidden` (R5.5).
 - Example rows in “How Stewed decides” expose their checkbox state as text (“Selected” / “Not selected”).
 - Screenshots have alt text describing what’s shown; decorative images and the grid are `alt=""`/`aria-hidden`.

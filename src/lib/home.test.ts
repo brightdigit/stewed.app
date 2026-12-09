@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import sample from '../data/releases.json';
 import comingSoon from './__fixtures__/releases-coming-soon.json';
 import released from './__fixtures__/releases-released.json';
-import { downloadCta, identityList, jsonLdScript, softwareApplicationJsonLd, type HomeOptions } from './home';
+import { downloadCta, jsonLdScript, softwareApplicationJsonLd, type HomeOptions } from './home';
 import { deriveReleaseState, loadReleases, type ReleaseState } from './releases';
 
 const HOSTS = [{ hostnames: ['downloads.example.invalid'] }];
@@ -66,8 +66,8 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
       });
     });
 
-    it('shows the Include beta updates note, never Homebrew (R7.2, R7.3)', () => {
-      expect(cta.beside).toEqual({ kind: 'betaNote' });
+    it('shows nothing beside the button, never Homebrew (R7.2, R7.3)', () => {
+      expect(cta.beside).toEqual({ kind: 'none' });
       expect(flatten(cta)).not.toContain('brew');
       expect(flatten(downloadCta(BETA, options(true)))).not.toContain('brew');
     });
@@ -76,8 +76,8 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
       expect(flatten(cta)).not.toMatch(/Download for Mac|Latest beta/);
     });
 
-    it('secondary line: Notarized · Release notes, plus GitHub only when public', () => {
-      expect(cta.secondary).toEqual([{ label: 'Notarized by Apple' }, { label: 'Release notes', href: '/releases' }]);
+    it('secondary line: Release notes, plus GitHub only when public', () => {
+      expect(cta.secondary).toEqual([{ label: 'Release notes', href: '/releases' }]);
       expect(downloadCta(BETA, options(true)).secondary.at(-1)).toEqual({
         label: 'All releases on GitHub',
         href: 'https://github.com/brightdigit/Stewed/releases',
@@ -100,7 +100,6 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
 
     it('links the newer beta on /releases by tag', () => {
       expect(cta.secondary).toEqual([
-        { label: 'Notarized by Apple' },
         { prefix: 'Latest beta:', label: '1.1.0 beta 1', href: '/releases#v1.1.0-beta.1' },
         { label: 'Release notes', href: '/releases' },
       ]);
@@ -159,36 +158,5 @@ describe('softwareApplicationJsonLd (WEBSITE.md §17)', () => {
 describe('jsonLdScript', () => {
   it('escapes < so the data can’t close the script element', () => {
     expect(jsonLdScript({ a: '</script>' })).toBe('{"a":"\\u003c/script>"}');
-  });
-});
-
-describe('identityList (WEBSITE.md §5.5, §10.5)', () => {
-  const asMap = (state: ReleaseState) => Object.fromEntries(identityList(state).map((item) => [item.term, item.value]));
-
-  it('lists the six facts in order', () => {
-    expect(identityList(BETA).map((item) => item.term)).toEqual([
-      'Version',
-      'Channel',
-      'Price',
-      'License',
-      'Signing',
-      'Updates',
-    ]);
-  });
-
-  it('reads Version and Channel from the derived state, never hard-coded', () => {
-    expect(asMap(BETA)).toMatchObject({ Version: '1.0.0 beta 2', Channel: 'Beta' });
-    expect(asMap(RELEASED).Version).toBe(RELEASED.latestStable!.version);
-    expect(asMap(RELEASED).Channel).toBe(RELEASED.latestBeta ? 'Stable, with an optional beta' : 'Stable');
-    expect(asMap(SOON)).toMatchObject({ Version: 'Not released yet', Channel: 'Coming soon' });
-  });
-
-  it('keeps the fixed facts', () => {
-    expect(asMap(BETA)).toMatchObject({
-      Price: 'Free',
-      License: 'MIT',
-      Signing: 'Developer ID, notarized',
-      Updates: 'Sparkle, optional beta channel',
-    });
   });
 });

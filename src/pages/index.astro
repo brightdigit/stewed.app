@@ -22,7 +22,7 @@ import {
   REPO_PUBLIC,
   SITE_URL,
 } from '../config';
-import { downloadCta, identityList, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
+import { downloadCta, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
 import { getReleaseState } from '../lib/releases';
 
 const release = getReleaseState();
@@ -48,7 +48,7 @@ const schema = softwareApplicationJsonLd(release, {
   <HomeHero cta={cta} />
   <HomeHowItDecides />
   <HomeFeatures />
-  <HomeRequirements identity={identityList(release)} />
+  <HomeRequirements />
   <HomeOpenSource state={release.state} />
   <HomeClosing cta={cta} />
 </BaseLayout>

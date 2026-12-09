@@ -26,7 +26,7 @@ export type CtaPrimary =
 
 export type CtaBeside =
   | { kind: 'news'; label: string; href: string }
-  | { kind: 'betaNote' }
+  | { kind: 'none' }
   | { kind: 'homebrew'; command: string };
 
 /** One item of the secondary line; links have an href. */
@@ -57,7 +57,6 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
   const allReleasesOnGitHub: CtaSecondaryItem[] = options.repoPublic
     ? [{ label: 'All releases on GitHub', href: `${options.appRepoUrl}/releases` }]
     : [];
-  const notarized: CtaSecondaryItem = { label: 'Notarized by Apple' };
   const releaseNotes: CtaSecondaryItem = { label: 'Release notes', href: '/releases' };
 
   switch (release.state) {
@@ -85,8 +84,8 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
           sub: `Version ${releaseVersionLabel(release.latestBeta)} · Pre-release`,
           href: release.latestBeta.dmg.url,
         },
-        beside: { kind: 'betaNote' },
-        secondary: [notarized, releaseNotes, ...allReleasesOnGitHub],
+        beside: { kind: 'none' },
+        secondary: [releaseNotes, ...allReleasesOnGitHub],
       };
     case 'released': {
       const latestBeta: CtaSecondaryItem[] = release.latestBeta
@@ -108,7 +107,7 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
           href: release.latestStable.dmg.url,
         },
         beside: { kind: 'homebrew', command: options.homebrewInstall },
-        secondary: [notarized, ...latestBeta, releaseNotes, ...allReleasesOnGitHub],
+        secondary: [...latestBeta, releaseNotes, ...allReleasesOnGitHub],
       };
     }
   }
@@ -148,40 +147,4 @@ export function softwareApplicationJsonLd(release: ReleaseState, options: Schema
 /** JSON for a `<script type="application/ld+json">`, with `<` escaped so it can’t close the script. */
 export function jsonLdScript(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
-}
-
-/** One row of the home page's IdentityList (WEBSITE.md §5.5, §10.5). */
-export interface IdentityItem {
-  term: string;
-  value: string;
-}
-
-/**
- * The IdentityList under “What you need”: Version and Channel come from the derived
- * release state (R7.1); the rest are fixed facts. In comingSoon there's no version
- * yet, so Version reads “Not released yet” and Channel “Coming soon”.
- */
-export function identityList(release: ReleaseState): IdentityItem[] {
-  const version =
-    release.state === 'released'
-      ? release.latestStable.version
-      : release.state === 'beta'
-        ? releaseVersionLabel(release.latestBeta)
-        : 'Not released yet';
-  const channel =
-    release.state === 'released'
-      ? release.latestBeta
-        ? 'Stable, with an optional beta'
-        : 'Stable'
-      : release.state === 'beta'
-        ? 'Beta'
-        : 'Coming soon';
-  return [
-    { term: 'Version', value: version },
-    { term: 'Channel', value: channel },
-    { term: 'Price', value: 'Free' },
-    { term: 'License', value: 'MIT' },
-    { term: 'Signing', value: 'Developer ID, notarized' },
-    { term: 'Updates', value: 'Sparkle, optional beta channel' },
-  ];
 }

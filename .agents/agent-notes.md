@@ -26,3 +26,4 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-11-26: The DMG and zip are GitHub Release assets on this repo, one Release per build (pre-release for betas). Download URLs stay opaque in releases.json. (Supersedes 2026-10-31’s “hosting is undecided”.)
 - 2026-11-27: Stewed’s release CI stages builds (draft Release + a releases.json PR) and never pushes to `main`; the maintainer’s merge publishes. The CI release App is never a bypass actor on `main`’s ruleset.
 - 2026-11-27: This repo goes public, with Pages, for the first beta. brightdigit/Stewed stays private, so `REPO_PUBLIC` stays false.
+- 2026-12-09: Settle facts about the app (license, packages, scope) from brightdigit/Stewed (`LICENSE`, `docs/SPEC.md`) with `gh` before asking the maintainer.

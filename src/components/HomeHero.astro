@@ -40,8 +40,8 @@ const check = 'm5 8.2 2 2 4-4.2';
     <p class="name">{APP_NAME}</p>
     <h1 id="hero-title">Safely delete old <em>beta</em><br /> simulator runtimes.</h1>
     <p class="lede">
-      Every Xcode beta leaves simulator runtimes behind, several gigabytes each, counted in your Mac’s System Data.
-      Stewed shows which betas have something newer installed, and removes them after you confirm.
+      Xcode doesn’t clean up old beta runtimes, and each one takes gigabytes. Stewed finds the ones you’ve replaced,
+      and deletes them when you confirm.
     </p>
     <DownloadCta cta={cta} id="download" />
     <ul class="reqs">
@@ -52,7 +52,7 @@ const check = 'm5 8.2 2 2 4-4.2';
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg>Xcode
       </li>
       <li>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg><span>iCloud account required · <a href="/help/icloud">Why?</a></span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg>iCloud account
       </li>
     </ul>
     {
