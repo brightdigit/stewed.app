@@ -5,7 +5,7 @@ import {
   privacyServices,
   type DownloadHost,
 } from './legal';
-import { APP_REPO_URL, DOWNLOAD_HOSTS, MIT_LICENSE_URL } from '../config';
+import { APP_REPO_URL, BETA_SIGNUP, DOWNLOAD_HOSTS, MIT_LICENSE_URL } from '../config';
 
 const cdn: DownloadHost = { name: 'Example CDN', hostnames: ['cdn.example.com'], privacyUrl: 'https://example.com/p' };
 const github: DownloadHost = {
@@ -15,16 +15,16 @@ const github: DownloadHost = {
 };
 
 describe('privacyServices', () => {
-  it('lists iCloud, GitHub hosting, each download host and Homebrew', () => {
+  it('lists iCloud, GitHub hosting, each download host, Buttondown and Homebrew', () => {
     const rows = privacyServices([cdn]);
-    expect(rows.map((r) => r.name)).toEqual(['Apple iCloud (CloudKit)', 'GitHub', 'Example CDN', 'Homebrew']);
+    expect(rows.map((r) => r.name)).toEqual(['Apple iCloud (CloudKit)', 'GitHub', 'Example CDN', 'Buttondown', 'Homebrew']);
     expect(rows[1]?.usedFor).toBe('Hosting this website and the update feed.');
     expect(rows[2]?.privacyUrl).toBe('https://example.com/p');
   });
 
   it('merges a GitHub download host into the GitHub row', () => {
     const rows = privacyServices([github]);
-    expect(rows.map((r) => r.name)).toEqual(['Apple iCloud (CloudKit)', 'GitHub', 'Homebrew']);
+    expect(rows.map((r) => r.name)).toEqual(['Apple iCloud (CloudKit)', 'GitHub', 'Buttondown', 'Homebrew']);
     expect(rows[1]?.usedFor).toBe('Hosting this website, the update feed and the downloads.');
   });
 
@@ -33,6 +33,11 @@ describe('privacyServices', () => {
     for (const host of DOWNLOAD_HOSTS) {
       expect(host.name.toLowerCase() === 'github' || names.includes(host.name)).toBe(true);
     }
+  });
+
+  it('names the beta request form’s service, so the banner form never goes unlisted (R11.7)', () => {
+    const row = privacyServices([]).find((r) => r.name === BETA_SIGNUP.serviceName);
+    expect(row?.privacyUrl).toBe(BETA_SIGNUP.privacyUrl);
   });
 });
 

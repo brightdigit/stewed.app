@@ -1,19 +1,37 @@
 ---
 // LaunchBanner (WEBSITE.md §5.5, §7.3): a full-width --bp-deep bar under the nav,
-// shown only in the beta state. “Stewed is in public beta. Download {v} beta {n} →”
-// links straight to the latest beta’s DMG (R7.4). Renders nothing otherwise.
+// shown only in the beta state. “Stewed is in beta. Request the beta by email:”
+// with the form right in the bar: an email field and a Request button, posted as a
+// plain HTML form to BrightDigit’s Buttondown newsletter (BETA_SIGNUP), tagged
+// `stewed-beta`. No script; Buttondown’s own page confirms the sign-up. Renders
+// nothing otherwise.
 // It's an <aside aria-label> because anything between the nav and <main> must be a
 // landmark (axe `region`, a11y-gotchas memory).
-import { getReleaseState, releaseVersionLabel } from '../lib/releases';
+import { BETA_SIGNUP } from '../config';
+import { getReleaseState } from '../lib/releases';
 
 const release = getReleaseState();
-const beta = release.state === 'beta' ? release.latestBeta : null;
+const show = release.state === 'beta';
 ---
 
 {
-  beta && (
-    <aside class="launch-banner" aria-label="Launch">
-      Stewed is in public beta. <a href={beta.dmg.url}>Download {releaseVersionLabel(beta)} →</a>
+  show && (
+    <aside class="launch-banner" aria-label="Request the beta">
+      <form class="beta-form" action={BETA_SIGNUP.action} method="post">
+        <label for="beta-email">Stewed is in beta. Request the beta by email:</label>
+        <input type="hidden" name="tag" value={BETA_SIGNUP.tag} />
+        <span class="beta-fields">
+          <input
+            type="email"
+            name="email"
+            id="beta-email"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+          <button type="submit">Request</button>
+        </span>
+      </form>
     </aside>
   )
 }
@@ -21,8 +39,7 @@ const beta = release.state === 'beta' ? release.latestBeta : null;
 <style is:global>
   .launch-banner {
     background: var(--bp-deep);
-    text-align: center;
-    padding: 9px 16px;
+    padding: 6px 16px;
     font-size: 14px;
     line-height: 1.5;
     color: #EAF2FF;
@@ -30,15 +47,65 @@ const beta = release.state === 'beta' ? release.latestBeta : null;
     border-bottom: 1px solid rgb(234 242 255 / 0.12);
   }
 
-  .launch-banner a,
-  .launch-banner a:hover {
-    color: #FFFFFF;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
+  .launch-banner .beta-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
   }
 
-  .launch-banner a:hover {
-    text-decoration: underline;
+  .launch-banner .beta-fields {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .launch-banner input[type="email"] {
+    width: 220px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid rgb(234 242 255 / 0.35);
+    background: rgb(255 255 255 / 0.1);
+    color: #FFFFFF;
+    font: inherit;
+  }
+
+  .launch-banner input[type="email"]::placeholder {
+    color: rgb(234 242 255 / 0.6);
+  }
+
+  .launch-banner button {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 0;
+    background: #FFFFFF;
+    color: var(--bp-deep);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .launch-banner input:focus-visible,
+  .launch-banner button:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 520px) {
+    .launch-banner {
+      padding: 8px 16px 10px;
+    }
+
+    .launch-banner .beta-fields {
+      width: 100%;
+    }
+
+    .launch-banner input[type="email"] {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
   }
 </style>

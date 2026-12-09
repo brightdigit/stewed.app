@@ -27,3 +27,5 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-11-27: Stewed’s release CI stages builds (draft Release + a releases.json PR) and never pushes to `main`; the maintainer’s merge publishes. The CI release App is never a bypass actor on `main`’s ruleset.
 - 2026-11-27: This repo goes public, with Pages, for the first beta. brightdigit/Stewed stays private, so `REPO_PUBLIC` stays false.
 - 2026-12-09: Settle facts about the app (license, packages, scope) from brightdigit/Stewed (`LICENSE`, `docs/SPEC.md`) with `gh` before asking the maintainer.
+- 2026-12-09: Blueprint drawing labels (`.dwg`) are SF Mono, sentence case, no uppercase or tracking, so they read as Apple-developer native. The hero icon is 160 px.
+- 2026-12-09: The beta is requested through BrightDigit’s Buttondown newsletter form (tag `stewed-beta`), inline in the launch banner rather than a button to it. The privacy page names Buttondown.

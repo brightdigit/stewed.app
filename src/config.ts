@@ -40,6 +40,16 @@ export const HOMEBREW = {
 // Where "Follow BrightDigit for news" points in the coming-soon state.
 export const NEWS_URL = COMPANY_URL;
 
+// The launch banner's beta request form (WEBSITE.md §7.3): a plain HTML POST to
+// BrightDigit's Buttondown newsletter, tagged so Stewed sign-ups can be found. No
+// script, no embed. The privacy page names Buttondown (R11.7); change both together.
+export const BETA_SIGNUP = {
+  action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
+  tag: 'stewed-beta',
+  serviceName: 'Buttondown',
+  privacyUrl: 'https://buttondown.com/legal/privacy',
+} as const;
+
 // Analytics are off. Turning them on is a one-line change here plus a privacy-page
 // update in the same PR (agent-notes). BaseHead renders the Plausible script only
 // when provider === 'plausible'.
