@@ -18,6 +18,7 @@
     "lighthouse": "lhci autorun",
     "check:links": "node scripts/check-links.js",
     "check:schema": "node scripts/validate-schema.mjs",
+    "check:csp": "node scripts/check-csp.js",
     "check:deploy": "node scripts/check-deploy-ready.js",
     "generate:favicons": "node scripts/generate-favicons.js",
     "generate:press-kit": "node scripts/generate-press-kit-zip.js"

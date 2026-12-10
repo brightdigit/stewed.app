@@ -4,6 +4,7 @@
 // Icon Composer export by scripts/generate-favicons.js). JSON-LD is added
 // per page (Schema.astro arrives with the home page) via BaseLayout's `head` slot.
 import { ANALYTICS, APP_NAME, SITE_URL } from '../config';
+import { applyCsp } from '../lib/csp';
 import { canonicalUrl } from '../lib/paths';
 
 export interface Props {
@@ -29,6 +30,8 @@ const { title, description, ogType = 'website', noindex = false, image = '/og.pn
 const fullTitle = title ? `${title} · ${APP_NAME}` : HOME_TITLE;
 const canonical = canonicalUrl(SITE_URL, canonicalPath ?? Astro.url.pathname);
 const imageUrl = new URL(image, SITE_URL).href;
+
+applyCsp(Astro.csp, ANALYTICS);
 
 if (import.meta.env.DEV && description.length > 160) {
   console.warn(`BaseHead: description for “${fullTitle}” is ${description.length} characters (max 160).`);
