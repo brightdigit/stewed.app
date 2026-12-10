@@ -3,17 +3,18 @@
 // red “beta” tab → lede → `#download` CTA row → requirements line → secondary line
 // → the runtimes window with pins above its top edge (hairline leaders to their
 // targets, never covering the UI) and the N = 0 delete sheet overlapping on desktop.
+// With JS and motion allowed, HeroSequence turns the window into a scroll walkthrough
+// (trash → confirmation → Delete) and fades the pins and sheet once it starts.
 //
 // Fold budget (R10.1): at 1440 × 900 the button must end by 640 px and the
 // screenshot start by 760 px. The designs measure 637 / 749, so don't add height
 // above the CTA without taking the same amount out elsewhere.
 import DownloadCta from './DownloadCta.astro';
 import HeroDrawing from './HeroDrawing.astro';
+import HeroSequence from './HeroSequence.astro';
 import Screenshot from './Screenshot.astro';
 import { APP_NAME, MIN_MACOS } from '../config';
 import type { DownloadCtaModel } from '../lib/home';
-import runtimesLight from '../assets/app/screenshots/light-mode/01-runtimes-main.png';
-import runtimesDark from '../assets/app/screenshots/dark-mode/01-runtimes-main.png';
 import deleteLight from '../assets/app/screenshots/light-mode/03-delete-confirmation-sheet.png';
 import deleteDark from '../assets/app/screenshots/dark-mode/03-delete-confirmation-sheet.png';
 
@@ -72,37 +73,29 @@ const check = 'm5 8.2 2 2 4-4.2';
       <li><span>The inspector adds up what you’ve selected, runtime by runtime.</span></li>
     </ol>
     <figure class="hero-figure" data-measure="shot">
-      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <span class="figcap dwg" aria-hidden="true">Fig. 1 · Simulator Runtimes</span>
-      <Screenshot
-        light={runtimesLight}
-        dark={runtimesDark}
-        width={1100}
-        widths={[640, 1100, 1600, 2200]}
-        sizes="(min-width: 1180px) 1100px, calc(100vw - 32px)"
-        alt="Stewed’s Simulator Runtimes window. An info bar says 5 betas have a newer version installed and 35.84 GB can be reclaimed. Runtimes are grouped by platform with build, status, simulators and size. The five superseded betas are selected, and the inspector lists them with their sizes."
-        priority
-        class="shot"
-      />
-      {
-        pins.map((pin, index) => (
-          <>
-            <span class="leader" aria-hidden="true" style={`left:${pin.left};height:calc(${pin.reach} + 14px)`} />
-            <span class="pin" aria-hidden="true" style={`left:${pin.left}`}>
-              {index + 1}
-            </span>
-          </>
-        ))
-      }
-      <Screenshot
-        light={deleteLight}
-        dark={deleteDark}
-        width={380}
-        widths={[380, 760]}
-        sizes="380px"
-        alt=""
-        class="sheet"
-      />
+      <HeroSequence alt="Stewed’s Simulator Runtimes window. An info bar says 5 betas have a newer version installed and 35.84 GB can be reclaimed. Runtimes are grouped by platform with build, status, simulators and size. The five superseded betas are selected, and the inspector lists them with their sizes.">
+        <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <span class="figcap dwg" aria-hidden="true">Fig. 1 · Simulator Runtimes</span>
+        {
+          pins.map((pin, index) => (
+            <>
+              <span class="leader" aria-hidden="true" style={`left:${pin.left};height:calc(${pin.reach} + 14px)`} />
+              <span class="pin" aria-hidden="true" style={`left:${pin.left}`}>
+                {index + 1}
+              </span>
+            </>
+          ))
+        }
+        <Screenshot
+          light={deleteLight}
+          dark={deleteDark}
+          width={380}
+          widths={[380, 760]}
+          sizes="380px"
+          alt=""
+          class="sheet"
+        />
+      </HeroSequence>
     </figure>
   </div>
 </section>
@@ -111,7 +104,8 @@ const check = 'm5 8.2 2 2 4-4.2';
   .home-hero {
     padding: 12px 0 100px;
     text-align: center;
-    overflow: hidden;
+    /* clip, not hidden: hidden makes a scroll container and breaks the sticky walkthrough. */
+    overflow: clip;
   }
 
   .home-hero .hero-chip {

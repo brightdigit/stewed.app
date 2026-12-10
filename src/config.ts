@@ -40,7 +40,7 @@ export const HOMEBREW = {
 // Where "Follow BrightDigit for news" points in the coming-soon state.
 export const NEWS_URL = COMPANY_URL;
 
-// The launch banner's beta request form (WEBSITE.md §7.3): a plain HTML POST to
+// The home page's beta waitlist form (WEBSITE.md §7.3): a plain HTML POST to
 // BrightDigit's Buttondown newsletter, tagged so Stewed sign-ups can be found. No
 // script, no embed. The privacy page names Buttondown (R11.7); change both together.
 export const BETA_SIGNUP = {

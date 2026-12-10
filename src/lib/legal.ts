@@ -31,7 +31,7 @@ export function isGitHubHost(host: DownloadHost): boolean {
 /**
  * The “Services involved” table (§11.2): Apple iCloud, GitHub (hosting), one row per
  * download host (merged into GitHub's row when the host is GitHub), Buttondown (the
- * beta request form), then Homebrew.
+ * beta waitlist form), then Homebrew.
  */
 export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[] {
   const githubHostsDownloads = hosts.some(isGitHubHost);
@@ -56,7 +56,7 @@ export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[
   rows.push({
     name: BETA_SIGNUP.serviceName,
     privacyUrl: BETA_SIGNUP.privacyUrl,
-    usedFor: 'Only if you request the beta: your email address, on BrightDigit’s newsletter list.',
+    usedFor: 'Only if you join the beta waitlist: your email address, on BrightDigit’s newsletter list.',
   });
   rows.push({
     name: 'Homebrew',

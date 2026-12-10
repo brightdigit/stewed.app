@@ -26,3 +26,4 @@ Convention:
 - [System Blueprint designs](system-blueprint-designs.md) — issue #19 hybrid, render-only fonts, the tight 640/760 fold budget, how the build organises tokens/CSS, `@source not .agents`
 - [App assets](app-assets.md) — icons/screenshots come from brightdigit/Stewed `make web-assets`; rsync Marketing/Web/ into src/assets/app/ by hand, keep the script's names; press files published from there
 - [Pain-point research](pain-point-research.md) — .agents/research/pain-points.md (2026-11-24); which copy it changed; never claim Stewed fixes runtimes that come back or orphaned runtimes
+- [Hero walkthrough](hero-walkthrough.md) — ported from mistico.dev; overflow: clip; animation-timeline minifier gotcha

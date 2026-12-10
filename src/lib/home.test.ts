@@ -63,7 +63,7 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
       expect(cta.showComingSoonChip).toBe(false);
       expect(cta.primary).toEqual({
         kind: 'betaSignup',
-        label: 'Request the Beta',
+        label: 'Join the Waitlist',
         sub: 'Version 1.0.0 beta 2 · Free pre-release',
         action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
         tag: 'stewed-beta',

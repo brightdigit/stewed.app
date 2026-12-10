@@ -83,7 +83,7 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
         showComingSoonChip: false,
         primary: {
           kind: 'betaSignup',
-          label: 'Request the Beta',
+          label: 'Join the Waitlist',
           sub: `Version ${releaseVersionLabel(release.latestBeta)} · Free pre-release`,
           action: options.betaSignup.action,
           tag: options.betaSignup.tag,

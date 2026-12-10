@@ -35,7 +35,7 @@ describe('privacyServices', () => {
     }
   });
 
-  it('names the beta request form’s service, so the banner form never goes unlisted (R11.7)', () => {
+  it('names the beta waitlist form’s service, so the banner form never goes unlisted (R11.7)', () => {
     const row = privacyServices([]).find((r) => r.name === BETA_SIGNUP.serviceName);
     expect(row?.privacyUrl).toBe(BETA_SIGNUP.privacyUrl);
   });

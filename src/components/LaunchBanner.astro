@@ -1,7 +1,7 @@
 ---
 // LaunchBanner (WEBSITE.md §5.5, §7.3): a full-width --bp-deep bar under the nav,
 // shown only in the beta state. Links directly to the home page's `#download`
-// beta request form so every page can reach it without squeezing a form into the
+// beta waitlist form so every page can reach it without squeezing a form into the
 // top bar. Renders nothing otherwise.
 // It's an <aside aria-label> because anything between the nav and <main> must be a
 // landmark (axe `region`, a11y-gotchas memory).
@@ -15,7 +15,7 @@ const show = release.state === 'beta';
   show && (
     <aside class="launch-banner" aria-label="Beta notice">
       <p>
-        Stewed is in beta. <a href="/#download">Request the beta by email</a>
+        Stewed is in beta. <a href="/#download">Join the waitlist by email</a>
       </p>
     </aside>
   )
