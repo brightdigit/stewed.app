@@ -39,7 +39,8 @@ make test         # unit tests (vitest): releases schema, release state, appcast
 make check-links  # internal link check over dist/, plus the app's required help URLs (run after make build)
 make check-schema # JSON-LD on every page: types, required fields, per-page types (run after make build)
 make check-csp    # every page's forms, scripts and styles are allowed by its CSP meta tag (run after make build)
-make lighthouse   # Lighthouse CI against dist/
+make lighthouse         # Lighthouse CI against dist/ (mobile emulation)
+make lighthouse-desktop # Lighthouse CI against dist/ (desktop emulation)
 make check-deploy # refuses sample release data / download hosts (CI runs it on main only)
 ```
 

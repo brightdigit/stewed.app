@@ -9,7 +9,7 @@ endif
 
 PORT ?=
 
-.PHONY: install dev build preview test check check-links check-schema check-csp check-deploy lighthouse generate-favicons clean
+.PHONY: install dev build preview test check check-links check-schema check-csp check-deploy lighthouse lighthouse-desktop generate-favicons clean
 
 install:
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 $(NPM) ci
@@ -47,9 +47,13 @@ check-csp:
 check-deploy:
 	$(NPM) run check:deploy
 
-# After `make build`.
+# After `make build` (mobile emulation, Lighthouse default).
 lighthouse:
 	$(NPM) run lighthouse
+
+# After `make build` (desktop emulation).
+lighthouse-desktop:
+	$(NPM) run lighthouse:desktop
 
 # Regenerate favicons, the apple-touch icon and og.png from
 # src/assets/app/app-icon/icon-1024.png and src/assets/og-image.png. Run after
