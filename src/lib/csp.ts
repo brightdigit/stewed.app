@@ -14,16 +14,13 @@
 // X-Frame-Options) and no violation reporting.
 
 import { BETA_SIGNUP } from '../config';
-
-export const PLAUSIBLE_ORIGIN = 'https://plausible.io';
+import { analyticsCspOrigins, type AnalyticsConfig } from './analytics';
 
 /** The beta sign-up forms POST to Buttondown (BETA_SIGNUP.action). */
 export const BETA_SIGNUP_ORIGIN = new URL(BETA_SIGNUP.action).origin;
 
-export interface CspAnalyticsConfig {
-  provider: null | 'plausible';
-  domain: string;
-}
+/** ANALYTICS from src/config.ts: Plausible's origins are derived from its URLs. */
+export type CspAnalyticsConfig = AnalyticsConfig;
 
 type SiteCspDirectiveName =
   | 'default-src'
@@ -61,7 +58,9 @@ export interface CspRegistrar {
  * inlined <script> and <style> elements.
  */
 export function buildCspPolicy(analytics: CspAnalyticsConfig): CspPolicy {
-  const plausible = analytics.provider === 'plausible';
+  // Plausible's script origin (script-src) and event endpoint origin (connect-src),
+  // from ANALYTICS.scriptSrc / eventEndpoint; none when analytics are off.
+  const origins = analyticsCspOrigins(analytics);
 
   const directives: SiteCspDirective[] = [
     "default-src 'self'",
@@ -70,10 +69,10 @@ export function buildCspPolicy(analytics: CspAnalyticsConfig): CspPolicy {
     "object-src 'none'",
     "base-uri 'self'",
     `form-action 'self' ${BETA_SIGNUP_ORIGIN}`,
-    plausible ? `connect-src 'self' ${PLAUSIBLE_ORIGIN}` : "connect-src 'self'",
+    ['connect-src', "'self'", ...origins.connect].join(' ') as SiteCspDirective,
   ];
 
-  const scriptResources = plausible ? ["'self'", PLAUSIBLE_ORIGIN] : ["'self'"];
+  const scriptResources = ["'self'", ...origins.script];
 
   // Inline `style="..."` attributes are used for HomeHero pin coordinates,
   // press brand colour swatches, and Shiki's <pre> wrapper. Scoping

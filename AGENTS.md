@@ -24,7 +24,7 @@ For facts about the app itself, the source of truth is the app’s `docs/SPEC.md
 - **Node 24**, pinned in `.mise.toml`.
 - `@astrojs/sitemap`, Lighthouse CI (`@lhci/cli`), `archiver` for the press-kit zip, `vitest` for unit tests, and `zod` for data validation.
 - Content in Astro content collections (Markdown/MDX) for help articles and legal pages.
-- No backend, no CMS, no cookies, no analytics.
+- No backend, no CMS, no cookies. Cookie-free Plausible analytics on the website only (`ANALYTICS` in `src/config.ts`).
 
 ## Commands
 
@@ -97,7 +97,7 @@ The app hard-codes the `/help/…` paths listed in `WEBSITE.md` §9.1. They must
 - Plain, short sentences. Say what the app does, not how great it is.
 - Curly quotes and apostrophes (“ ” ‘ ’), a real ellipsis (…), `▸` for menu paths (Stewed ▸ Settings…), and Mac key glyphs in `<kbd>` (⌘ ⌥ ⇧ ⌃ ⌫).
 - **Never overclaim.** Every statement about the app must be true of the app SPEC’s v1 scope. No “Download Final Release”, “Move to Runtime”, “New Simulator” or App Store claims. Privacy copy must match the app’s real network surface (WEBSITE.md §11).
-- The site has no analytics. If that ever changes, the privacy page changes in the same PR.
+- The site uses cookie-free Plausible analytics, never in the app or on Sparkle’s `/appcast.xml` and `/releases/{tag}/` pages. If analytics ever change, the privacy page changes in the same PR.
 - Footer: © 2026 BrightDigit.
 
 ## Key details

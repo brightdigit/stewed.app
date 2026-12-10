@@ -4,18 +4,26 @@
 # host), this page changes in the same PR or release (R11.7). Download hosts come from
 # DOWNLOAD_HOSTS in src/config.ts; never name one here by hand. The waitlist form's
 # service and tags come from BETA_SIGNUP; the build fails if they're typed by hand.
+# “This website” must match ANALYTICS.provider (assertPrivacyMatchesAnalytics).
 title: "Privacy Policy"
-description: "Stewed doesn’t track you. iCloud is used only to read public release data, and your runtime and simulator lists never leave your Mac."
-lede: "Stewed doesn’t track you. iCloud is used only to read public release data."
+description: "The Stewed app doesn’t track you, and your runtime lists never leave your Mac. This website counts visits with cookie-free Plausible analytics."
+lede: "The Stewed app doesn’t track you. iCloud is used only to read public release data. This website counts visits with Plausible, without cookies."
 updated: 2026-12-10
 ---
 
 import { BETA_SIGNUP, COMPANY_LEGAL_NAME, REPO_PUBLIC, SITE_REPO_URL, SUPPORT_EMAIL } from '../../config';
-import { APPLE_PRIVACY_URL, GITHUB_PRIVACY_URL, HOMEBREW_ANALYTICS_URL, SPARKLE_URL, tagList } from '../../lib/legal';
+import {
+  APPLE_PRIVACY_URL,
+  GITHUB_PRIVACY_URL,
+  HOMEBREW_ANALYTICS_URL,
+  PLAUSIBLE_DATA_POLICY_URL,
+  SPARKLE_URL,
+  tagList,
+} from '../../lib/legal';
 import LegalServicesTable from '../../components/LegalServicesTable.astro';
 import LegalDownloadHosts from '../../components/LegalDownloadHosts.astro';
 
-Stewed is made by {COMPANY_LEGAL_NAME}. This policy covers the Stewed app for Mac and this website, stewed.app. It’s short because Stewed collects nothing about you. The website collects your email address only if you join the waitlist.
+Stewed is made by {COMPANY_LEGAL_NAME}. This policy covers the Stewed app for Mac and this website, stewed.app. It’s short because the app collects nothing about you. The website counts visits without cookies, and collects your email address only if you join the waitlist.
 
 ## What Stewed reads on your Mac
 
@@ -45,7 +53,13 @@ If you install with Homebrew, Homebrew’s own <a href={HOMEBREW_ANALYTICS_URL}>
 
 ## This website
 
-stewed.app has no analytics, cookies, ads or embedded third-party content. It’s hosted on GitHub Pages, and GitHub may keep server logs, such as IP addresses, for security. See <a href={GITHUB_PRIVACY_URL}>GitHub’s privacy statement</a>.
+stewed.app uses Plausible Analytics to count visits. Plausible sets no cookies and doesn’t store your IP address. It records the page you visited, the site that sent you, your browser, operating system, device type and country, and gives us totals, not a profile of you. See <a href={PLAUSIBLE_DATA_POLICY_URL}>Plausible’s data policy</a>.
+
+Plausible also counts a few actions: download links you click, links to other sites, the Copy buttons, and sending the Join the Waitlist form. It counts that the form was sent, not the email address in it.
+
+The Sparkle update feed (`/appcast.xml`) and the release-notes pages Stewed opens inside the app (`/releases/…`) don’t load Plausible.
+
+The site has no ads or embedded third-party content. It’s hosted on GitHub Pages, and GitHub may keep server logs, such as IP addresses, for security. See <a href={GITHUB_PRIVACY_URL}>GitHub’s privacy statement</a>.
 
 The Join the Waitlist form on the home page is the site’s only form. Nothing is sent unless you submit it.
 
@@ -55,7 +69,7 @@ When you submit it, your email address goes to {BETA_SIGNUP.serviceName}, which 
 
 <LegalServicesTable />
 
-**We don’t sell or share data.** The only data we have is the email address you give us if you join the waitlist.
+**We don’t sell or share data.** The only personal data we have is the email address you give us if you join the waitlist. Plausible’s visit counts are totals that don’t identify you.
 
 ## Changes
 

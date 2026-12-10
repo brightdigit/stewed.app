@@ -102,6 +102,8 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
         label: 'Download for Mac',
         sub: 'Version 1.0.0 · Free',
         href: RELEASED.latestStable!.dmg.url,
+        channel: 'stable',
+        version: '1.0.0',
       });
       expect(cta.beside).toEqual({ kind: 'homebrew', command: BREW });
     });

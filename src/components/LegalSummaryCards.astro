@@ -2,10 +2,12 @@
 // The three summary cards at the top of /privacy (WEBSITE.md §11.2, design
 // 07-privacy), above the prose column in ContentLayout's `before` slot.
 import Glyph from './Glyph.astro';
+import { ANALYTICS } from '../config';
 import type { GlyphName } from '../lib/glyphs';
+import { noTrackingSummaryBody } from '../lib/legal';
 
 const cards: Array<{ title: string; body: string; glyph: GlyphName }> = [
-  { title: 'No tracking', body: 'No analytics, ads or crash reporters, in the app or on this site.', glyph: 'noTracking' },
+  { title: 'No tracking', body: noTrackingSummaryBody(ANALYTICS.provider), glyph: 'noTracking' },
   { title: 'iCloud reads only', body: 'Stewed reads public release data. It never writes to your iCloud.', glyph: 'cloud' },
   { title: 'Your Mac stays yours', body: 'Runtime and simulator lists never leave your Mac.', glyph: 'display' },
 ];

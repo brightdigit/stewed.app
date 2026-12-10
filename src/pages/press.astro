@@ -11,7 +11,8 @@ import DimensionDrawing from '../components/DimensionDrawing.astro';
 import PageHeaderBand from '../components/PageHeaderBand.astro';
 import PressCopyButton from '../components/PressCopyButton.astro';
 import Screenshot from '../components/Screenshot.astro';
-import { APP_REPO_URL, COMPANY_NAME, MIN_MACOS, REPO_PUBLIC, SITE_URL, SUPPORT_EMAIL } from '../config';
+import { ANALYTICS, APP_REPO_URL, COMPANY_NAME, MIN_MACOS, REPO_PUBLIC, SITE_URL, SUPPORT_EMAIL } from '../config';
+import { pressKitEventClasses } from '../lib/analytics';
 import { getReleases, getReleaseState } from '../lib/releases';
 import { latestVersionLabel, releaseDateLabel } from '../lib/press';
 import {
@@ -95,6 +96,8 @@ const previews = {
   'dark-mode/02-simulators-context-menu.png': simulatorsDark,
   'light-mode/03-delete-confirmation-sheet.png': deleteSheet,
 } as const;
+// Its own event, so press-kit downloads never count as app downloads.
+const pressKitClasses = pressKitEventClasses(ANALYTICS);
 ---
 
 <BaseLayout
@@ -107,7 +110,9 @@ const previews = {
     lede="Everything you need to write about Stewed: facts, descriptions, the icon and screenshots."
     size="xl"
   >
-    <a class="pill press-zip" href="/downloads/stewed-press-kit.zip" download>Download Press Kit (.zip)</a>
+    <a class:list={['pill', 'press-zip', ...pressKitClasses]} href="/downloads/stewed-press-kit.zip" download>
+      Download Press Kit (.zip)
+    </a>
     <DimensionDrawing slot="art" />
   </PageHeaderBand>
 

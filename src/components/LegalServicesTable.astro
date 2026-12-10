@@ -1,10 +1,10 @@
 ---
 // “Services involved” on /privacy (WEBSITE.md §11.2), built from DOWNLOAD_HOSTS so the
 // page always names the real download host (R11.4, §5.6.4).
-import { DOWNLOAD_HOSTS } from '../config';
+import { ANALYTICS, DOWNLOAD_HOSTS } from '../config';
 import { privacyServices } from '../lib/legal';
 
-const rows = privacyServices(DOWNLOAD_HOSTS);
+const rows = privacyServices(DOWNLOAD_HOSTS, ANALYTICS.provider);
 ---
 
 <table class="legal-services">

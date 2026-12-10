@@ -6,6 +6,9 @@
 //
 //   <CommandBox command={HOMEBREW.install} />
 //   <CommandBox command="xcodebuild -downloadPlatform iOS" class="my-4" />
+import { ANALYTICS } from '../config';
+import { commandCopyEventClasses } from '../lib/analytics';
+
 export interface Props {
   command: string;
   /** Spoken name of the Copy button, e.g. “Copy the Homebrew command”. */
@@ -14,6 +17,8 @@ export interface Props {
 }
 
 const { command, copyLabel = 'Copy command', class: className } = Astro.props;
+// “Copy brew command” for Homebrew commands; nothing for others.
+const copyEventClasses = commandCopyEventClasses(ANALYTICS, command);
 ---
 
 <div data-command-box class:list={['cmd', className]}>
@@ -21,7 +26,9 @@ const { command, copyLabel = 'Copy command', class: className } = Astro.props;
   <!-- tabindex: a long command scrolls at phone widths, so keyboard users must be able
        to reach it (axe scrollable-region-focusable). -->
   <code data-command tabindex="0">{command}</code>
-  <button type="button" data-copy hidden aria-label={copyLabel} class="copybtn"><span data-copy-text>Copy</span></button>
+  <button type="button" data-copy hidden aria-label={copyLabel} class:list={['copybtn', ...copyEventClasses]}>
+    <span data-copy-text>Copy</span>
+  </button>
   <span data-copy-status class="sr-only" aria-live="polite"></span>
 </div>
 

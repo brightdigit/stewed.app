@@ -6,6 +6,9 @@
 //
 //   <div id="press-short"><p>…</p></div>
 //   <PressCopyButton target="press-short" label="Copy the short description" />
+import { ANALYTICS } from '../config';
+import { pressCopyEventClasses } from '../lib/analytics';
+
 export interface Props {
   /** id of the element whose text is copied. */
   target: string;
@@ -14,9 +17,16 @@ export interface Props {
 }
 
 const { target, label } = Astro.props;
+const copyEventClasses = pressCopyEventClasses(ANALYTICS);
 ---
 
-<button type="button" data-press-copy={target} hidden aria-label={label} class="copybtn press-copy">
+<button
+  type="button"
+  data-press-copy={target}
+  hidden
+  aria-label={label}
+  class:list={['copybtn', 'press-copy', ...copyEventClasses]}
+>
   <span data-press-copy-text>Copy</span>
 </button>
 <span data-press-copy-status={target} class="sr-only" aria-live="polite"></span>

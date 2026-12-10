@@ -21,7 +21,7 @@ export interface HomeOptions {
 }
 
 export type CtaPrimary =
-  | { kind: 'download'; label: string; sub: string; href: string }
+  | { kind: 'download'; label: string; sub: string; href: string; channel: 'stable'; version: string }
   | { kind: 'betaSignup'; label: string; sub: string; action: string; tags: readonly string[] }
   | { kind: 'disabled'; label: string; sub: string };
 
@@ -110,6 +110,8 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
           label: 'Download for Mac',
           sub: `Version ${release.latestStable.version} · Free`,
           href: release.latestStable.dmg.url,
+          channel: 'stable',
+          version: release.latestStable.version,
         },
         beside: { kind: 'homebrew', command: options.homebrewInstall },
         secondary: [...latestBeta, releaseNotes, ...allReleasesOnGitHub],

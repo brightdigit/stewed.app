@@ -203,12 +203,14 @@ export const BETA_SIGNUP = {
   privacyUrl: 'https://buttondown.com/legal/privacy',
 };
 
-// Analytics are off. Turning them on is a one-line change here plus a privacy-page
-// update in the same PR (agent-notes). BaseHead renders the Plausible script only
-// when provider === 'plausible'.
-export const ANALYTICS: { provider: null | 'plausible'; domain: string } = {
-  provider: null,
+// Cookie-free Plausible website analytics. `provider` is the one switch: null removes
+// the script, every tagged-event class and the CSP allowances. Never on Sparkle's
+// notes pages. Changing it changes privacy.mdx in the same PR (R11.7).
+export const ANALYTICS = {
+  provider: 'plausible', // null | 'plausible'
   domain: 'stewed.app',
+  scriptSrc: 'https://plausible.io/js/script.outbound-links.file-downloads.tagged-events.js',
+  eventEndpoint: 'https://plausible.io/api/event',
 };
 
 // Hosts that serve the DMG/zip files. Undecided (WEBSITE.md §24). Every download URL
@@ -754,17 +756,17 @@ Requirements:
 
 The privacy page must match the app’s real network surface (app SPEC v1) and this site:
 
-- **R11.1** **No analytics, cookies, ads or embedded third-party content** on the site. The one exception to “no data” is the home page’s Join the Waitlist form: a plain HTML POST of the email address to Buttondown, sent only when submitted. Buttondown runs BrightDigit’s newsletter: the address joins that list (not a Stewed-only list), tagged with `BETA_SIGNUP.tags`, and can unsubscribe at any time. The page names Buttondown and the tags in “This website” and in the services table, rendered from `BETA_SIGNUP`. No analytics, ads or crash-reporting SDK in the app.
+- **R11.1** **No cookies, ads or embedded third-party content** on the site. Website analytics are cookie-free **Plausible** (`ANALYTICS`): page views and the tagged events in §17.1, totals only, no IP address stored; never loaded on `/appcast.xml` or `/releases/{tag}/`. The privacy page’s “This website” section names Plausible, what it records and links its data policy (`PLAUSIBLE_DATA_POLICY_URL`), and the services table has a Plausible row. The one exception to “no data” is the home page’s Join the Waitlist form: a plain HTML POST of the email address to Buttondown, sent only when submitted. Buttondown runs BrightDigit’s newsletter: the address joins that list (not a Stewed-only list), tagged with `BETA_SIGNUP.tags`, and can unsubscribe at any time. The page names Buttondown and the tags in “This website” and in the services table, rendered from `BETA_SIGNUP`. No analytics, ads or crash-reporting SDK in the app.
 - **R11.2** **iCloud is read-only for public release data.** Stewed checks the account status, then queries BrightDigit’s public CloudKit database. It never writes to the user’s iCloud and doesn’t request name, email or contacts. The data is about Apple’s software releases, not the user.
 - **R11.3** **Runtime and simulator information stays on the Mac.** Stewed runs `xcrun simctl` and reads the Xcode settings it needs, and sends none of it anywhere. A release-data cache lives in its Application Support folder.
 - **R11.4** **Sparkle**: update checks fetch `https://stewed.app/appcast.xml`, which exposes the IP address and Stewed version (user agent) like any request. **No system profile is sent** (Sparkle system profiling stays off; tracked in brightdigit/Stewed). Update downloads come from the download host(s) in `DOWNLOAD_HOSTS`, named by `name` with a link to `privacyUrl`.
 - **R11.5** The site and the appcast are hosted on **GitHub Pages**; GitHub may keep server logs (link to GitHub’s privacy statement).
 - **R11.6** Homebrew’s own analytics policy applies to Homebrew (only if you install with `brew`).
-- **R11.7** If anything in the app or site changes these facts (analytics turned on, a new service, a different download host), the page changes in the same PR or release. Build guards: `assertPrivacyMatchesAnalytics` fails the build if analytics are on, and `assertPrivacyDescribesSignup` fails it unless `privacy.mdx` renders `BETA_SIGNUP.serviceName`, `.privacyUrl` and `.tags` from config with no tag typed by hand (both in `src/lib/legal.ts`, called from `src/pages/privacy.astro`).
+- **R11.7** If anything in the app or site changes these facts (analytics turned on, a new service, a different download host), the page changes in the same PR or release. Build guards: `assertPrivacyMatchesAnalytics` fails the build unless “This website” matches `ANALYTICS.provider` (names Plausible and links its data policy when on, says “no analytics” when off) and the page never says we collect nothing, and `assertPrivacyDescribesSignup` fails it unless `privacy.mdx` renders `BETA_SIGNUP.serviceName`, `.privacyUrl` and `.tags` from config with no tag typed by hand (both in `src/lib/legal.ts`, called from `src/pages/privacy.astro`).
 
 ### 11.2 Content
 
-Header: “Privacy Policy”, lede “Stewed doesn’t track you. iCloud is used only to read public release data.”, “Last updated {date}”. Three summary cards (No tracking; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Buttondown — only if you join the waitlist: the email address, on BrightDigit’s newsletter list, tagged with `BETA_SIGNUP.tags`; Homebrew — only if you install with `brew`), “We don’t sell or share data.” plus the one thing we do have (the waitlist email), Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
+Header: “Privacy Policy”, lede “The Stewed app doesn’t track you. iCloud is used only to read public release data. This website counts visits with Plausible, without cookies.”, “Last updated {date}”. Three summary cards (No tracking: no analytics or crash reporters in the app, cookie-free Plausible counts on the site; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Buttondown — only if you join the waitlist: the email address, on BrightDigit’s newsletter list, tagged with `BETA_SIGNUP.tags`; Plausible — counting visits without cookies, when `ANALYTICS` is on; Homebrew — only if you install with `brew`), “We don’t sell or share data.” plus the one thing we do have (the waitlist email), Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
 
 ---
 
@@ -810,7 +812,7 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 ### 14.2 `/releases/{tag}` — Sparkle release notes pages
 
 - **R14.2** One page per release at `/releases/{tag}` (e.g. `/releases/v1.0.0-beta.2`). It’s what `sparkle:releaseNotesLink` points to, so it must exist for every appcast item.
-- Uses NotesLayout: no nav, footer or banner; the title “Stewed {version}[ beta {n}]”, the date, and the rendered notes; system font; light and dark; readable in Sparkle’s small update window (about 500 px wide). A small “All release notes” link to `/releases`. `noindex`, excluded from the sitemap.
+- Uses NotesLayout: no nav, footer, banner or website analytics (`BaseHead analytics={false}`); the title “Stewed {version}[ beta {n}]”, the date, and the rendered notes; system font; light and dark; readable in Sparkle’s small update window (about 500 px wide). A small “All release notes” link to `/releases`. `noindex`, excluded from the sitemap.
 
 ---
 
@@ -843,7 +845,7 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
   - `default-src 'self'`, `img-src 'self' data:`, `font-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `connect-src 'self'`.
   - `form-action 'self'` plus the origin of `BETA_SIGNUP.action` (`https://buttondown.com`), derived from `src/config.ts`, never a literal, so the home page’s Join the Waitlist forms can post.
   - `script-src 'self'` plus SHA-256 hashes that Astro computes for every inlined `<script>`; `style-src 'self'` plus hashes for inlined `<style>`, and `style-src-attr 'unsafe-inline'` for `style="…"` attributes. The hashes are one site-wide list, the same on every page. No `'unsafe-inline'` for scripts, so inline event handlers (`onclick=`) and `javascript:` URLs never run. Stylesheets stay external (`inlineStylesheets: 'never'`).
-  - With Plausible on (`ANALYTICS`), `https://plausible.io` joins `script-src` and `connect-src`.
+  - With Plausible on (`ANALYTICS.provider`), the origin of `ANALYTICS.scriptSrc` joins `script-src` and the origin of `ANALYTICS.eventEndpoint` joins `connect-src` (both `https://plausible.io`), derived by `analyticsCspOrigins()` in `src/lib/analytics.ts`, never typed as literals. With it off, neither is allowed. The Plausible `<script>` is external (`src`), so it needs no hash, and events use tagged-event CSS classes, so there are no inline handlers.
   - A meta CSP can’t carry `frame-ancestors`, `report-uri`/`report-to` or `sandbox`, and GitHub Pages can’t send headers, so the site has no clickjacking protection and no violation reports.
   - `make check-csp` (`scripts/check-csp.js`, rules in `scripts/lib/csp-check.js`) reads the CSP meta back out of every `dist/**/*.html` and fails if a page lacks one, a `<form action>`/`formaction` origin isn’t allowed by `form-action`, an executable inline `<script>` (not `application/ld+json`) isn’t hashed in `script-src`, an external script’s origin isn’t allowed, an inline `<style>` isn’t hashed, or a page has an inline event handler or `javascript:` URL. A new form target or third-party script needs a `src/lib/csp.ts` change first.
 - **Sitemap:** `@astrojs/sitemap`, excluding `/releases/v*` and 404. `public/robots.txt`: allow all, `Sitemap: https://stewed.app/sitemap-index.xml`.
@@ -867,6 +869,20 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 ```
 
 Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
+
+### 17.1 Analytics
+
+`BaseHead` renders `<script defer data-domain data-api src>` from `ANALYTICS` (via `plausibleScript()`, `src/lib/analytics.ts`) on every page except NotesLayout’s. The bundle (`outbound-links.file-downloads.tagged-events`) counts page views, outbound link clicks and file downloads, plus these tagged events, emitted as `plausible-event-*` CSS classes only when `ANALYTICS.provider === 'plausible'`:
+
+| Event | Element | Props |
+|---|---|---|
+| `Download` | Real downloads only: the released-state “Download for Mac” DMG link (`DownloadCta`) and each DMG/Zip link on `/releases` (`ReleaseArticle`) | `location` (`hero`, `closing`, `releases`), `channel`, `version`, `file` (`dmg`, `zip`) |
+| `Join Waitlist` | The Join the Waitlist `<form>` (`WaitlistForm`), sent on submit; never the email address | `location` (`hero`, `closing`) |
+| `Press Kit Download` | The press-kit zip on `/press` | none |
+| `Copy brew command` | `CommandBox` Copy for `brew …` commands | none |
+| `Copy press text` | `PressCopyButton` | none |
+
+The Nav pill (“Get the Beta” / “Download”) and the launch banner only scroll to `/#download`, so they are never `Download` events.
 
 ---
 
@@ -996,7 +1012,7 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 
 ## 23. Non-goals (v1)
 
-- Analytics of any kind (a config switch exists, off).
+- Analytics, ads or crash reporting in the app. Cookies of any kind. (The website uses cookie-free Plausible, §17.1.)
 - Help search (no Pagefind).
 - Localisation (English only).
 - SEO article collections or a blog.
@@ -1011,7 +1027,7 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 
 ## 24. Open questions
 
-Resolved since the design README: binary host (GitHub Release assets on this repo, 2026-11-26); Homebrew tap (`brightdigit/homebrew-tap`, `brightdigit/tap/stewed`); appcast host (this site); emails (`support@stewed.app` only, no `press@`); analytics (none); Sparkle system profiling (off); terms (plain-language, BrightDigit, LLC, Michigan; reviewed in the PR); help search (dropped in v1).
+Resolved since the design README: binary host (GitHub Release assets on this repo, 2026-11-26); Homebrew tap (`brightdigit/homebrew-tap`, `brightdigit/tap/stewed`); appcast host (this site); emails (`support@stewed.app` only, no `press@`); analytics (cookie-free Plausible on the website only, approved 2026-12-10); Sparkle system profiling (off); terms (plain-language, BrightDigit, LLC, Michigan; reviewed in the PR); help search (dropped in v1).
 
 Still open. None of them blocks the build; the site’s design doesn’t depend on the answers:
 

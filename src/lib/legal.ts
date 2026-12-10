@@ -21,6 +21,7 @@ export const APPLE_PRIVACY_URL = 'https://www.apple.com/legal/privacy/';
 // Lives in config.ts so src/lib stays free of GitHub URLs (guard test in releases.test.ts).
 export { GITHUB_PRIVACY_URL } from '../config';
 export const HOMEBREW_ANALYTICS_URL = 'https://docs.brew.sh/Analytics';
+export const PLAUSIBLE_DATA_POLICY_URL = 'https://plausible.io/data-policy';
 export const SPARKLE_URL = 'https://sparkle-project.org';
 
 /** True when a download host is GitHub itself, so its row merges with the hosting row (R11.4). */
@@ -31,9 +32,12 @@ export function isGitHubHost(host: DownloadHost): boolean {
 /**
  * The “Services involved” table (§11.2): Apple iCloud, GitHub (hosting), one row per
  * download host (merged into GitHub's row when the host is GitHub), Buttondown (the
- * Join the Waitlist form), then Homebrew.
+ * Join the Waitlist form), Plausible (when website analytics are on), then Homebrew.
  */
-export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[] {
+export function privacyServices(
+  hosts: ReadonlyArray<DownloadHost>,
+  analyticsProvider: string | null = null,
+): ServiceRow[] {
   const githubHostsDownloads = hosts.some(isGitHubHost);
   const rows: ServiceRow[] = [
     {
@@ -58,6 +62,13 @@ export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[
     privacyUrl: BETA_SIGNUP.privacyUrl,
     usedFor: `Only if you join the waitlist: your email address, on BrightDigit’s newsletter list, tagged ${tagList(BETA_SIGNUP.tags)}.`,
   });
+  if (analyticsProvider === 'plausible') {
+    rows.push({
+      name: 'Plausible',
+      privacyUrl: PLAUSIBLE_DATA_POLICY_URL,
+      usedFor: 'Counting visits to this website, without cookies. Never in the app.',
+    });
+  }
   rows.push({
     name: 'Homebrew',
     privacyUrl: HOMEBREW_ANALYTICS_URL,
@@ -75,16 +86,55 @@ export function licenseUrl(repoPublic: boolean, appRepoUrl: string, mitLicenseUr
 }
 
 /**
- * The privacy page says the site has no analytics (R11.1). Turning analytics on
- * without rewriting that page would make it false, so the build stops (R11.7).
+ * Body of the “No tracking” summary card on /privacy (§11.2). Never says the site has
+ * no analytics while Plausible is on.
  */
-export function assertPrivacyMatchesAnalytics(provider: string | null): void {
-  if (provider !== null) {
-    throw new Error(
-      `ANALYTICS.provider is “${provider}”, but the privacy page says stewed.app has no analytics. ` +
-        'Update src/content/legal/privacy.mdx (and this check) in the same PR.',
-    );
+export function noTrackingSummaryBody(analyticsProvider: string | null): string {
+  if (analyticsProvider === 'plausible') {
+    return 'No analytics or crash reporters in the app. The site counts visits with Plausible, without cookies.';
   }
+  return 'No analytics, ads or crash reporters, in the app or on this site.';
+}
+
+/** The “## This website” section of privacy.mdx (or the whole text if it has none). */
+function websiteSectionOf(privacyBody: string): string {
+  const start = privacyBody.search(/^##\s+This website\b/im);
+  if (start === -1) return privacyBody;
+  const rest = privacyBody.slice(start);
+  const next = rest.slice(1).search(/^##\s+/m);
+  return next === -1 ? rest : rest.slice(0, next + 1);
+}
+
+/**
+ * Build guard (R11.7): the privacy page's “This website” section must match
+ * ANALYTICS.provider. With analytics off it says “no analytics” and doesn't name
+ * Plausible; with Plausible on it names Plausible, links its data policy
+ * (PLAUSIBLE_DATA_POLICY_URL) and never claims “no analytics”. The page must also
+ * never say it collects nothing at all, since the waitlist collects an email address.
+ */
+export function assertPrivacyMatchesAnalytics(provider: string | null, privacyBody: string): void {
+  const section = websiteSectionOf(privacyBody);
+  const claimsNoAnalytics = /\bno analytics\b/i.test(section);
+  const fail = (why: string) => {
+    throw new Error(`${why} Update src/content/legal/privacy.mdx in the same PR (WEBSITE.md R11.7).`);
+  };
+
+  if (/don[’']t collect any/i.test(privacyBody)) {
+    fail('The privacy page says we don’t collect any data, but the waitlist collects email addresses.');
+  }
+  if (provider === null) {
+    if (!claimsNoAnalytics) fail('ANALYTICS.provider is null, but “This website” doesn’t say “no analytics”.');
+    if (/\bplausible\b/i.test(section)) fail('ANALYTICS.provider is null, but “This website” still names Plausible.');
+    return;
+  }
+  if (provider === 'plausible') {
+    if (claimsNoAnalytics) fail('Plausible is on, but “This website” still says “no analytics”.');
+    if (!/\bPlausible\b/.test(section) || !section.includes('PLAUSIBLE_DATA_POLICY_URL')) {
+      fail('Plausible is on, but “This website” doesn’t name Plausible and link its data policy.');
+    }
+    return;
+  }
+  fail(`ANALYTICS.provider “${provider}” isn’t described by the privacy page.`);
 }
 
 function escapeRegExp(value: string): string {

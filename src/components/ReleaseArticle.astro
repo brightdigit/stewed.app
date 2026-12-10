@@ -10,9 +10,10 @@
 import ReleaseBadge from './ReleaseBadge.astro';
 import ReleaseIcon from './ReleaseIcon.astro';
 import ReleaseNotesBody from './ReleaseNotesBody.astro';
-import { APP_REPO_URL, REPO_PUBLIC } from '../config';
+import { ANALYTICS, APP_REPO_URL, REPO_PUBLIC } from '../config';
+import { downloadEventClasses } from '../lib/analytics';
 import { formatMegabytes, formatReleaseDate } from '../lib/release-notes';
-import { releaseTitle, type Release } from '../lib/releases';
+import { releaseTitle, releaseVersionLabel, type Release } from '../lib/releases';
 
 export interface Props {
   release: Release;
@@ -24,6 +25,9 @@ const title = releaseTitle(release);
 // The GitHub release page (never a download URL), shown only when REPO_PUBLIC (§14.1).
 const githubUrl = `${APP_REPO_URL}/releases/tag/${encodeURIComponent(release.tag)}`;
 const stable = release.channel === 'stable';
+const eventProps = { location: 'releases', channel: release.channel, version: releaseVersionLabel(release) } as const;
+const dmgClasses = downloadEventClasses(ANALYTICS, { ...eventProps, file: 'dmg' });
+const zipClasses = downloadEventClasses(ANALYTICS, { ...eventProps, file: 'zip' });
 ---
 
 <li id={release.tag} data-release data-channel={release.channel} class="entry">
@@ -41,14 +45,14 @@ const stable = release.channel === 'stable';
     <ReleaseNotesBody notes={release.notes} class="notes" />
     <ul class="dl" aria-label={`Downloads and links for ${title}`}>
       <li>
-        <a href={release.dmg.url}>
+        <a href={release.dmg.url} class:list={dmgClasses}>
           <ReleaseIcon name="download" />
           DMG <span class="size">{formatMegabytes(release.dmg.length)}</span>
           <span class="sr-only">, {title}</span>
         </a>
       </li>
       <li>
-        <a href={release.zip.url}>
+        <a href={release.zip.url} class:list={zipClasses}>
           <ReleaseIcon name="download" />
           Zip <span class="size">{formatMegabytes(release.zip.length)}</span>
           <span class="sr-only">, {title}</span>

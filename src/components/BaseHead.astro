@@ -4,6 +4,7 @@
 // Icon Composer export by scripts/generate-favicons.js). JSON-LD is added
 // per page (Schema.astro arrives with the home page) via BaseLayout's `head` slot.
 import { ANALYTICS, APP_NAME, SITE_URL } from '../config';
+import { plausibleScript } from '../lib/analytics';
 import { applyCsp } from '../lib/csp';
 import { canonicalUrl } from '../lib/paths';
 
@@ -20,12 +21,23 @@ export interface Props {
   image?: string;
   /** Overrides the canonical path (defaults to the current URL's path). */
   canonicalPath?: string;
+  /** Set false to leave out website analytics (NotesLayout: Sparkle's release-notes pages). */
+  analytics?: boolean;
 }
 
 const HOME_TITLE = `${APP_NAME}: safely delete old beta simulator runtimes`;
 
-const { title, description, ogType = 'website', noindex = false, image = '/og.png', canonicalPath } =
-  Astro.props;
+const {
+  title,
+  description,
+  ogType = 'website',
+  noindex = false,
+  image = '/og.png',
+  canonicalPath,
+  analytics = true,
+} = Astro.props;
+
+const plausible = plausibleScript(ANALYTICS, analytics);
 
 const fullTitle = title ? `${title} · ${APP_NAME}` : HOME_TITLE;
 const canonical = canonicalUrl(SITE_URL, canonicalPath ?? Astro.url.pathname);
@@ -71,9 +83,5 @@ if (import.meta.env.DEV && description.length > 160) {
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
 
-{/* Off by default (agent-notes 2026-10-31). Turning it on needs a privacy-page update. */}
-{
-  ANALYTICS.provider === 'plausible' && (
-    <script is:inline defer data-domain={ANALYTICS.domain} src="https://plausible.io/js/script.js" />
-  )
-}
+{/* Cookie-free Plausible (ANALYTICS in src/config.ts; never on Sparkle's notes pages). External, so the CSP allows its origin. */}
+{plausible && <script is:inline defer data-domain={plausible.domain} data-api={plausible.api} src={plausible.src} />}
