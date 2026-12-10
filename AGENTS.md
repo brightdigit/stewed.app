@@ -37,7 +37,7 @@ make build        # production build into dist/ (validates src/data/releases.jso
 make preview      # serve dist/
 make test         # unit tests (vitest): releases schema, release state, appcast
 make check-links  # internal link check over dist/, plus the app's required help URLs (run after make build)
-make check-schema # JSON-LD on every page: types and required fields (run after make build)
+make check-schema # JSON-LD on every page: types, required fields, per-page types (run after make build)
 make check-csp    # every page's forms, scripts and styles are allowed by its CSP meta tag (run after make build)
 make lighthouse   # Lighthouse CI against dist/
 make check-deploy # refuses sample release data / download hosts (CI runs it on main only)
@@ -53,8 +53,9 @@ lighthouserc.json
 public/CNAME                      stewed.app
 public/                           favicons, OG image, robots.txt, press assets
 scripts/check-links.js            internal link + required-URL check
-scripts/validate-schema.mjs       JSON-LD check (types and required fields)
+scripts/validate-schema.mjs       JSON-LD check over dist/ (CLI for scripts/lib/validate-schema.js)
 scripts/check-csp.js              CSP check: forms, inline scripts and styles vs. each page's CSP meta
+scripts/lib/                      pure, unit-tested helpers for the scripts (JSON-LD rules, CSP check, staged releases, site checks)
 scripts/publish-staged-releases.js  deploy step: publishes the draft Releases releases.json lists
 scripts/generate-press-kit-zip.js prebuild: public/downloads/stewed-press-kit.zip
 src/config.ts                     every site switch and constant (see WEBSITE.md §4)

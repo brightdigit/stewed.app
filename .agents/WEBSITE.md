@@ -129,7 +129,7 @@ export default defineConfig({
 | `make preview` | `npm run preview` | |
 | `make test` | `npm test` → `vitest run` | |
 | `make check-links` | `npm run check:links` | After `make build` |
-| `make check-schema` | `npm run check:schema` | After `make build`: JSON-LD types and required fields (`scripts/validate-schema.mjs`) |
+| `make check-schema` | `npm run check:schema` | After `make build`: JSON-LD types, required fields and per-page types (`scripts/validate-schema.mjs`, rules in `scripts/lib/validate-schema.js`, unit-tested) |
 | `make check-csp` | `npm run check:csp` | After `make build`: every page’s forms, scripts and styles are allowed by its CSP meta tag (`scripts/check-csp.js`, §17) |
 | `make lighthouse` | `npm run lighthouse` → `lhci autorun` | After `make build` |
 
@@ -143,6 +143,7 @@ AGENTS.md                        (real file; CLAUDE.md -> AGENTS.md)
 .mise.toml  Makefile  package.json  package-lock.json  astro.config.mjs  tsconfig.json  lighthouserc.json
 public/CNAME  public/robots.txt  public/favicon.svg  public/favicon-{16x16,32x32}.png  public/apple-touch-icon.png  public/og.png  public/press/…
 scripts/check-links.js  scripts/validate-schema.mjs  scripts/generate-press-kit-zip.js  scripts/generate-favicons.js
+scripts/lib/            (pure, unit-tested helpers, e.g. validate-schema.js)
 src/config.ts
 src/data/releases.json
 src/lib/releases.ts  src/lib/releases.test.ts
@@ -870,6 +871,7 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 
 Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
+<<<<<<< HEAD
 ### 17.1 Analytics
 
 `BaseHead` renders `<script defer data-domain data-api src>` from `ANALYTICS` (via `plausibleScript()`, `src/lib/analytics.ts`) on every page except NotesLayout’s. The bundle (`outbound-links.file-downloads.tagged-events`) counts page views, outbound link clicks and file downloads, plus these tagged events, emitted as `plausible-event-*` CSS classes only when `ANALYTICS.provider === 'plausible'`:
@@ -883,6 +885,9 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 | `Copy press text` | `PressCopyButton` | none |
 
 The Nav pill (“Get the Beta” / “Download”) and the launch banner only scroll to `/#download`, so they are never `Download` events.
+=======
+`make check-schema` (CI: “Validate JSON-LD”, after the build) checks every `application/ld+json` block in `dist/`: it parses (object, array or `@graph`), `@context` is `https://schema.org`, the `@type` is one of SoftwareApplication, TechArticle, HowTo, FAQPage, Organization or BreadcrumbList, and that type’s required fields are present, including nested Offer, Organization/Person, ListItem and Question/Answer, ISO dates, absolute URLs, a TechArticle headline of at most 110 characters and FAQ answers without HTML. `/` must carry SoftwareApplication, `/support/` FAQPage and every `/help/<slug>/` TechArticle + BreadcrumbList; it fails if `/` or `/support/` wasn’t built. A nested author or publisher Organization needs a name; its `url` is checked only when present (Google doesn’t require it, though the site always emits it).
+>>>>>>> 5d61492 (Validate JSON-LD structured data in CI (#34))
 
 ---
 
