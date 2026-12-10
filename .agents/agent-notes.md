@@ -33,3 +33,4 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-12-10: The beta sign-up button reads “Join the Waitlist” (banner: “Join the waitlist by email”), not “Request the Beta”.
 - 2026-12-10: The home hero screenshot is a scroll-driven walkthrough (cursor → trash → confirmation sheet → Delete), ported from mistico.dev’s HeroSequence; the static pins and sheet stay the no-JS / reduced-motion fallback.
 - 2026-12-10: The home page’s savings pie (HomeSavings, after the hero) is abstract (no GB figures) and 3D, animated on scroll.
+- 2026-12-10: Home hero fold (R10.1): no launch banner on `/`; h1 “Safely delete old betas.” on one line; one-line lede; version, requirements and release links merged into one meta line under the CTA. Measure the submit button, not the form.

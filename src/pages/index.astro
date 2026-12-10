@@ -1,5 +1,6 @@
 ---
-// Home page (WEBSITE.md §10). The LaunchBanner (beta state) comes from BaseLayout.
+// Home page (WEBSITE.md §10). No LaunchBanner here: the hero holds the waitlist form
+// it links to, and the fold (R10.1) can't spare the height.
 // Every version and download link comes from the derived release state (§7);
 // nothing here is hard-coded. The hero’s CTA block carries id="download", which
 // the Nav pill and other pages link to.
@@ -45,7 +46,7 @@ const schema = softwareApplicationJsonLd(release, {
 });
 ---
 
-<BaseLayout drawing="Home" description="Old Xcode beta runtimes fill your Mac’s System Data. Stewed is a free app that finds the ones with something newer installed and deletes them after you confirm.">
+<BaseLayout drawing="Home" launchBanner={false} description="Old Xcode beta runtimes fill your Mac’s System Data. Stewed is a free app that finds the ones with something newer installed and deletes them after you confirm.">
   <script slot="head" type="application/ld+json" is:inline set:html={jsonLdScript(schema)} />
   <HomeHero cta={cta} />
   <HomeSavings />

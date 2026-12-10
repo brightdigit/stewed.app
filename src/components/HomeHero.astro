@@ -1,6 +1,7 @@
 ---
 // Home hero (WEBSITE.md §10.2), a blue band: HeroDrawing → “Stewed” → h1 with the
-// red “beta” tab → lede → `#download` CTA row → requirements line → secondary line
+// red “betas” tab, one line → one-line lede → `#download` CTA row → one meta line
+// (version, requirements, release links)
 // → the runtimes window with pins above its top edge (hairline leaders to their
 // targets, never covering the UI) and the N = 0 delete sheet overlapping on desktop.
 // With JS and motion allowed, HeroSequence turns the window into a scroll walkthrough
@@ -31,7 +32,14 @@ const pins = [
   { left: '49.2%', reach: '15.4%' },
   { left: '90%', reach: '9.6%' },
 ];
-const check = 'm5 8.2 2 2 4-4.2';
+// One line under the CTA (R10.1): the beta form's sub line, the requirements, then
+// the secondary links. Download and disabled buttons carry their sub inside.
+const meta = [
+  ...(cta.primary.kind === 'betaSignup' ? [{ label: cta.primary.sub }] : []),
+  { label: `macOS ${MIN_MACOS} or later` },
+  { label: 'Xcode' },
+  ...cta.secondary,
+] as { label: string; href?: string; prefix?: string }[];
 ---
 
 <section class="band home-hero" aria-labelledby="hero-title">
@@ -39,33 +47,22 @@ const check = 'm5 8.2 2 2 4-4.2';
     <HeroDrawing />
     {cta.showComingSoonChip && <p class="hero-chip">Coming soon to the Mac</p>}
     <p class="name">{APP_NAME}</p>
-    <h1 id="hero-title">Safely delete old <em>beta</em><br /> simulator runtimes.</h1>
-    <p class="lede">
-      Xcode doesn’t clean up old beta runtimes, and each one takes gigabytes. Stewed finds the ones you’ve replaced,
-      and deletes them when you confirm.
-    </p>
-    <DownloadCta cta={cta} id="download" />
-    <ul class="reqs">
-      <li>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg>macOS {MIN_MACOS} or later
-      </li>
-      <li>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg>Xcode
-      </li>
-    </ul>
-    {
-      cta.secondary.length > 0 && (
-        <p class="secondary">
-          {cta.secondary.map((item, index) => (
-            <>
-              {index > 0 && ' · '}
+    <h1 id="hero-title">Safely delete old <em>betas</em>.</h1>
+    <p class="lede">Stewed finds the beta simulator runtimes you’ve replaced and deletes them when you confirm.</p>
+    <DownloadCta cta={cta} id="download" sub={false} />
+    <p class="meta">
+      {
+        meta.map((item, index) => (
+          <>
+            {index > 0 && <span class="sep" aria-hidden="true"> · </span>}
+            <span>
               {item.prefix && <>{item.prefix} </>}
               {item.href ? <a href={item.href}>{item.label}</a> : item.label}
-            </>
-          ))}
-        </p>
-      )
-    }
+            </span>
+          </>
+        ))
+      }
+    </p>
 
     <ol class="legend" aria-label="What the numbers show">
       <li><span>An info bar shows how much space superseded betas use. One click selects them.</span></li>
@@ -153,46 +150,21 @@ const check = 'm5 8.2 2 2 4-4.2';
     line-height: 1.33;
     letter-spacing: 0.011em;
     color: var(--on-bp);
-    max-width: 780px;
+    max-width: 900px;
     margin: 14px auto 0;
   }
 
-  .home-hero .reqs {
-    display: flex;
-    gap: 8px 22px;
-    justify-content: center;
-    flex-wrap: wrap;
-    list-style: none;
-    margin-top: 18px;
-    font-size: 14px;
-    color: var(--on-bp);
-    letter-spacing: -0.016em;
-  }
-
-  .home-hero .reqs li {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .home-hero .reqs svg {
-    width: 15px;
-    height: 15px;
-    flex: none;
-  }
-
-  .home-hero .reqs a,
-  .home-hero .secondary a {
-    text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.5);
-    text-underline-offset: 0.18em;
-  }
-
-  .home-hero .secondary {
-    margin-top: 6px;
+  .home-hero .meta {
+    margin-top: 12px;
     font-size: 13px;
     color: var(--on-bp-2);
     letter-spacing: -0.01em;
+  }
+
+  .home-hero .meta a {
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.5);
+    text-underline-offset: 0.18em;
   }
 
   /* Screenshot with corner marks, edge pins and hairline leaders. */
@@ -347,22 +319,12 @@ const check = 'm5 8.2 2 2 4-4.2';
       letter-spacing: -0.01em;
     }
 
-    .home-hero h1 br {
-      display: none;
-    }
-
     .home-hero h1 em {
       border-radius: 8px;
     }
 
     .home-hero .lede {
       font-size: 18px;
-    }
-
-    .home-hero .reqs {
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
     }
 
     .hero-figure {

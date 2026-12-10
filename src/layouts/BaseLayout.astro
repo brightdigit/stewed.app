@@ -1,6 +1,7 @@
 ---
 // Every regular page (WEBSITE.md §5.5): <html lang="en">, BaseHead, skip link,
-// Nav, LaunchBanner (beta state only, §7.3), an optional `banner` slot,
+// Nav, LaunchBanner (beta state only, §7.3; off on the home page, whose hero holds
+// the form it links to), an optional `banner` slot,
 // <main id="content"> and Footer.
 //
 //   <BaseLayout title="Support" description="…">
@@ -17,9 +18,11 @@ import '../styles/global.css';
 export type Props = HeadProps & {
   /** Page name in the footer’s aria-hidden drawing line (“DWG. STW-001 · Help”). */
   drawing?: string;
+  /** Show the LaunchBanner (beta state only). The home page turns it off (R10.1). */
+  launchBanner?: boolean;
 };
 
-const { drawing, ...props } = Astro.props;
+const { drawing, launchBanner = true, ...props } = Astro.props;
 ---
 
 <!doctype html>
@@ -36,7 +39,7 @@ const { drawing, ...props } = Astro.props;
       Skip to content
     </a>
     <Nav />
-    <LaunchBanner />
+    {launchBanner && <LaunchBanner />}
     <slot name="banner" />
     <main id="content" tabindex="-1" class="flex-1 outline-none">
       <slot />
