@@ -13,7 +13,7 @@ Convention:
 
 - [Reference sites](reference-sites.md) — atleast.app is the stack/CI/layout reference; month.bar gave hero order, ContentLayout, LaunchBanner, press kit and 404
 - [releases.json and the appcast](releases-appcast-contract.md) — Stewed’s release CI stages each build (draft Release + releases.json PR); the merge publishes; the site derives /appcast.xml, /releases and the CTA; URLs are opaque
-- [Help URL contract](help-url-contract.md) — the app hard-codes 11 `/help` paths plus `#cant-delete`; check-links enforces them
+- [Help URL contract](help-url-contract.md) — the app hard-codes 12 `/help` paths plus `#cant-delete`; check-links enforces them
 - [Stale app mockups](stale-app-mockups.md) — old exported mockups are wrong; since 2026-11-24 the site uses real app captures (delete sheet cropped from the full window); 04-runtime-menu not used yet
 - [Go-live plan](go-live-plan.md) — this repo public at the first beta (Stewed stays private, REPO_PUBLIC off), Pages + DNS + main ruleset, first staging PR replaces the sample, SUFeedURL check
 - [Toolchain pins](toolchain-pins.md) — exact npm pins, TypeScript 6 (not 7) for @astrojs/check, Makefile falls back to npm without mise, running lhci with Playwright Chromium
