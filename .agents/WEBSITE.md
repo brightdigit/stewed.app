@@ -611,7 +611,7 @@ The app links to these paths. They are an API: **they must exist, keep their anc
 |---|---|---|
 | `/help` | Help ▸ Stewed Help | Stewed Help |
 | `/help/deleting-runtimes` | Delete confirmation, Help (?) button (app SPEC §4.2) | Deleting runtimes safely |
-| `/help/simctl` | “Can’t Read from simctl” screen, Help (?) button (§4.4, §4.7) | Can’t Read from simctl |
+| `/help/simctl` | “Can’t Read from simctl” screen (a failed first read), Help (?) button (§4.4, #149) | Can’t Read from simctl |
 | `/help/simctl-errors` | `simctl` failure alert, Help (?) button (§4.4) | When a delete fails |
 | `/help/icloud` | Sign In to iCloud screen (§4.4) | Why Stewed needs iCloud |
 | `/help/xcode` | Xcode Is Required screen (§4.4) and Settings ▸ Xcode | Xcode and the Command Line Tools |
@@ -657,7 +657,7 @@ Header “Stewed Help”, lede “How Stewed decides what’s safe to delete, an
 - **Getting started:** Installing and updating Stewed (`install`), Why Stewed needs iCloud (`icloud`), Xcode and the Command Line Tools (`xcode`).
 - **Runtimes:** How runtime statuses work (`runtime-status`), Deleting runtimes safely (`deleting-runtimes`), Runtimes you can’t delete (→ `/help/runtime-status#cant-delete`).
 - **Simulators:** Managing simulators (`simulators`).
-- **Troubleshooting:** When a delete fails (`simctl-errors`), Release data unavailable (`release-data`), Can’t Read from simctl (`simctl`).
+- **Troubleshooting:** Can’t Read from simctl (`simctl`), When a delete fails (`simctl-errors`), Release data unavailable (`release-data`).
 - **Reference:** Keyboard shortcuts (`keyboard-shortcuts`), Copying and exporting lists (`copy-and-export`).
 
 Footer line: “Can’t find an answer? Visit [Support](/support).” plus “or open an issue” only when `REPO_PUBLIC`.
@@ -686,11 +686,13 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - Related: deleting-runtimes, release-data.
 
 **`simctl` — Can’t Read from simctl.**
-- What it means: Stewed reads runtimes and simulators with `xcrun simctl runtime list -j` and `simctl list -j` from the active Xcode. Shows when the very first read fails; a later failed re-read keeps the last lists and doesn’t show it.
-- Buttons (leading to trailing): **Help (?)**, **Show Activity** (opens Window ▸ Activity `⌥⌘0` at the failed read, showing exact command, exit code and standard error), **Choose Xcode…** (Settings ▸ Xcode), **Open Xcode**, **Retry** (default, Return).
-- Common fixes (generic advice, no quoted `simctl` stderr or per-cause messages): open Xcode once to finish installing components (Xcode ▸ Settings ▸ Components), point `xcode-select` at a full Xcode or pick one in Settings ▸ Xcode, wait and Retry after a restart (cold `simctl` can take over a minute).
-- Getting help: copy the Activity entry (`⌘C`) into a bug report.
-- Related: simctl-errors, xcode, `/support`.
+- Meaning: Stewed reads runtimes and simulators with `simctl` from the active Xcode. The screen shows only when the **first** read fails (a later failed re-read keeps the last lists). Never “0 runtimes” or “Nothing to clean up” in its place.
+- Buttons, as the app has them (app SPEC §4.4): Help (?) in the bottom-leading corner (this page); a link-style **Show Details…** (opens the Activity window at this read: command, exit code, standard error); **Open Xcode** with **Choose Xcode…** in its menu (opens Settings ▸ Xcode); **Retry**, the default (Return).
+- The Activity window: Window ▸ Activity ⌥⌘0, newest first, a disclosure per entry; ⌘C copies the selected entries.
+- Common fixes, generic only: open Xcode once and let it finish setting up (Xcode ▸ Settings ▸ Components); use a full Xcode, not the Command Line Tools (→ `xcode`); wait and Retry after a restart or Xcode update; restart the Mac.
+- Getting help: copy the Activity entry (⌘C) into a support message.
+- Don’t quote `simctl` stderr (R9.4) and don’t document per-cause messages (app work, brightdigit/Stewed#204). Different from `simctl-errors`, the alert after a delete or other action.
+- Related: simctl-errors, xcode.
 
 **`simctl-errors` — When a delete fails.**
 - Stewed runs `simctl` once per runtime and simulator, so one failure doesn’t stop the rest.
