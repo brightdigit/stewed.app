@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ANALYTICS } from '../config';
-import { applyCsp, buildCspPolicy, PLAUSIBLE_ORIGIN, type CspRegistrar } from './csp';
+import { ANALYTICS, BETA_SIGNUP } from '../config';
+import { applyCsp, BETA_SIGNUP_ORIGIN, buildCspPolicy, PLAUSIBLE_ORIGIN, type CspRegistrar } from './csp';
 
 describe('buildCspPolicy', () => {
   it('emits the baseline directives without analytics when provider is null', () => {
@@ -12,7 +12,7 @@ describe('buildCspPolicy', () => {
       "font-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      `form-action 'self' ${BETA_SIGNUP_ORIGIN}`,
       "connect-src 'self'",
     ]);
     expect(policy.scriptResources).toEqual(["'self'"]);
@@ -31,7 +31,7 @@ describe('buildCspPolicy', () => {
       "font-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      `form-action 'self' ${BETA_SIGNUP_ORIGIN}`,
       `connect-src 'self' ${PLAUSIBLE_ORIGIN}`,
     ]);
     expect(policy.scriptResources).toEqual(["'self'", PLAUSIBLE_ORIGIN]);
@@ -44,6 +44,13 @@ describe('buildCspPolicy', () => {
     const policy = buildCspPolicy(ANALYTICS);
     expect(policy.scriptResources).toEqual(["'self'"]);
     expect(policy.directives).toContain("connect-src 'self'");
+  });
+
+  it('allows the beta sign-up form origin from config in form-action', () => {
+    expect(BETA_SIGNUP_ORIGIN).toBe(new URL(BETA_SIGNUP.action).origin);
+    expect(BETA_SIGNUP_ORIGIN).toBe('https://buttondown.com');
+    const policy = buildCspPolicy({ provider: null, domain: 'stewed.app' });
+    expect(policy.directives).toContain(`form-action 'self' ${BETA_SIGNUP_ORIGIN}`);
   });
 
   it('omits directives that browsers ignore in <meta> CSP tags', () => {
@@ -78,7 +85,7 @@ describe('applyCsp', () => {
       "font-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      `form-action 'self' ${BETA_SIGNUP_ORIGIN}`,
       "connect-src 'self'",
     ]);
     expect(rec.scriptResources).toEqual(["'self'"]);

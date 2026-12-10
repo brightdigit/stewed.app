@@ -130,6 +130,7 @@ export default defineConfig({
 | `make test` | `npm test` → `vitest run` | |
 | `make check-links` | `npm run check:links` | After `make build` |
 | `make check-schema` | `npm run check:schema` | After `make build`: JSON-LD types and required fields (`scripts/validate-schema.mjs`) |
+| `make check-csp` | `npm run check:csp` | After `make build`: every page’s forms, scripts and styles are allowed by its CSP meta tag (`scripts/check-csp.js`, §17) |
 | `make lighthouse` | `npm run lighthouse` → `lhci autorun` | After `make build` |
 
 ### 3.4 Repository layout
@@ -829,6 +830,13 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 
 - `BaseHead`: `<title>` as “{Page} · Stewed” (home: “Stewed: safely delete old beta simulator runtimes”), meta description (≤ 160 chars), canonical URL (`SITE_URL` + path in the trailing-slash form Pages serves, e.g. `/help/icloud/`), `theme-color` for light and dark, favicon set and `apple-touch-icon` (from the real Icon Composer exports), `color-scheme` meta.
 - **Open Graph / Twitter:** `og:type` website (article for help), `og:title`, `og:description`, `og:url`, `og:image` `https://stewed.app/og.png` (1200 × 630, from `.agents/designs/assets/og-image.png`; it shows no version, so it never goes stale), `og:site_name` Stewed, `twitter:card` `summary_large_image`.
+- **Content-Security-Policy:** Astro 7’s `security: { csp: true }` emits a `<meta http-equiv="content-security-policy">` on every page. `BaseHead` registers the site’s directives through `applyCsp(Astro.csp, ANALYTICS)` (`src/lib/csp.ts`):
+  - `default-src 'self'`, `img-src 'self' data:`, `font-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `connect-src 'self'`.
+  - `form-action 'self'` plus the origin of `BETA_SIGNUP.action` (`https://buttondown.com`), derived from `src/config.ts`, never a literal, so the home page’s Join the Waitlist forms can post.
+  - `script-src 'self'` plus SHA-256 hashes that Astro computes for every inlined `<script>`; `style-src 'self'` plus hashes for inlined `<style>`, and `style-src-attr 'unsafe-inline'` for `style="…"` attributes. The hashes are one site-wide list, the same on every page. No `'unsafe-inline'` for scripts, so inline event handlers (`onclick=`) and `javascript:` URLs never run. Stylesheets stay external (`inlineStylesheets: 'never'`).
+  - With Plausible on (`ANALYTICS`), `https://plausible.io` joins `script-src` and `connect-src`.
+  - A meta CSP can’t carry `frame-ancestors`, `report-uri`/`report-to` or `sandbox`, and GitHub Pages can’t send headers, so the site has no clickjacking protection and no violation reports.
+  - `make check-csp` (`scripts/check-csp.js`, rules in `scripts/lib/csp-check.js`) reads the CSP meta back out of every `dist/**/*.html` and fails if a page lacks one, a `<form action>`/`formaction` origin isn’t allowed by `form-action`, an executable inline `<script>` (not `application/ld+json`) isn’t hashed in `script-src`, an external script’s origin isn’t allowed, an inline `<style>` isn’t hashed, or a page has an inline event handler or `javascript:` URL. A new form target or third-party script needs a `src/lib/csp.ts` change first.
 - **Sitemap:** `@astrojs/sitemap`, excluding `/releases/v*` and 404. `public/robots.txt`: allow all, `Sitemap: https://stewed.app/sitemap-index.xml`.
 - **JSON-LD** on the home page (`Schema.astro`):
 
@@ -886,7 +894,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 ### 20.1 Requirements
 
-- **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, `make check-schema`, and Lighthouse.
+- **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, `make check-schema`, `make check-csp`, and Lighthouse.
 - **R20.2** A push to `main` builds, checks, publishes the staged Releases that `releases.json` lists (§21, R21.3), and deploys to GitHub Pages. Nothing else deploys or publishes a Release.
 - **R20.3** The deploy refuses placeholder data (R4.2).
 - **R20.4** No Claude/agent workflows.
@@ -894,7 +902,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 ### 20.2 Workflows *(non-normative; copy atleast.app’s)*
 
-- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v4`, environment `github-pages`.
+- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`, `npm run check:schema`, `npm run check:csp`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v4`, environment `github-pages`.
 - `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) only, with a per-branch concurrency group that cancels superseded runs; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
 - No `lfs: true` unless LFS is adopted.
 
@@ -952,7 +960,7 @@ The app must ship with `SUFeedURL = https://stewed.app/appcast.xml`, keep `SUEna
 
 Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 
-- [ ] `make install && make test && make build && make check-links && make check-schema` pass locally and in CI.
+- [ ] `make install && make test && make build && make check-links && make check-schema && make check-csp` pass locally and in CI.
 - [ ] `make lighthouse` meets §19 on every listed URL.
 - [ ] Each page’s Playwright screenshot (1440 light, 1440 dark, 390 light, 390 dark; home also 1440 × 900 and 1280 × 800 first screens) is compared with its design PNG; differences are intended (§5.6) or fixed. Screenshots are in the PR.
 - [ ] **Fold (R10.1):** measure with Playwright at 1440 × 900 (download button bottom ≤ 640 px, screenshot top ≤ 760 px), 1280 × 800 (download button fully visible) and 390 × 844 (download button visible). Put the numbers in the PR.

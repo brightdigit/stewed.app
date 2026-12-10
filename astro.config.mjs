@@ -17,9 +17,11 @@ export default defineConfig({
   // Astro 7 defaults compressHTML to 'jsx', which strips whitespace between inline
   // elements in prose. `true` keeps the whitespace-safe minification (as atleast.app).
   compressHTML: true,
-  // Emit a <meta http-equiv="content-security-policy"> tag with per-page SHA-256
-  // hashes for Astro's inlined scripts and styles (directives are registered in
-  // BaseHead.astro via src/lib/csp.ts).
+  // Emit a <meta http-equiv="content-security-policy"> tag with SHA-256 hashes for
+  // Astro's inlined scripts and styles (one site-wide list, not per page; directives
+  // are registered in BaseHead.astro via src/lib/csp.ts). A meta CSP can't carry
+  // frame-ancestors or report-uri, and GitHub Pages can't send headers, so there is
+  // no clickjacking header. `make check-csp` checks the built pages.
   security: { csp: true },
   integrations: [
     mdx(),

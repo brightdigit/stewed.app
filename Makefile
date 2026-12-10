@@ -9,7 +9,7 @@ endif
 
 PORT ?=
 
-.PHONY: install dev build preview test check check-links check-schema check-deploy lighthouse generate-favicons clean
+.PHONY: install dev build preview test check check-links check-schema check-csp check-deploy lighthouse generate-favicons clean
 
 install:
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 $(NPM) ci
@@ -38,6 +38,10 @@ check-links:
 # After `make build`: JSON-LD on every page (types and required fields).
 check-schema:
 	$(NPM) run check:schema
+
+# After `make build`: every page's forms, scripts and styles are allowed by its CSP.
+check-csp:
+	$(NPM) run check:csp
 
 # Refuses placeholder release data and download hosts (runs on main in CI).
 check-deploy:
