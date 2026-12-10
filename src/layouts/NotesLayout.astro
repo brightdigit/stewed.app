@@ -17,7 +17,8 @@ const { title, description } = Astro.props;
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} noindex />
+    {/* Sparkle opens this page inside the app: never load website analytics here. */}
+    <BaseHead title={title} description={description} noindex analytics={false} />
     <slot name="head" />
   </head>
   <body class="bg-bg text-text">

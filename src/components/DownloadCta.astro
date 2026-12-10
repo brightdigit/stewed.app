@@ -8,12 +8,18 @@
 //   released    “Download for Mac” → latestStable.dmg.url + Homebrew CommandBox
 //
 // `beside={false}` drops what sits beside the button (the closing section).
+// `location` (hero or closing) goes with the Plausible “Download” and “Join Waitlist”
+// events as a prop (src/lib/analytics.ts).
 import CommandBox from './CommandBox.astro';
 import WaitlistForm from './WaitlistForm.astro';
+import { ANALYTICS } from '../config';
+import { downloadEventClasses } from '../lib/analytics';
 import type { DownloadCtaModel } from '../lib/home';
 
 export interface Props {
   cta: DownloadCtaModel;
+  /** Where this CTA sits, for the analytics event props. */
+  location: 'hero' | 'closing';
   beside?: boolean;
   id?: string;
   class?: string;
@@ -21,16 +27,21 @@ export interface Props {
   sub?: boolean;
 }
 
-const { cta, beside: showBeside = true, id, class: className, sub: showSub = true } = Astro.props;
+const { cta, location, beside: showBeside = true, id, class: className, sub: showSub = true } = Astro.props;
 const { primary, beside } = cta;
 const inputId = id ? `${id}-beta-email` : 'closing-beta-email';
+// Only the released state's DMG link is a real download (the beta state is a form).
+const downloadClasses =
+  primary.kind === 'download'
+    ? downloadEventClasses(ANALYTICS, { location, channel: primary.channel, version: primary.version, file: 'dmg' })
+    : [];
 const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
 ---
 
 <div class:list={['cta-row', className]} id={id}>
   {
     primary.kind === 'download' ? (
-      <a class="btn" href={primary.href} data-measure={id ? 'cta' : undefined}>
+      <a class:list={['btn', ...downloadClasses]} href={primary.href} data-measure={id ? 'cta' : undefined}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d={arrow} />
         </svg>
@@ -45,6 +56,7 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
         action={primary.action}
         tags={primary.tags}
         inputId={inputId}
+        location={location}
         sub={showSub ? primary.sub : undefined}
         measure={id ? 'cta' : undefined}
       />
@@ -68,6 +80,7 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
         action={beside.action}
         tags={beside.tags}
         inputId={inputId}
+        location={location}
         class="cta-beside-form"
       />
     )

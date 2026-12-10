@@ -29,3 +29,4 @@ Convention:
 - [Hero walkthrough](hero-walkthrough.md) — ported from mistico.dev; overflow: clip; animation-timeline minifier gotcha
 - [GitHub PR stacks](gh-stack.md) — gh stack link needs --base v0.26.1101 or it retargets the bottom PR to main
 - [Buttondown waitlist form](buttondown-waitlist.md) — 2026-12-10 (#41): one form only, BETA_SIGNUP.tags `stewed` + `stewed-beta-261210`, embed=1, comingSoon shows it too, privacy build guard renders tags from config
+- [Plausible website analytics](plausible-analytics.md) — approved 2026-12-10 (#37); one switch in config, CSP origins derived from it, never on Sparkle notes pages; event list in WEBSITE.md §17.1

@@ -6,11 +6,10 @@ import LegalSummaryCards from '../components/LegalSummaryCards.astro';
 import { ANALYTICS, BETA_SIGNUP } from '../config';
 import { assertPrivacyDescribesSignup, assertPrivacyMatchesAnalytics } from '../lib/legal';
 
-// The page says the site has no analytics (R11.1, R11.7): fail the build if that stops being true.
-assertPrivacyMatchesAnalytics(ANALYTICS.provider);
-
 const entry = await getEntry('legal', 'privacy');
 if (!entry) throw new Error('Missing src/content/legal/privacy.mdx');
+// The website section matches ANALYTICS.provider (R11.1, R11.7).
+assertPrivacyMatchesAnalytics(ANALYTICS.provider, entry.body ?? '');
 // The page names the waitlist form's service and tags from BETA_SIGNUP (R11.7).
 assertPrivacyDescribesSignup(entry.body ?? '', BETA_SIGNUP.tags);
 const { Content } = await render(entry);

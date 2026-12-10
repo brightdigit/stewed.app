@@ -4,11 +4,13 @@ import {
   assertPrivacyDescribesSignup,
   assertPrivacyMatchesAnalytics,
   licenseUrl,
+  noTrackingSummaryBody,
+  PLAUSIBLE_DATA_POLICY_URL,
   privacyServices,
   tagList,
   type DownloadHost,
 } from './legal';
-import { APP_REPO_URL, BETA_SIGNUP, DOWNLOAD_HOSTS, MIT_LICENSE_URL } from '../config';
+import { ANALYTICS, APP_REPO_URL, BETA_SIGNUP, DOWNLOAD_HOSTS, MIT_LICENSE_URL } from '../config';
 
 const cdn: DownloadHost = { name: 'Example CDN', hostnames: ['cdn.example.com'], privacyUrl: 'https://example.com/p' };
 const github: DownloadHost = {
@@ -18,6 +20,12 @@ const github: DownloadHost = {
 };
 
 describe('privacyServices', () => {
+  it('lists iCloud, GitHub, Buttondown, Plausible and Homebrew for the site config', () => {
+    const rows = privacyServices([github], ANALYTICS.provider);
+    expect(rows.map((r) => r.name)).toEqual(['Apple iCloud (CloudKit)', 'GitHub', 'Buttondown', 'Plausible', 'Homebrew']);
+    expect(rows[3]?.privacyUrl).toBe(PLAUSIBLE_DATA_POLICY_URL);
+  });
+
   it('lists iCloud, GitHub hosting, each download host, Buttondown and Homebrew', () => {
     const rows = privacyServices([cdn]);
     expect(rows.map((r) => r.name)).toEqual(['Apple iCloud (CloudKit)', 'GitHub', 'Example CDN', 'Buttondown', 'Homebrew']);
@@ -53,9 +61,40 @@ describe('licenseUrl', () => {
 });
 
 describe('assertPrivacyMatchesAnalytics', () => {
-  it('passes with analytics off and fails with them on', () => {
-    expect(() => assertPrivacyMatchesAnalytics(null)).not.toThrow();
-    expect(() => assertPrivacyMatchesAnalytics('plausible')).toThrow(/privacy/);
+  const off = '## This website\n\nstewed.app has no analytics.\n\n## Services involved\n';
+  const on =
+    '## This website\n\nstewed.app uses Plausible. See <a href={PLAUSIBLE_DATA_POLICY_URL}>its policy</a>.\n\n## Services involved\n';
+
+  it('passes when the website section matches the provider', () => {
+    expect(() => assertPrivacyMatchesAnalytics(null, off)).not.toThrow();
+    expect(() => assertPrivacyMatchesAnalytics('plausible', on)).not.toThrow();
+  });
+
+  it('fails when the website section and the provider disagree', () => {
+    expect(() => assertPrivacyMatchesAnalytics('plausible', off)).toThrow(/privacy/);
+    expect(() => assertPrivacyMatchesAnalytics(null, on)).toThrow(/privacy/);
+    expect(() => assertPrivacyMatchesAnalytics('plausible', on.replace('{PLAUSIBLE_DATA_POLICY_URL}', '"x"'))).toThrow(/data policy/);
+  });
+
+  it('ignores the app’s “no analytics” sentence outside the website section', () => {
+    expect(() => assertPrivacyMatchesAnalytics('plausible', `## What Stewed reads\n\nStewed has no analytics.\n\n${on}`)).not.toThrow();
+  });
+
+  it('fails if the page says we collect nothing (the waitlist collects emails)', () => {
+    expect(() => assertPrivacyMatchesAnalytics('plausible', `${on}\nWe don’t sell data, because we don’t collect any.`)).toThrow(/email/);
+  });
+
+  it('passes for the real privacy page', () => {
+    const body = readFileSync(new URL('../content/legal/privacy.mdx', import.meta.url), 'utf8');
+    expect(() => assertPrivacyMatchesAnalytics(ANALYTICS.provider, body)).not.toThrow();
+  });
+});
+
+describe('noTrackingSummaryBody', () => {
+  it('never says the site has no analytics while Plausible is on', () => {
+    expect(noTrackingSummaryBody('plausible')).toMatch(/Plausible/);
+    expect(noTrackingSummaryBody('plausible')).not.toMatch(/on this site/);
+    expect(noTrackingSummaryBody(null)).toMatch(/on this site/);
   });
 });
 

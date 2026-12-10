@@ -53,12 +53,22 @@ export const BETA_SIGNUP: {
   privacyUrl: 'https://buttondown.com/legal/privacy',
 };
 
-// Analytics are off. Turning them on is a one-line change here plus a privacy-page
-// update in the same PR (agent-notes). BaseHead renders the Plausible script only
-// when provider === 'plausible'.
-export const ANALYTICS: { provider: null | 'plausible'; domain: string } = {
-  provider: null,
+// Website analytics: cookie-free Plausible (WEBSITE.md §4, R11.1). `provider` is the one
+// switch: null removes the script, every tagged-event class and the CSP allowances.
+// Site only: never in the app, on /appcast.xml or on Sparkle's /releases/{tag}/ notes
+// pages (NotesLayout). Changing it changes src/content/legal/privacy.mdx in the same PR
+// (R11.7; the build fails otherwise). The CSP derives Plausible's origins from
+// `scriptSrc` and `eventEndpoint` (src/lib/csp.ts), so they're never typed twice.
+export const ANALYTICS: {
+  provider: null | 'plausible';
+  domain: string;
+  scriptSrc: string;
+  eventEndpoint: string;
+} = {
+  provider: 'plausible',
   domain: 'stewed.app',
+  scriptSrc: 'https://plausible.io/js/script.outbound-links.file-downloads.tagged-events.js',
+  eventEndpoint: 'https://plausible.io/api/event',
 };
 
 // Hosts that serve the DMG/zip files. Undecided (WEBSITE.md §24). Every download URL
