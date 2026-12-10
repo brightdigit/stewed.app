@@ -29,7 +29,7 @@ Format: `- YYYY-MM-DD: <directive>`
 - 2026-12-09: Blueprint drawing labels (`.dwg`) are SF Mono, sentence case, no uppercase or tracking, so they read as Apple-developer native. The hero icon is 160 px.
 - 2026-12-09: The beta is requested through BrightDigit’s Buttondown newsletter form (tags in `BETA_SIGNUP.tags`), inline in the home page’s Hero and Closing CTAs (`DownloadCta`), with `LaunchBanner` linking to `/#download`. The privacy page names Buttondown.
 - 2026-12-09: Stewed is free and MIT-licensed with no paid tier (WEBSITE.md §1.4). Keep “Price Free” everywhere; never add pricing, licence keys, purchase/Pro wording, or Sponsors perks/nagging (#39), and keep cross-promotion (#40) to outbound links only.
-- 2026-12-10: The beta sign-up button reads “Join the Waitlist” (banner: “Join the waitlist by email”), not “Request the Beta”.
+- 2026-12-10: The beta sign-up button reads “Join the Waitlist” (banner: “Join the waitlist”), not “Request the Beta”.
 - 2026-12-10: The home hero screenshot is a scroll-driven walkthrough (cursor → trash → confirmation sheet → Delete), ported from mistico.dev’s HeroSequence; the static pins and sheet stay the no-JS / reduced-motion fallback.
 - 2026-12-10: The home page’s savings pie (HomeSavings, after the hero) is abstract (no GB figures) and 3D, animated on scroll.
 - 2026-12-10: Home hero fold (R10.1): no launch banner on `/`; h1 “Safely delete old betas.” on one line; one-line lede; version, requirements and release links merged into one meta line under the CTA. Measure the submit button, not the form.

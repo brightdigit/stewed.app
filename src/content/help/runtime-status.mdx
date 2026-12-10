@@ -25,16 +25,19 @@ import Aside from '../../components/Aside.astro';
 
 Every runtime has one status. Stewed checks these rules from top to bottom, and the first one that matches wins.
 
-| Status | What it means |
-| --- | --- |
-| <StatusDot color="spinner">Deleting…</StatusDot> | The runtime is being deleted. |
-| <StatusDot color="grey">Bundled with Xcode</StatusDot> <br /> <StatusDot color="grey">Legacy</StatusDot> | Stewed can’t delete it, even if it’s a beta. [Runtimes you can’t delete](#cant-delete) |
-| <StatusDot color="grey">Installed</StatusDot> | A final release. A final is never superseded, even if Apple ships a newer build of the same version. |
-| <StatusDot color="orange">Release installed</StatusDot> | A beta or RC whose final release is installed on this Mac. Safe to delete. |
-| <StatusDot color="orange">Newer beta installed</StatusDot> | A beta or RC with a newer beta or RC of the same version installed on this Mac. Safe to delete. |
-| <StatusDot color="orange">Release available</StatusDot> | The newest beta or RC you have of its version. The final release is out, but it isn’t installed on this Mac. |
-| <StatusDot color="accent">Newer beta available</StatusDot> | The newest beta or RC you have of its version. A newer beta or RC is out, but it isn’t installed on this Mac. |
-| <StatusDot color="accent">Latest beta</StatusDot> | Anything else: the newest beta or RC of its version, as far as Stewed knows. This includes a beta with no release data yet. |
+| Status | What it means | Safe to delete |
+| --- | --- | --- |
+| <StatusDot color="spinner">Deleting…</StatusDot> | Being deleted. | — |
+| <StatusDot color="grey">Bundled with Xcode</StatusDot> | Included with Xcode; can’t be deleted. | No |
+| <StatusDot color="grey">Legacy</StatusDot> | Not a disk image; can’t be deleted. | No |
+| <StatusDot color="grey">Installed</StatusDot> | Final release (never superseded). | No |
+| <StatusDot color="orange">Release installed</StatusDot> | Beta or RC with its final on this Mac. | Yes |
+| <StatusDot color="orange">Newer beta installed</StatusDot> | Beta or RC with a newer one on this Mac. | Yes |
+| <StatusDot color="orange">Release available</StatusDot> | Newest beta or RC here; final is out. | No |
+| <StatusDot color="accent">Newer beta available</StatusDot> | Newest beta or RC here; newer one is out. | No |
+| <StatusDot color="accent">Latest beta</StatusDot> | Newest beta or RC known (or no release data). | No |
+
+See [Runtimes you can’t delete](#cant-delete) for why **Bundled with Xcode** and **Legacy** are disabled.
 
 In the app, the blue dots use your Mac’s accent colour. They’re shown in blue here.
 

@@ -1,7 +1,7 @@
 ---
 // Help articles (WEBSITE.md §5.5, §9, design 05-help-article). All paper: a title
 // block (breadcrumb Stewed / Help / Topic, h1, lede, OpensFromBadge, Updated) on the
-// faint grid, then two columns: a source-list sidebar (232 px, the current page
+// faint grid, then two columns: a source-list sidebar (260 px, the current page
 // as a tinted capsule) and the article (fluid, max 768 px). Under 1024 px it's one
 // column, with the sidebar and an “On this page” TOC each as a <details>. No window
 // chrome (R5.4).
@@ -145,7 +145,7 @@ const updatedIso = data.updated.toISOString().slice(0, 10);
 
   .help-layout {
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
     gap: 56px;
     padding: 40px 0 104px;
   }
