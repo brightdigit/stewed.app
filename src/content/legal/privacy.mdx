@@ -2,19 +2,20 @@
 # WEBSITE.md §11. Every statement must match the app's real network surface and this
 # site. If the app or site changes (analytics, a new service, a different download
 # host), this page changes in the same PR or release (R11.7). Download hosts come from
-# DOWNLOAD_HOSTS in src/config.ts; never name one here by hand.
+# DOWNLOAD_HOSTS in src/config.ts; never name one here by hand. The waitlist form's
+# service and tags come from BETA_SIGNUP; the build fails if they're typed by hand.
 title: "Privacy Policy"
 description: "Stewed doesn’t track you. iCloud is used only to read public release data, and your runtime and simulator lists never leave your Mac."
 lede: "Stewed doesn’t track you. iCloud is used only to read public release data."
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 import { BETA_SIGNUP, COMPANY_LEGAL_NAME, REPO_PUBLIC, SITE_REPO_URL, SUPPORT_EMAIL } from '../../config';
-import { APPLE_PRIVACY_URL, GITHUB_PRIVACY_URL, HOMEBREW_ANALYTICS_URL, SPARKLE_URL } from '../../lib/legal';
+import { APPLE_PRIVACY_URL, GITHUB_PRIVACY_URL, HOMEBREW_ANALYTICS_URL, SPARKLE_URL, tagList } from '../../lib/legal';
 import LegalServicesTable from '../../components/LegalServicesTable.astro';
 import LegalDownloadHosts from '../../components/LegalDownloadHosts.astro';
 
-Stewed is made by {COMPANY_LEGAL_NAME}. This policy covers the Stewed app for Mac and this website, stewed.app. It’s short because Stewed collects nothing about you. The website collects your email address only if you join the beta waitlist.
+Stewed is made by {COMPANY_LEGAL_NAME}. This policy covers the Stewed app for Mac and this website, stewed.app. It’s short because Stewed collects nothing about you. The website collects your email address only if you join the waitlist.
 
 ## What Stewed reads on your Mac
 
@@ -46,13 +47,15 @@ If you install with Homebrew, Homebrew’s own <a href={HOMEBREW_ANALYTICS_URL}>
 
 stewed.app has no analytics, cookies, ads or embedded third-party content. It’s hosted on GitHub Pages, and GitHub may keep server logs, such as IP addresses, for security. See <a href={GITHUB_PRIVACY_URL}>GitHub’s privacy statement</a>.
 
-The beta waitlist form on the home page is the site’s only form. It sends the email address you type to {BETA_SIGNUP.serviceName}, which runs BrightDigit’s newsletter. You’re added to that list, tagged for the Stewed beta, and you can unsubscribe from any email. Nothing is sent unless you submit the form. See <a href={BETA_SIGNUP.privacyUrl}>{BETA_SIGNUP.serviceName}’s privacy policy</a>.
+The Join the Waitlist form on the home page is the site’s only form. Nothing is sent unless you submit it.
+
+When you submit it, your email address goes to {BETA_SIGNUP.serviceName}, which runs BrightDigit’s newsletter. You’re added to that newsletter’s list, not a Stewed-only list. Your address is tagged {tagList(BETA_SIGNUP.tags)}, so we know you signed up for Stewed and the Stewed beta. You can unsubscribe at any time, from a link in any email. See <a href={BETA_SIGNUP.privacyUrl}>{BETA_SIGNUP.serviceName}’s privacy policy</a>.
 
 ## Services involved
 
 <LegalServicesTable />
 
-**We don’t sell or share data.** The only data we have is the email address you give us if you join the beta waitlist.
+**We don’t sell or share data.** The only data we have is the email address you give us if you join the waitlist.
 
 ## Changes
 

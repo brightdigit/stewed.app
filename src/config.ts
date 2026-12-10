@@ -37,18 +37,21 @@ export const HOMEBREW = {
   uninstall: 'brew uninstall --cask stewed',
 } as const;
 
-// Where "Follow BrightDigit for news" points in the coming-soon state.
-export const NEWS_URL = COMPANY_URL;
-
-// The home page's beta waitlist form (WEBSITE.md §7.3): a plain HTML POST to
-// BrightDigit's Buttondown newsletter, tagged so Stewed sign-ups can be found. No
-// script, no embed. The privacy page names Buttondown (R11.7); change both together.
-export const BETA_SIGNUP = {
+// The site's one email form, “Join the Waitlist” (WEBSITE.md §7.3): a plain HTML POST
+// to BrightDigit's Buttondown newsletter, with one hidden `tag` input per entry in
+// `tags` so Stewed sign-ups can be found. No script. The privacy page renders the
+// service name and the tags from here (R11.7), and the CSP allows the action's origin.
+export const BETA_SIGNUP: {
+  readonly action: string;
+  readonly tags: readonly string[];
+  readonly serviceName: string;
+  readonly privacyUrl: string;
+} = {
   action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
-  tag: 'stewed-beta',
+  tags: ['stewed', 'stewed-beta-261210'],
   serviceName: 'Buttondown',
   privacyUrl: 'https://buttondown.com/legal/privacy',
-} as const;
+};
 
 // Analytics are off. Turning them on is a one-line change here plus a privacy-page
 // update in the same PR (agent-notes). BaseHead renders the Plausible script only

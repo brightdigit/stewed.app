@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
+  assertPrivacyDescribesSignup,
   assertPrivacyMatchesAnalytics,
   licenseUrl,
   privacyServices,
+  tagList,
   type DownloadHost,
 } from './legal';
 import { APP_REPO_URL, BETA_SIGNUP, DOWNLOAD_HOSTS, MIT_LICENSE_URL } from '../config';
@@ -38,6 +41,7 @@ describe('privacyServices', () => {
   it('names the beta waitlist form’s service, so the banner form never goes unlisted (R11.7)', () => {
     const row = privacyServices([]).find((r) => r.name === BETA_SIGNUP.serviceName);
     expect(row?.privacyUrl).toBe(BETA_SIGNUP.privacyUrl);
+    for (const tag of BETA_SIGNUP.tags) expect(row?.usedFor).toContain(`“${tag}”`);
   });
 });
 
@@ -52,5 +56,38 @@ describe('assertPrivacyMatchesAnalytics', () => {
   it('passes with analytics off and fails with them on', () => {
     expect(() => assertPrivacyMatchesAnalytics(null)).not.toThrow();
     expect(() => assertPrivacyMatchesAnalytics('plausible')).toThrow(/privacy/);
+  });
+});
+
+describe('tagList', () => {
+  it('quotes and joins tags for prose', () => {
+    expect(tagList(['a'])).toBe('“a”');
+    expect(tagList(['a', 'b'])).toBe('“a” and “b”');
+    expect(tagList(['a', 'b', 'c'])).toBe('“a”, “b” and “c”');
+  });
+});
+
+describe('assertPrivacyDescribesSignup (R11.7)', () => {
+  const ok = 'Sent to {BETA_SIGNUP.serviceName}, tagged {tagList(BETA_SIGNUP.tags)}. <a href={BETA_SIGNUP.privacyUrl}>Policy</a>. See `stewed.app/appcast.xml`.';
+
+  it('passes for the real privacy page', () => {
+    const body = readFileSync(new URL('../content/legal/privacy.mdx', import.meta.url), 'utf8');
+    expect(() => assertPrivacyDescribesSignup(body, BETA_SIGNUP.tags)).not.toThrow();
+  });
+
+  it('passes when the service, policy and tags come from config', () => {
+    expect(() => assertPrivacyDescribesSignup(ok, ['stewed', 'stewed-beta-261210'])).not.toThrow();
+  });
+
+  it('fails when the page doesn’t render the tags or service from config', () => {
+    expect(() => assertPrivacyDescribesSignup(ok.replace('BETA_SIGNUP.tags', 'x'), ['stewed'])).toThrow(/BETA_SIGNUP\.tags/);
+    expect(() => assertPrivacyDescribesSignup('No form here.', ['stewed'])).toThrow(/serviceName/);
+  });
+
+  it('fails when a tag is typed by hand', () => {
+    expect(() => assertPrivacyDescribesSignup(`${ok} Tagged \`stewed-beta-261210\`.`, ['stewed', 'stewed-beta-261210'])).toThrow(
+      /stewed-beta-261210/,
+    );
+    expect(() => assertPrivacyDescribesSignup(`${ok} Tagged “stewed”.`, ['stewed'])).toThrow(/hand-types/);
   });
 });

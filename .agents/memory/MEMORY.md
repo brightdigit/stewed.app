@@ -28,3 +28,4 @@ Convention:
 - [Pain-point research](pain-point-research.md) — .agents/research/pain-points.md (2026-11-24); which copy it changed; never claim Stewed fixes runtimes that come back or orphaned runtimes
 - [Hero walkthrough](hero-walkthrough.md) — ported from mistico.dev; overflow: clip; animation-timeline minifier gotcha
 - [GitHub PR stacks](gh-stack.md) — gh stack link needs --base v0.26.1101 or it retargets the bottom PR to main
+- [Buttondown waitlist form](buttondown-waitlist.md) — 2026-12-10 (#41): one form only, BETA_SIGNUP.tags `stewed` + `stewed-beta-261210`, embed=1, comingSoon shows it too, privacy build guard renders tags from config

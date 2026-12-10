@@ -42,11 +42,11 @@ Stewed is free and MIT-licensed, with no paid tier. Keep “Price Free” everyw
 Planned for the site:
 
 - **GitHub Sponsors ([#39](https://github.com/brightdigit/stewed.app/issues/39)):** blocked until `brightdigit/Stewed` is public and BrightDigit has a Sponsors profile. Add a `SPONSORS_URL` value to `src/config.ts` and show the link only when it’s set, with plain wording along the lines of “If it saves you time, you can sponsor its development on GitHub.” Never imply perks, and don’t nag.
-- **Cross-promotion ([#40](https://github.com/brightdigit/stewed.app/issues/40)):** Stewed’s value to BrightDigit is mostly indirect, reaching Apple developers who might follow BrightDigit, listen to the EmpowerApps Show, hire BrightDigit, or use its other apps. Options are a newsletter signup (Buttondown, in progress on branch `41-buttondown-newsletter`) and/or a “More from BrightDigit” block (for example Bushel). Outbound links only.
+- **Cross-promotion ([#40](https://github.com/brightdigit/stewed.app/issues/40)):** Stewed’s value to BrightDigit is mostly indirect, reaching Apple developers who might follow BrightDigit, listen to the EmpowerApps Show, hire BrightDigit, or use its other apps. The site’s one email form, **Join the Waitlist** (§7.3), already adds sign-ups to BrightDigit’s Buttondown newsletter, tagged `stewed` and `stewed-beta-261210` ([#41](https://github.com/brightdigit/stewed.app/issues/41)). There is no separate newsletter form. A “More from BrightDigit” block (for example Bushel) is still an option. Outbound links only.
 
 On the app side ([brightdigit/Stewed#199](https://github.com/brightdigit/Stewed/issues/199)): a plain Sponsors link in the About window and a `FUNDING.yml` file. No prompts, badges or counters, and sponsoring never unlocks anything.
 
-Still to decide: whether the Sponsors profile is the `brightdigit` org or personal; which newsletter and apps to promote, and where they go on the page.
+Still to decide: whether the Sponsors profile is the `brightdigit` org or personal; which apps to promote, and where they go on the page.
 
 ---
 
@@ -193,8 +193,15 @@ export const HOMEBREW = {
   uninstall: 'brew uninstall --cask stewed',
 } as const;
 
-// Where "Follow BrightDigit for news" points in the coming-soon state.
-export const NEWS_URL = COMPANY_URL;
+// The site's one email form, “Join the Waitlist” (§7.3): a plain HTML POST to
+// BrightDigit's Buttondown newsletter, one hidden `tag` input per tag. The privacy
+// page renders serviceName and tags from here (R11.7); the CSP allows action's origin.
+export const BETA_SIGNUP = {
+  action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
+  tags: ['stewed', 'stewed-beta-261210'],
+  serviceName: 'Buttondown',
+  privacyUrl: 'https://buttondown.com/legal/privacy',
+};
 
 // Analytics are off. Turning them on is a one-line change here plus a privacy-page
 // update in the same PR (agent-notes). BaseHead renders the Plausible script only
@@ -504,13 +511,15 @@ Derived at build time from the validated releases (`deriveReleaseState(releases)
 
 | Element | `comingSoon` | `beta` | `released` |
 |---|---|---|---|
-| Launch banner | none | “Stewed is in beta. Join the waitlist by email”, linking to the `/#download` form (email field + **Join the Waitlist**), a plain form POST to BrightDigit’s Buttondown (`BETA_SIGNUP`, tag `stewed-beta`) | none |
+| Launch banner | none | “Stewed is in beta. Join the waitlist by email”, linking to the `/#download` form (email field + **Join the Waitlist**), a plain form POST to BrightDigit’s Buttondown (`BETA_SIGNUP`) | none |
 | Nav pill | hidden | “Get the Beta” → `/#download` | “Download” → `/#download` |
 | Hero chip | “Coming soon to the Mac” | none | none |
-| Primary button | disabled “Not available yet”, sub “Free · Open source · macOS 27” (“Free · macOS 27” if not `REPO_PUBLIC`) | **Download the Beta**, sub “Version {v} beta {n} · Pre-release” → `latestBeta.dmg.url` | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
-| Beside the button | “Follow BrightDigit for news” → `NEWS_URL` | none | CommandBox `HOMEBREW.install` |
+| Primary button | disabled “Not available yet”, sub “Free · Open source · macOS 27” (“Free · macOS 27” if not `REPO_PUBLIC`) | The waitlist form (email field + **Join the Waitlist**), sub “Version {v} beta {n} · Free pre-release” | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
+| Beside the button | The waitlist form (email field + **Join the Waitlist**) | none | CommandBox `HOMEBREW.install` |
 | Requirements line | macOS 27 or later · Xcode · iCloud account | same | same |
 | Secondary line | — | [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
+
+**The waitlist form** is the site’s only email form (`WaitlistForm`, rendered by `DownloadCta`; there is no separate newsletter form). It is a plain HTML `POST` to `BETA_SIGNUP.action` with the email field, one hidden `tag` input per entry in `BETA_SIGNUP.tags` (`stewed` and `stewed-beta-261210`; Buttondown accepts a repeated `tag`), and Buttondown’s hidden `embed=1`. No script; Buttondown’s own page confirms the sign-up. Sign-ups join BrightDigit’s whole newsletter, not a Stewed-only list, so copy never promises “only release news”.
 
 “{v} beta {n}” is `version` + “ beta ” + `betaNumber` (e.g. “1.0.0 beta 2”). Tags (`v1.0.0-beta.2`) appear only in monospace labels and anchors.
 
@@ -745,17 +754,17 @@ Requirements:
 
 The privacy page must match the app’s real network surface (app SPEC v1) and this site:
 
-- **R11.1** **No analytics, cookies, ads or embedded third-party content** on the site. The one exception to “no data” is the home page’s beta waitlist form: a plain HTML POST of the email address to Buttondown (BrightDigit’s newsletter), sent only when submitted. The page names Buttondown in “This website” and in the services table. No analytics, ads or crash-reporting SDK in the app.
+- **R11.1** **No analytics, cookies, ads or embedded third-party content** on the site. The one exception to “no data” is the home page’s Join the Waitlist form: a plain HTML POST of the email address to Buttondown, sent only when submitted. Buttondown runs BrightDigit’s newsletter: the address joins that list (not a Stewed-only list), tagged with `BETA_SIGNUP.tags`, and can unsubscribe at any time. The page names Buttondown and the tags in “This website” and in the services table, rendered from `BETA_SIGNUP`. No analytics, ads or crash-reporting SDK in the app.
 - **R11.2** **iCloud is read-only for public release data.** Stewed checks the account status, then queries BrightDigit’s public CloudKit database. It never writes to the user’s iCloud and doesn’t request name, email or contacts. The data is about Apple’s software releases, not the user.
 - **R11.3** **Runtime and simulator information stays on the Mac.** Stewed runs `xcrun simctl` and reads the Xcode settings it needs, and sends none of it anywhere. A release-data cache lives in its Application Support folder.
 - **R11.4** **Sparkle**: update checks fetch `https://stewed.app/appcast.xml`, which exposes the IP address and Stewed version (user agent) like any request. **No system profile is sent** (Sparkle system profiling stays off; tracked in brightdigit/Stewed). Update downloads come from the download host(s) in `DOWNLOAD_HOSTS`, named by `name` with a link to `privacyUrl`.
 - **R11.5** The site and the appcast are hosted on **GitHub Pages**; GitHub may keep server logs (link to GitHub’s privacy statement).
 - **R11.6** Homebrew’s own analytics policy applies to Homebrew (only if you install with `brew`).
-- **R11.7** If anything in the app or site changes these facts (analytics turned on, a new service, a different download host), the page changes in the same PR or release.
+- **R11.7** If anything in the app or site changes these facts (analytics turned on, a new service, a different download host), the page changes in the same PR or release. Build guards: `assertPrivacyMatchesAnalytics` fails the build if analytics are on, and `assertPrivacyDescribesSignup` fails it unless `privacy.mdx` renders `BETA_SIGNUP.serviceName`, `.privacyUrl` and `.tags` from config with no tag typed by hand (both in `src/lib/legal.ts`, called from `src/pages/privacy.astro`).
 
 ### 11.2 Content
 
-Header: “Privacy Policy”, lede “Stewed doesn’t track you. iCloud is used only to read public release data.”, “Last updated {date}”. Three summary cards (No tracking; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Buttondown — only if you join the beta waitlist: the email address, on BrightDigit’s newsletter list; Homebrew — only if you install with `brew`), “We don’t sell or share data.” plus the one thing we do have (the beta waitlist email), Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
+Header: “Privacy Policy”, lede “Stewed doesn’t track you. iCloud is used only to read public release data.”, “Last updated {date}”. Three summary cards (No tracking; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Buttondown — only if you join the waitlist: the email address, on BrightDigit’s newsletter list, tagged with `BETA_SIGNUP.tags`; Homebrew — only if you install with `brew`), “We don’t sell or share data.” plus the one thing we do have (the waitlist email), Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
 
 ---
 
@@ -991,7 +1000,7 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 - Help search (no Pagefind).
 - Localisation (English only).
 - SEO article collections or a blog.
-- Email capture, newsletters, forms, accounts or any backend, except the home page’s beta waitlist form, which posts to BrightDigit’s Buttondown (§7.3, R11.1).
+- Email capture, newsletters, forms, accounts or any backend, except the home page’s Join the Waitlist form, which posts to BrightDigit’s Buttondown (§7.3, R11.1). No second (newsletter) form.
 - Hosting the binaries on the Pages site itself. They’re Release assets on this repo (§2), not files in `dist/`.
 - Sparkle delta updates, critical updates, phased rollouts or informational updates.
 - A Mac App Store badge (Stewed isn’t on the App Store).
@@ -1008,7 +1017,7 @@ Still open. None of them blocks the build; the site’s design doesn’t depend 
 
 1. **`DOWNLOAD_HOSTS` for GitHub Release assets** (#25). The host is decided (§2). Release download URLs are on `github.com` and redirect to `release-assets.githubusercontent.com` (older assets used `objects.githubusercontent.com`); list the hostnames the entries use, with GitHub’s privacy statement. This lands with the first real release, because the sample data still uses the sample host.
 2. **Delete-sheet simulator count.** The site now uses an N = 0 re-render with the checkbox hidden (§5.6.10). The app’s own mockup source and SPEC §4.2’s success message still need the fix (issue in brightdigit/Stewed); re-render from the fixed source when it lands. Also wanted from the real-assets issue: a `simulators-dark` screenshot (the Simulators image is light in dark mode).
-3. **Coming-soon CTA destination.** “Follow BrightDigit for news” → brightdigit.com. A newsletter, Mastodon or the GitHub repo might be better. Rarely matters, since the site launches in beta.
+3. ~~Coming-soon CTA destination~~ Resolved: the coming-soon state shows the Join the Waitlist form beside the disabled button (§7.3), 2026-12-10.
 4. **Trademark note.** Is a “Stewed and the Stewed icon are trademarks of BrightDigit” line wanted in the footer, or only in the terms?
 5. ~~Release-notes source~~ Resolved: What to Test for betas, What’s New for stables (§21.2).
 6. **Feed length.** The appcast lists every release. If it grows large, should it keep only the newest N per channel? (It must always keep the newest of each channel.)

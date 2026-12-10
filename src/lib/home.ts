@@ -12,23 +12,21 @@ export interface HomeOptions {
   repoPublic: boolean;
   /** APP_REPO_URL, used only when repoPublic. */
   appRepoUrl: string;
-  /** NEWS_URL, the coming-soon “Follow BrightDigit for news” link. */
-  newsUrl: string;
   /** HOMEBREW.install, shown only in the released state (R7.3). */
   homebrewInstall: string;
   /** MIN_MACOS, e.g. "27". */
   minMacos: string;
-  /** BETA_SIGNUP: Buttondown form action and tag for the beta state. */
-  betaSignup: { action: string; tag: string };
+  /** BETA_SIGNUP: the Buttondown waitlist form's action and tags (comingSoon and beta). */
+  betaSignup: { action: string; tags: readonly string[] };
 }
 
 export type CtaPrimary =
   | { kind: 'download'; label: string; sub: string; href: string }
-  | { kind: 'betaSignup'; label: string; sub: string; action: string; tag: string }
+  | { kind: 'betaSignup'; label: string; sub: string; action: string; tags: readonly string[] }
   | { kind: 'disabled'; label: string; sub: string };
 
 export type CtaBeside =
-  | { kind: 'news'; label: string; href: string }
+  | { kind: 'betaSignup'; label: string; action: string; tags: readonly string[] }
   | { kind: 'none' }
   | { kind: 'homebrew'; command: string };
 
@@ -61,6 +59,11 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
     ? [{ label: 'All releases on GitHub', href: `${options.appRepoUrl}/releases` }]
     : [];
   const releaseNotes: CtaSecondaryItem = { label: 'Release notes', href: '/releases' };
+  const waitlist = {
+    label: 'Join the Waitlist',
+    action: options.betaSignup.action,
+    tags: [...options.betaSignup.tags],
+  };
 
   switch (release.state) {
     case 'comingSoon':
@@ -74,7 +77,7 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
             ? `Free · Open source · macOS ${options.minMacos}`
             : `Free · macOS ${options.minMacos}`,
         },
-        beside: { kind: 'news', label: 'Follow BrightDigit for news', href: options.newsUrl },
+        beside: { kind: 'betaSignup', ...waitlist },
         secondary: [],
       };
     case 'beta':
@@ -83,10 +86,8 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
         showComingSoonChip: false,
         primary: {
           kind: 'betaSignup',
-          label: 'Join the Waitlist',
+          ...waitlist,
           sub: `Version ${releaseVersionLabel(release.latestBeta)} · Free pre-release`,
-          action: options.betaSignup.action,
-          tag: options.betaSignup.tag,
         },
         beside: { kind: 'none' },
         secondary: [releaseNotes, ...allReleasesOnGitHub],

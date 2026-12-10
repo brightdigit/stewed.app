@@ -1,6 +1,6 @@
 // Pure helpers for the privacy and terms pages (WEBSITE.md §11–12). The pages read
-// config values through these so the copy always matches DOWNLOAD_HOSTS, ANALYTICS
-// and REPO_PUBLIC.
+// config values through these so the copy always matches DOWNLOAD_HOSTS, ANALYTICS,
+// BETA_SIGNUP and REPO_PUBLIC.
 
 import { BETA_SIGNUP, GITHUB_PRIVACY_URL } from '../config';
 
@@ -31,7 +31,7 @@ export function isGitHubHost(host: DownloadHost): boolean {
 /**
  * The “Services involved” table (§11.2): Apple iCloud, GitHub (hosting), one row per
  * download host (merged into GitHub's row when the host is GitHub), Buttondown (the
- * beta waitlist form), then Homebrew.
+ * Join the Waitlist form), then Homebrew.
  */
 export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[] {
   const githubHostsDownloads = hosts.some(isGitHubHost);
@@ -56,7 +56,7 @@ export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[
   rows.push({
     name: BETA_SIGNUP.serviceName,
     privacyUrl: BETA_SIGNUP.privacyUrl,
-    usedFor: 'Only if you join the beta waitlist: your email address, on BrightDigit’s newsletter list.',
+    usedFor: `Only if you join the waitlist: your email address, on BrightDigit’s newsletter list, tagged ${tagList(BETA_SIGNUP.tags)}.`,
   });
   rows.push({
     name: 'Homebrew',
@@ -83,6 +83,41 @@ export function assertPrivacyMatchesAnalytics(provider: string | null): void {
     throw new Error(
       `ANALYTICS.provider is “${provider}”, but the privacy page says stewed.app has no analytics. ` +
         'Update src/content/legal/privacy.mdx (and this check) in the same PR.',
+    );
+  }
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Tags for prose: “a”, “a” and “b”, “a”, “b” and “c”. */
+export function tagList(tags: readonly string[]): string {
+  const quoted = tags.map((tag) => `“${tag}”`);
+  if (quoted.length <= 1) return quoted.join('');
+  return `${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}`;
+}
+
+/**
+ * The privacy page must describe the Join the Waitlist form from BETA_SIGNUP, not from
+ * hand-typed copies (R11.7): it names the service and its privacy policy, and lists
+ * the tags, all read from config. Hand-typing a tag would let it drift from the form,
+ * so the build stops if any configured tag appears in the page source as a literal.
+ */
+export function assertPrivacyDescribesSignup(privacyBody: string, tags: readonly string[]): void {
+  const missing = ['BETA_SIGNUP.serviceName', 'BETA_SIGNUP.privacyUrl', 'BETA_SIGNUP.tags'].filter(
+    (ref) => !privacyBody.includes(ref),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `src/content/legal/privacy.mdx must describe the waitlist form from config, but doesn’t use ${missing.join(', ')}. ` +
+        'Update the page in the same PR (R11.7).',
+    );
+  }
+  const literal = tags.filter((tag) => new RegExp(`[\`“"‘']${escapeRegExp(tag)}[\`”"’']`).test(privacyBody));
+  if (literal.length > 0) {
+    throw new Error(
+      `src/content/legal/privacy.mdx hand-types the tag(s) ${literal.join(', ')}. Render BETA_SIGNUP.tags instead (R11.7).`,
     );
   }
 }
