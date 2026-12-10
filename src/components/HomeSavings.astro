@@ -6,7 +6,7 @@
 //
 // CSS only. The 3D is a disk tilted with rotateX, its thickness stacked layers of the
 // same conic-gradient. A CSS scroll-driven animation (animation-timeline) runs it as
-// the band scrolls into view. Without support, or with prefers-reduced-motion:
+// the pie scrolls from fully visible to the middle of the window. Without support, or with prefers-reduced-motion:
 // reduce, it shows the final state.
 const layers = Array.from({ length: 12 }, (_, i) => i);
 ---
@@ -172,7 +172,8 @@ const layers = Array.from({ length: 12 }, (_, i) => i);
       .pie3d .pie-slice,
       .pie3d .pie-callout {
         animation-timeline: --pie;
-        animation-range: entry 15% cover 50%;
+        /* Starts once the whole pie is on screen; done when it reaches the middle. */
+        animation-range: contain 5% contain 50%;
       }
     }
   }
