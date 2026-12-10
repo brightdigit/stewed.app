@@ -1,9 +1,1 @@
-{
-  "mcpServers": {
-    "agentation": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["--no", "agentation-mcp", "server", "--mcp-only", "--http-url", "http://localhost:4747"]
-    }
-  }
-}
+.agents/plugins/agentation/mcp_config.json
