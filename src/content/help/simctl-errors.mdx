@@ -4,7 +4,7 @@ description: "Read what simctl reported, and fix the common causes, like a boote
 topic: troubleshooting
 order: 2
 opensFrom: "the alert when a delete fails"
-updated: 2026-11-24
+updated: 2026-12-10
 related: [deleting-runtimes, simulators, /support]
 ---
 
@@ -34,7 +34,7 @@ When something can’t be deleted, Stewed shows an alert:
     { term: 'Title', description: 'The runtime that couldn’t be deleted.' },
     { term: 'Message', description: 'What still worked, for example “The other 3 runtimes were deleted.”' },
     { term: 'simctl reported', description: 'Exactly what <code>simctl</code> reported, in a monospaced box.' },
-    { term: 'Buttons', description: '<strong>Help</strong> opens this page. A button that fixes the problem appears when there is one. <strong>OK</strong> is the default.' },
+    { term: 'Buttons', description: '<strong>Help</strong> opens this page. <strong>Show Details…</strong> opens the Activity window at the failed command. A button that fixes the problem appears when there is one. <strong>OK</strong> is the default.' },
   ]}
 />
 
