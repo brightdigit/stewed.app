@@ -6,6 +6,9 @@ name: Lighthouse CI
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: lighthouse-${{ github.head_ref }}
   cancel-in-progress: true
@@ -13,6 +16,14 @@ concurrency:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: mobile
+            script: lighthouse
+          - preset: desktop
+            script: lighthouse:desktop
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -31,15 +42,15 @@ jobs:
       - name: Build site
         run: npm run build
 
-      - name: Run Lighthouse CI
-        run: npm run lighthouse
+      - name: Run Lighthouse CI (${{ matrix.preset }})
+        run: npm run ${{ matrix.script }}
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
 
-      - name: Upload Lighthouse results
+      - name: Upload Lighthouse results (${{ matrix.preset }})
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lighthouse-results
+          name: lighthouse-results-${{ matrix.preset }}
           path: .lighthouseci/
           include-hidden-files: true

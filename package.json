@@ -16,6 +16,7 @@
     "check": "astro check",
     "test": "vitest run",
     "lighthouse": "lhci autorun",
+    "lighthouse:desktop": "lhci autorun --collect.settings.preset=desktop",
     "check:links": "node scripts/check-links.js",
     "check:schema": "node scripts/validate-schema.mjs",
     "check:csp": "node scripts/check-csp.js",

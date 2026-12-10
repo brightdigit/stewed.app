@@ -131,7 +131,8 @@ export default defineConfig({
 | `make check-links` | `npm run check:links` | After `make build` |
 | `make check-schema` | `npm run check:schema` | After `make build`: JSON-LD types, required fields and per-page types (`scripts/validate-schema.mjs`, rules in `scripts/lib/validate-schema.js`, unit-tested) |
 | `make check-csp` | `npm run check:csp` | After `make build`: every page’s forms, scripts and styles are allowed by its CSP meta tag (`scripts/check-csp.js`, §17) |
-| `make lighthouse` | `npm run lighthouse` → `lhci autorun` | After `make build` |
+| `make lighthouse` | `npm run lighthouse` → `lhci autorun` | After `make build` (mobile emulation) |
+| `make lighthouse-desktop` | `npm run lighthouse:desktop` | After `make build` (desktop emulation) |
 
 ### 3.4 Repository layout
 
@@ -922,7 +923,7 @@ The Nav pill (“Get the Beta” / “Download”) and the launch banner only sc
 ## 19. Performance and Lighthouse
 
 - Budget, asserted in `lighthouserc.json` as errors: **Accessibility ≥ 0.95, Performance ≥ 0.9, SEO ≥ 0.95, Best Practices ≥ 0.95** (atleast.app’s, with mistico.dev’s stricter SEO and Best Practices), with atleast.app’s PWA/CSP audits turned off.
-- `collect.staticDistDir: "./dist"`, `numberOfRuns: 3`, `maxAutodiscoverUrls: 0`: every page Lighthouse discovers in `dist/`, so new help and release pages are covered without a list. (Its discovery skips folders with dots in the name, so the `/releases/v…/` pages aren’t audited.)
+- `collect.staticDistDir: "./dist"`, `numberOfRuns: 3`, `maxAutodiscoverUrls: 0`: every page Lighthouse discovers in `dist/`, so new help and release pages are covered without a list. (Its discovery skips folders with dots in the name, so the `/releases/v…/` pages aren’t audited.) CI audits both **mobile** (Lighthouse default) and **desktop** (`--collect.settings.preset=desktop`) in parallel against the same budgets.
 - `/404.html` is exempt from the SEO budget (an `assertMatrix` entry): it’s `noindex` on purpose (§16), which fails Lighthouse’s `is-crawlable` audit.
 - Images: screenshots as WebP/AVIF via Astro `<Image>`/`<Picture>` with `width`/`height`, lazy below the fold; the hero screenshot `fetchpriority="high"`.
 - No web fonts; total JS per page under 10 KB.
@@ -943,7 +944,7 @@ The Nav pill (“Get the Beta” / “Download”) and the launch banner only sc
 ### 20.2 Workflows *(non-normative; copy atleast.app’s)*
 
 - `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v7` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`, `npm run check:schema`, `npm run check:csp`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v5` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v5`, environment `github-pages`.
-- `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) only, with a per-branch concurrency group that cancels superseded runs; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
+- `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) only, with a per-branch concurrency group that cancels superseded runs; parallel `mobile` and `desktop` matrix legs build, run `npm run lighthouse` / `npm run lighthouse:desktop`, and upload `.lighthouseci/` as separate artifacts (`lighthouse-results-mobile`, `lighthouse-results-desktop`).
 - No `lfs: true` unless LFS is adopted.
 
 ### 20.3 Link check
