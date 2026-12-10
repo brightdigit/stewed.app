@@ -48,15 +48,6 @@ export const SUPPORT_FAQ: ReadonlyArray<FaqEntry> = [
     link: { href: '/help/runtime-status', label: 'How runtime statuses work' },
   },
   {
-    id: 'icloud',
-    question: 'Why does Stewed need iCloud?',
-    answerHtml:
-      'Release data lives in a public CloudKit database that only signed-in iCloud users can read. ' +
-      'That keeps out anonymous abuse and means no key ships inside the app. Stewed only reads it.',
-    link: { href: '/help/icloud', label: 'Why Stewed needs iCloud' },
-    open: true,
-  },
-  {
     id: 'release-available',
     question: 'A beta says “Release available”. Why isn’t it selected?',
     answerHtml:

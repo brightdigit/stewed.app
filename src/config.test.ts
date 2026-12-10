@@ -17,7 +17,6 @@ describe('src/config.ts', () => {
         '/help/deleting-runtimes',
         '/help/simctl',
         '/help/simctl-errors',
-        '/help/icloud',
         '/help/xcode',
         '/help/release-data',
         '/help/runtime-status',

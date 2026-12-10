@@ -122,7 +122,6 @@ export function helpToc(source: string, collected: ReadonlyArray<TocHeading>): T
  */
 export const HELP_CARD_GLYPHS: Readonly<Record<string, GlyphName>> = {
   '/help/install': 'download',
-  '/help/icloud': 'cloud',
   '/help/xcode': 'hammer',
   '/help/runtime-status': 'alert',
   '/help/deleting-runtimes': 'trash',

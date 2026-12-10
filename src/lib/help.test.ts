@@ -14,18 +14,18 @@ describe('resolveRelated', () => {
   });
 
   it('accepts known site pages', () => {
-    expect(resolveRelated('icloud', ['/privacy', 'deleting-runtimes'], articles)).toEqual([
+    expect(resolveRelated('xcode', ['/privacy', 'deleting-runtimes'], articles)).toEqual([
       { title: 'Privacy Policy', href: '/privacy' },
       { title: 'Deleting runtimes safely', href: '/help/deleting-runtimes' },
     ]);
   });
 
   it('fails on a slug that doesn’t exist', () => {
-    expect(() => resolveRelated('icloud', ['nope'], articles)).toThrow(/“nope” doesn’t exist/);
+    expect(() => resolveRelated('xcode', ['nope'], articles)).toThrow(/“nope” doesn’t exist/);
   });
 
   it('fails on an unknown site path', () => {
-    expect(() => resolveRelated('icloud', ['/blog'], articles)).toThrow(/“\/blog”/);
+    expect(() => resolveRelated('xcode', ['/blog'], articles)).toThrow(/“\/blog”/);
   });
 
   it('fails when an article lists itself', () => {
