@@ -51,9 +51,6 @@ const check = 'm5 8.2 2 2 4-4.2';
       <li>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg>Xcode
       </li>
-      <li>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d={check}></path></svg>iCloud account
-      </li>
     </ul>
     {
       cta.secondary.length > 0 && (
@@ -69,6 +66,11 @@ const check = 'm5 8.2 2 2 4-4.2';
       )
     }
 
+    <ol class="legend" aria-label="What the numbers show">
+      <li><span>An info bar shows how much space superseded betas use. One click selects them.</span></li>
+      <li><span>Status says why: <i>Release installed</i>, <i>Newer beta installed</i>, <i>Latest beta</i>.</span></li>
+      <li><span>The inspector adds up what you’ve selected, runtime by runtime.</span></li>
+    </ol>
     <figure class="hero-figure" data-measure="shot">
       <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <span class="figcap dwg" aria-hidden="true">Fig. 1 · Simulator Runtimes</span>
@@ -102,17 +104,12 @@ const check = 'm5 8.2 2 2 4-4.2';
         class="sheet"
       />
     </figure>
-    <ol class="legend" aria-label="What the numbers show">
-      <li><span>An info bar shows how much space superseded betas use. One click selects them.</span></li>
-      <li><span>Status says why: <i>Release installed</i>, <i>Newer beta installed</i>, <i>Latest beta</i>.</span></li>
-      <li><span>The inspector adds up what you’ve selected, runtime by runtime.</span></li>
-    </ol>
   </div>
 </section>
 
 <style is:global>
   .home-hero {
-    padding: 12px 0 0;
+    padding: 12px 0 100px;
     text-align: center;
     overflow: hidden;
   }
@@ -131,11 +128,12 @@ const check = 'm5 8.2 2 2 4-4.2';
 
   .home-hero .name {
     font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: 0.011em;
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--on-bp);
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   .home-hero h1 {
@@ -206,7 +204,7 @@ const check = 'm5 8.2 2 2 4-4.2';
   /* Screenshot with corner marks, edge pins and hairline leaders. */
   .hero-figure {
     position: relative;
-    margin: 48px auto 0;
+    margin: 56px auto 0;
     max-width: 1100px;
   }
 
@@ -296,8 +294,7 @@ const check = 'm5 8.2 2 2 4-4.2';
     grid-template-columns: repeat(3, 1fr);
     gap: 28px;
     max-width: 1100px;
-    margin: 96px auto 0;
-    padding-bottom: 88px;
+    margin: 40px auto 0;
     text-align: left;
     list-style: none;
     counter-reset: pin;
@@ -342,8 +339,12 @@ const check = 'm5 8.2 2 2 4-4.2';
   }
 
   @media (max-width: 820px) {
+    .home-hero {
+      padding-bottom: 56px;
+    }
+
     .home-hero .name {
-      font-size: 19px;
+      font-size: 24px;
     }
 
     .home-hero h1 {
@@ -371,7 +372,7 @@ const check = 'm5 8.2 2 2 4-4.2';
     }
 
     .hero-figure {
-      margin-top: 44px;
+      margin-top: 48px;
     }
 
     .hero-figure .sheet,
@@ -404,7 +405,6 @@ const check = 'm5 8.2 2 2 4-4.2';
       grid-template-columns: 1fr;
       gap: 12px;
       margin-top: 28px;
-      padding-bottom: 56px;
     }
   }
 </style>

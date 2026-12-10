@@ -19,6 +19,10 @@ const options = (repoPublic: boolean): HomeOptions => ({
   newsUrl: 'https://brightdigit.com',
   homebrewInstall: BREW,
   minMacos: '27',
+  betaSignup: {
+    action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
+    tag: 'stewed-beta',
+  },
 });
 
 const SCHEMA = {
@@ -54,15 +58,15 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
 
   describe('beta', () => {
     const cta = downloadCta(BETA, options(false));
-    const latestBeta = BETA.latestBeta!;
 
-    it('downloads the latest beta’s DMG', () => {
+    it('requests the beta by email via Buttondown', () => {
       expect(cta.showComingSoonChip).toBe(false);
       expect(cta.primary).toEqual({
-        kind: 'download',
-        label: 'Download the Beta',
-        sub: 'Version 1.0.0 beta 2 · Pre-release',
-        href: latestBeta.dmg.url,
+        kind: 'betaSignup',
+        label: 'Request the Beta',
+        sub: 'Version 1.0.0 beta 2 · Free pre-release',
+        action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
+        tag: 'stewed-beta',
       });
     });
 

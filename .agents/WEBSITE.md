@@ -35,6 +35,19 @@ What they actually complain about, in their own words, is in `.agents/research/p
 
 The site launches in the **beta** state: betas exist and no stable release does yet (§7). The coming-soon state stays supported but isn’t expected at launch.
 
+### 1.4 Monetization
+
+Stewed is free and MIT-licensed, with no paid tier. Keep “Price Free” everywhere it already appears: the identity list, the press fact sheet (§15), the JSON-LD offer (`"price": "0"`, §17), and “Free · Open source” under the download buttons. Never add pricing, licence keys, purchase or Pro wording, or anything that implies a paid version.
+
+Planned for the site:
+
+- **GitHub Sponsors ([#39](https://github.com/brightdigit/stewed.app/issues/39)):** blocked until `brightdigit/Stewed` is public and BrightDigit has a Sponsors profile. Add a `SPONSORS_URL` value to `src/config.ts` and show the link only when it’s set, with plain wording along the lines of “If it saves you time, you can sponsor its development on GitHub.” Never imply perks, and don’t nag.
+- **Cross-promotion ([#40](https://github.com/brightdigit/stewed.app/issues/40)):** Stewed’s value to BrightDigit is mostly indirect, reaching Apple developers who might follow BrightDigit, listen to the EmpowerApps Show, hire BrightDigit, or use its other apps. Options are a newsletter signup (Buttondown, in progress on branch `41-buttondown-newsletter`) and/or a “More from BrightDigit” block (for example Bushel). Outbound links only.
+
+On the app side ([brightdigit/Stewed#199](https://github.com/brightdigit/Stewed/issues/199)): a plain Sponsors link in the About window and a `FUNDING.yml` file. No prompts, badges or counters, and sponsoring never unlocks anything.
+
+Still to decide: whether the Sponsors profile is the `brightdigit` org or personal; which newsletter and apps to promote, and where they go on the page.
+
 ---
 
 ## 2. Domain, email and company

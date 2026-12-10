@@ -1,6 +1,6 @@
 ---
-// Requirements (WEBSITE.md §10.5), paper with the faint grid: macOS, Xcode and an
-// iCloud account, one short card each.
+// Requirements (WEBSITE.md §10.5), paper with the faint grid: macOS and Xcode,
+// one short card each.
 import Glyph from './Glyph.astro';
 import { MIN_MACOS } from '../config';
 ---
@@ -23,12 +23,6 @@ import { MIN_MACOS } from '../config';
         <p>A full copy of Xcode. The Command Line Tools on their own don’t include simulators.</p>
         <a href="/help/xcode" class="chev">Choosing an Xcode</a>
       </div>
-      <div class="card req">
-        <div class="k"><Glyph name="cloud" /></div>
-        <h3>An iCloud account</h3>
-        <p>Stewed reads Apple’s release data from iCloud. Nothing is saved to your account.</p>
-        <a href="/help/icloud" class="chev">Why Stewed needs iCloud</a>
-      </div>
     </div>
   </div>
 </section>
@@ -36,7 +30,7 @@ import { MIN_MACOS } from '../config';
 <style is:global>
   .reqgrid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
 
