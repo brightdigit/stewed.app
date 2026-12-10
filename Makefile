@@ -9,7 +9,7 @@ endif
 
 PORT ?=
 
-.PHONY: install dev build preview test check check-links check-deploy lighthouse generate-favicons clean
+.PHONY: install dev build preview test check check-links check-schema check-deploy lighthouse generate-favicons clean
 
 install:
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 $(NPM) ci
@@ -34,6 +34,10 @@ check:
 # After `make build`: internal links, fragments and the app's help URLs.
 check-links:
 	$(NPM) run check:links
+
+# After `make build`: JSON-LD on every page (types and required fields).
+check-schema:
+	$(NPM) run check:schema
 
 # Refuses placeholder release data and download hosts (runs on main in CI).
 check-deploy:

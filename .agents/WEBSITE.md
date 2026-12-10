@@ -129,6 +129,7 @@ export default defineConfig({
 | `make preview` | `npm run preview` | |
 | `make test` | `npm test` → `vitest run` | |
 | `make check-links` | `npm run check:links` | After `make build` |
+| `make check-schema` | `npm run check:schema` | After `make build`: JSON-LD types and required fields (`scripts/validate-schema.mjs`) |
 | `make lighthouse` | `npm run lighthouse` → `lhci autorun` | After `make build` |
 
 ### 3.4 Repository layout
@@ -140,7 +141,7 @@ AGENTS.md                        (real file; CLAUDE.md -> AGENTS.md)
 .github/workflows/deploy.yml  .github/workflows/lighthouse.yml
 .mise.toml  Makefile  package.json  package-lock.json  astro.config.mjs  tsconfig.json  lighthouserc.json
 public/CNAME  public/robots.txt  public/favicon.svg  public/favicon-{16x16,32x32}.png  public/apple-touch-icon.png  public/og.png  public/press/…
-scripts/check-links.js  scripts/generate-press-kit-zip.js  scripts/generate-favicons.js
+scripts/check-links.js  scripts/validate-schema.mjs  scripts/generate-press-kit-zip.js  scripts/generate-favicons.js
 src/config.ts
 src/data/releases.json
 src/lib/releases.ts  src/lib/releases.test.ts
@@ -872,8 +873,8 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 ## 19. Performance and Lighthouse
 
-- Budget, asserted in `lighthouserc.json` as errors: **Accessibility ≥ 0.95, Performance ≥ 0.9, SEO ≥ 0.9, Best Practices ≥ 0.9** (atleast.app’s thresholds), with atleast.app’s PWA/CSP audits turned off.
-- `collect.staticDistDir: "./dist"`, `numberOfRuns: 3`, `url` list: `/`, `/help`, `/help/deleting-runtimes`, `/releases`, `/privacy`, `/support`, `/press`, `/404.html`.
+- Budget, asserted in `lighthouserc.json` as errors: **Accessibility ≥ 0.95, Performance ≥ 0.9, SEO ≥ 0.95, Best Practices ≥ 0.95** (atleast.app’s, with mistico.dev’s stricter SEO and Best Practices), with atleast.app’s PWA/CSP audits turned off.
+- `collect.staticDistDir: "./dist"`, `numberOfRuns: 3`, `maxAutodiscoverUrls: 0`: every page Lighthouse discovers in `dist/`, so new help and release pages are covered without a list. (Its discovery skips folders with dots in the name, so the `/releases/v…/` pages aren’t audited.)
 - `/404.html` is exempt from the SEO budget (an `assertMatrix` entry): it’s `noindex` on purpose (§16), which fails Lighthouse’s `is-crawlable` audit.
 - Images: screenshots as WebP/AVIF via Astro `<Image>`/`<Picture>` with `width`/`height`, lazy below the fold; the hero screenshot `fetchpriority="high"`.
 - No web fonts; total JS per page under 10 KB.
@@ -885,7 +886,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 
 ### 20.1 Requirements
 
-- **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, and Lighthouse.
+- **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, `make check-schema`, and Lighthouse.
 - **R20.2** A push to `main` builds, checks, publishes the staged Releases that `releases.json` lists (§21, R21.3), and deploys to GitHub Pages. Nothing else deploys or publishes a Release.
 - **R20.3** The deploy refuses placeholder data (R4.2).
 - **R20.4** No Claude/agent workflows.
@@ -894,7 +895,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 ### 20.2 Workflows *(non-normative; copy atleast.app’s)*
 
 - `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v6` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v4` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v4`, environment `github-pages`.
-- `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) and `push` to `main` and `v*`; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
+- `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) only, with a per-branch concurrency group that cancels superseded runs; build, then `npm run lighthouse`; upload `.lighthouseci/` as an artifact.
 - No `lfs: true` unless LFS is adopted.
 
 ### 20.3 Link check
@@ -951,14 +952,14 @@ The app must ship with `SUFeedURL = https://stewed.app/appcast.xml`, keep `SUEna
 
 Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 
-- [ ] `make install && make test && make build && make check-links` pass locally and in CI.
+- [ ] `make install && make test && make build && make check-links && make check-schema` pass locally and in CI.
 - [ ] `make lighthouse` meets §19 on every listed URL.
 - [ ] Each page’s Playwright screenshot (1440 light, 1440 dark, 390 light, 390 dark; home also 1440 × 900 and 1280 × 800 first screens) is compared with its design PNG; differences are intended (§5.6) or fixed. Screenshots are in the PR.
 - [ ] **Fold (R10.1):** measure with Playwright at 1440 × 900 (download button bottom ≤ 640 px, screenshot top ≤ 760 px), 1280 × 800 (download button fully visible) and 390 × 844 (download button visible). Put the numbers in the PR.
 - [ ] **Blue moments (R5.1):** on the home page only the hero, “How Stewed decides” and the closing CTA are blue; other pages have at most a header band; prose is on paper.
 - [ ] **One blur (R5.2):** `backdrop-filter` appears only on the nav (`grep -o 'backdrop-filter' dist/_astro/*.css` and check the selector). With reduced transparency, the nav is opaque.
 - [ ] **Nothing fake (R5.4):** no window chrome, console, code snippet or glass; pins don’t cover app UI; the delete sheet is the N = 0 image everywhere.
-- [ ] axe passes in light and dark on every page in the Lighthouse URL list.
+- [ ] axe passes in light and dark on every page Lighthouse audits.
 - [ ] With the sample data: beta state everywhere (banner, “Get the Beta”, Download the Beta 1.0.0 beta 2, Include beta updates note, no brew command).
 - [ ] With test fixtures swapped in locally: `released` state (stable button, brew command, “Latest beta” link only when a newer beta exists) and `comingSoon` (chip, disabled button, no Download nav pill, empty `/releases`, empty but valid appcast).
 - [ ] `/appcast.xml` is valid XML, newest build first, betas have `sparkle:channel` beta, stable items don’t, enclosure has url/length/type/edSignature, every `releaseNotesLink` page exists.

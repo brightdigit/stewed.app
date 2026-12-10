@@ -47,6 +47,9 @@ jobs:
       - name: Check links and app help URLs
         run: npm run check:links
 
+      - name: Validate JSON-LD
+        run: npm run check:schema
+
       # Refuses sample release data and the sample download host (R4.2).
       - name: Check deploy readiness
         if: github.ref == 'refs/heads/main'

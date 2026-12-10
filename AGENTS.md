@@ -37,11 +37,12 @@ make build        # production build into dist/ (validates src/data/releases.jso
 make preview      # serve dist/
 make test         # unit tests (vitest): releases schema, release state, appcast
 make check-links  # internal link check over dist/, plus the app's required help URLs (run after make build)
+make check-schema # JSON-LD on every page: types and required fields (run after make build)
 make lighthouse   # Lighthouse CI against dist/
 make check-deploy # refuses sample release data / download hosts (CI runs it on main only)
 ```
 
-Before opening a PR: `make build`, `make check-links` and `make test` must pass.
+Before opening a PR: `make build`, `make check-links`, `make check-schema` and `make test` must pass.
 
 ## Structure
 
@@ -51,6 +52,7 @@ lighthouserc.json
 public/CNAME                      stewed.app
 public/                           favicons, OG image, robots.txt, press assets
 scripts/check-links.js            internal link + required-URL check
+scripts/validate-schema.mjs       JSON-LD check (types and required fields)
 scripts/publish-staged-releases.js  deploy step: publishes the draft Releases releases.json lists
 scripts/generate-press-kit-zip.js prebuild: public/downloads/stewed-press-kit.zip
 src/config.ts                     every site switch and constant (see WEBSITE.md §4)
@@ -62,7 +64,7 @@ src/content/help/                 help articles (Markdown/MDX)
 src/content/legal/                privacy and terms
 src/components/, src/layouts/, src/styles/global.css
 .github/workflows/deploy.yml      build on every PR; on push to main, publish staged Releases, then deploy to Pages
-.github/workflows/lighthouse.yml  Lighthouse on every PR
+.github/workflows/lighthouse.yml  Lighthouse on every PR (pull_request only)
 ```
 
 ## `src/data/releases.json` is written by Stewed’s release CI
@@ -84,7 +86,7 @@ The app hard-codes the `/help/…` paths listed in `WEBSITE.md` §9.1. They must
 - **Stacked PRs:** a dependent issue’s branch is cut from its parent issue’s branch, and its PR targets that branch. Independent issues target `v0.26.1101`. Each issue body names its base.
 - After a parent is squash-merged, rebase onto the new base before asking for review.
 - **Agents open PRs and never merge them.** The maintainer reviews and merges.
-- Every PR description includes: what changed, the `make build` / `make check-links` / `make test` results, and Playwright screenshots of the changed pages (light and dark, desktop and 390 wide) next to the matching design PNG, with any differences explained.
+- Every PR description includes: what changed, the `make build` / `make check-links` / `make check-schema` / `make test` results, and Playwright screenshots of the changed pages (light and dark, desktop and 390 wide) next to the matching design PNG, with any differences explained.
 - Don’t add Claude/agent GitHub workflows (`claude.yml`, `claude-code-review.yml`).
 - Never commit secrets. The repo will be public.
 
