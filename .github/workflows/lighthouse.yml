@@ -1,12 +1,14 @@
 name: Lighthouse CI
 
 # Budgets are in lighthouserc.json (WEBSITE.md §19).
+# Pull requests only (any base branch, so stacked PRs get checks). A push to main
+# is already a merged PR, so it isn't audited twice.
 on:
   pull_request:
-  push:
-    branches:
-      - main
-      - 'v*'
+
+concurrency:
+  group: lighthouse-${{ github.head_ref }}
+  cancel-in-progress: true
 
 jobs:
   lighthouse:
