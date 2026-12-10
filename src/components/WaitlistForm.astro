@@ -1,0 +1,35 @@
+---
+// The site's one email form, “Join the Waitlist” (WEBSITE.md §7.3): a plain HTML POST
+// to BrightDigit's Buttondown newsletter. One hidden `tag` input per BETA_SIGNUP tag,
+// plus Buttondown's `embed=1`, which marks the sign-up as coming from an embedded form.
+// No script; Buttondown's own page confirms the sign-up. Styled by DownloadCta's
+// `.cta-row .beta-cta` rules, so it renders only inside DownloadCta.
+export interface Props {
+  label: string;
+  action: string;
+  tags: readonly string[];
+  inputId: string;
+  /** Line under the form, e.g. the beta version. */
+  sub?: string;
+  /** `data-measure` on the button (the hero's fold check measures the submit button). */
+  measure?: string;
+  class?: string;
+}
+
+const { label, action, tags, inputId, sub, measure, class: className } = Astro.props;
+---
+
+<form class:list={['beta-cta', className]} action={action} method="post">
+  {tags.map((tag) => <input type="hidden" name="tag" value={tag} />)}
+  <input type="hidden" name="embed" value="1" />
+  <div class="beta-cta-row">
+    <label class="sr-only" for={inputId}>Email address</label>
+    <input type="email" name="email" id={inputId} required autocomplete="email" placeholder="you@example.com" />
+    <button type="submit" class="btn beta-cta-btn" data-measure={measure}>
+      <span>
+        <b>{label}</b>
+      </span>
+    </button>
+  </div>
+  {sub && <p class="beta-cta-sub">{sub}</p>}
+</form>

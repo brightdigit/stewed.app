@@ -16,12 +16,11 @@ const BREW = 'brew install --cask brightdigit/tap/stewed';
 const options = (repoPublic: boolean): HomeOptions => ({
   repoPublic,
   appRepoUrl: 'https://github.com/brightdigit/Stewed',
-  newsUrl: 'https://brightdigit.com',
   homebrewInstall: BREW,
   minMacos: '27',
   betaSignup: {
     action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
-    tag: 'stewed-beta',
+    tags: ['stewed', 'stewed-beta-261210'],
   },
 });
 
@@ -43,11 +42,16 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
   });
 
   describe('comingSoon', () => {
-    it('shows the chip, a disabled button and the news link, and no secondary line', () => {
+    it('shows the chip, a disabled button and the waitlist form, and no secondary line', () => {
       const cta = downloadCta(SOON, options(false));
       expect(cta.showComingSoonChip).toBe(true);
       expect(cta.primary).toEqual({ kind: 'disabled', label: 'Not available yet', sub: 'Free · macOS 27' });
-      expect(cta.beside).toEqual({ kind: 'news', label: 'Follow BrightDigit for news', href: 'https://brightdigit.com' });
+      expect(cta.beside).toEqual({
+        kind: 'betaSignup',
+        label: 'Join the Waitlist',
+        action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
+        tags: ['stewed', 'stewed-beta-261210'],
+      });
       expect(cta.secondary).toEqual([]);
     });
 
@@ -66,7 +70,7 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
         label: 'Join the Waitlist',
         sub: 'Version 1.0.0 beta 2 · Free pre-release',
         action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
-        tag: 'stewed-beta',
+        tags: ['stewed', 'stewed-beta-261210'],
       });
     });
 
