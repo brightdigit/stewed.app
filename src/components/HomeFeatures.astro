@@ -18,23 +18,14 @@ import simulatorsMenuDark from '../assets/app/screenshots/dark-mode/02-simulator
     <div class="shead">
       <p class="eyebrow">Features</p>
       <h2 id="features-title">A Mac app for a messy folder.</h2>
-      <p class="intro">
-        Stewed is a front end for <code>simctl</code>. It shows what’s installed, what it costs in disk space, and what
-        you can let go.
-      </p>
     </div>
 
     <FeatureRow figure="Fig. 2 · Delete confirmation" title="Every delete is confirmed." plate="blue">
       <Fragment slot="intro">
-        Deleting a runtime can’t be undone, so Stewed always asks first, and <b>Cancel</b> is the default button. There’s
-        no “Don’t ask again”.
+        Deleting a runtime can’t be undone, so Stewed always asks first.
       </Fragment>
-      <li>Lists each runtime with its build and size, and the total you’ll free.</li>
+      <li>Lists each runtime with its size, and the total you’ll free.</li>
       <li>Also deletes the simulators that only those runtimes could run.</li>
-      <li>Warns you when a booted simulator will be shut down first.</li>
-      <li>
-        Reminds you that runtimes can be downloaded again from <span class="menu-path">Xcode ▸ Settings ▸ Components</span>.
-      </li>
       <Fragment slot="media">
         <Screenshot
           light={deleteLight}
@@ -49,12 +40,10 @@ import simulatorsMenuDark from '../assets/app/screenshots/dark-mode/02-simulator
 
     <FeatureRow figure="Fig. 3 · Simulators" title="Simulators, too." flip>
       <Fragment slot="intro">
-        See every simulator grouped by runtime, with its state and how much data it holds. Simulators whose runtime is
-        gone are grouped at the bottom.
+        Every simulator, grouped by runtime, with its state and size.
       </Fragment>
       <li>Boot <Kbd keys="⌘B" /> and shut down <Kbd keys="⇧⌘B" /> from the menu bar.</li>
-      <li>Erase contents, or delete simulators you no longer need.</li>
-      <li>Delete Unavailable… removes simulators that can’t boot.</li>
+      <li>Erase or delete them. Delete Unavailable… removes ones that can’t boot.</li>
       <Fragment slot="media">
         <Screenshot
           light={simulatorsMenu}
@@ -68,26 +57,14 @@ import simulatorsMenuDark from '../assets/app/screenshots/dark-mode/02-simulator
     </FeatureRow>
 
     <ul class="topics">
-      <TopicCard glyph="table" title="Runtimes at a glance">
-        Name, build, status, simulators and size, grouped by platform. Sizes match Finder.
-      </TopicCard>
-      <TopicCard glyph="alert" title="Superseded detection">
-        Xcode doesn’t remove old runtimes on its own. An info bar shows how much space superseded betas use, and one
-        click selects them.
-      </TopicCard>
-      <TopicCard glyph="inspector" title="The whole story">
-        The inspector shows where a runtime lives, which Xcode shipped it, and what replaced it.
-      </TopicCard>
       <TopicCard glyph="copy" title="Copy and export">
-        <Kbd keys="⌘C" /> copies one line per row. <span class="menu-path">File ▸ Export List…</span> saves CSV or JSON.
-        Drag rows out as text.
+        <Kbd keys="⌘C" /> copies rows. <span class="menu-path">File ▸ Export List…</span> saves CSV or JSON.
       </TopicCard>
       <TopicCard glyph="refresh" title="Stays current">
-        Runtimes Xcode downloads in the background appear on their own. Release data refreshes automatically, and works
-        offline from a cache.
+        New runtimes appear on their own. Release data works offline from a cache.
       </TopicCard>
       <TopicCard glyph="keyboard" title="Made for the Mac">
-        Full menus, keyboard shortcuts, Dark Mode and VoiceOver. One window, no clutter.
+        Full menus, keyboard shortcuts, Dark Mode and VoiceOver.
       </TopicCard>
     </ul>
   </div>

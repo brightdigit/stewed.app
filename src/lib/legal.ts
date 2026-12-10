@@ -2,7 +2,7 @@
 // config values through these so the copy always matches DOWNLOAD_HOSTS, ANALYTICS
 // and REPO_PUBLIC.
 
-import { GITHUB_PRIVACY_URL } from '../config';
+import { BETA_SIGNUP, GITHUB_PRIVACY_URL } from '../config';
 
 export interface DownloadHost {
   name: string;
@@ -30,7 +30,8 @@ export function isGitHubHost(host: DownloadHost): boolean {
 
 /**
  * The “Services involved” table (§11.2): Apple iCloud, GitHub (hosting), one row per
- * download host (merged into GitHub's row when the host is GitHub), then Homebrew.
+ * download host (merged into GitHub's row when the host is GitHub), Buttondown (the
+ * beta waitlist form), then Homebrew.
  */
 export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[] {
   const githubHostsDownloads = hosts.some(isGitHubHost);
@@ -52,6 +53,11 @@ export function privacyServices(hosts: ReadonlyArray<DownloadHost>): ServiceRow[
     if (isGitHubHost(host)) continue;
     rows.push({ name: host.name, privacyUrl: host.privacyUrl, usedFor: 'Hosting the downloads and updates.' });
   }
+  rows.push({
+    name: BETA_SIGNUP.serviceName,
+    privacyUrl: BETA_SIGNUP.privacyUrl,
+    usedFor: 'Only if you join the beta waitlist: your email address, on BrightDigit’s newsletter list.',
+  });
   rows.push({
     name: 'Homebrew',
     privacyUrl: HOMEBREW_ANALYTICS_URL,

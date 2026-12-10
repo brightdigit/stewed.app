@@ -1,11 +1,12 @@
 ---
-// Home page (WEBSITE.md §10). The LaunchBanner (beta state) comes from BaseLayout.
+// Home page (WEBSITE.md §10). No LaunchBanner here: the hero holds the waitlist form
+// it links to, and the fold (R10.1) can't spare the height.
 // Every version and download link comes from the derived release state (§7);
 // nothing here is hard-coded. The hero’s CTA block carries id="download", which
 // the Nav pill and other pages link to.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
-import HomeHowItDecides from '../components/HomeHowItDecides.astro';
+import HomeSavings from '../components/HomeSavings.astro';
 import HomeFeatures from '../components/HomeFeatures.astro';
 import HomeRequirements from '../components/HomeRequirements.astro';
 import HomeOpenSource from '../components/HomeOpenSource.astro';
@@ -13,6 +14,7 @@ import HomeClosing from '../components/HomeClosing.astro';
 import {
   APP_NAME,
   APP_REPO_URL,
+  BETA_SIGNUP,
   COMPANY_NAME,
   COMPANY_URL,
   HOMEBREW,
@@ -22,7 +24,7 @@ import {
   REPO_PUBLIC,
   SITE_URL,
 } from '../config';
-import { downloadCta, identityList, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
+import { downloadCta, jsonLdScript, softwareApplicationJsonLd } from '../lib/home';
 import { getReleaseState } from '../lib/releases';
 
 const release = getReleaseState();
@@ -32,6 +34,7 @@ const cta = downloadCta(release, {
   newsUrl: NEWS_URL,
   homebrewInstall: HOMEBREW.install,
   minMacos: MIN_MACOS,
+  betaSignup: BETA_SIGNUP,
 });
 const schema = softwareApplicationJsonLd(release, {
   siteUrl: SITE_URL,
@@ -43,12 +46,12 @@ const schema = softwareApplicationJsonLd(release, {
 });
 ---
 
-<BaseLayout drawing="Home" description="Old Xcode beta runtimes fill your Mac’s System Data. Stewed is a free app that finds the ones with something newer installed and deletes them after you confirm.">
+<BaseLayout drawing="Home" launchBanner={false} description="Old Xcode beta runtimes fill your Mac’s System Data. Stewed is a free app that finds the ones with something newer installed and deletes them after you confirm.">
   <script slot="head" type="application/ld+json" is:inline set:html={jsonLdScript(schema)} />
   <HomeHero cta={cta} />
-  <HomeHowItDecides />
+  <HomeSavings />
   <HomeFeatures />
-  <HomeRequirements identity={identityList(release)} />
+  <HomeRequirements />
   <HomeOpenSource state={release.state} />
   <HomeClosing cta={cta} />
 </BaseLayout>

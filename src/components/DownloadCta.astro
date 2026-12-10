@@ -1,10 +1,10 @@
 ---
 // The download CTA for the current release state (WEBSITE.md §5.5, §7.3): the
-// primary button and what sits beside it. Used on blue in the home hero (inside
-// the `#download` block) and again in the closing section.
+// primary button (or beta waitlist email form) and what sits beside it. Used on
+// blue in the home hero (inside the `#download` block) and again in the closing section.
 //
 //   comingSoon  disabled “Not available yet” + “Follow BrightDigit for news”
-//   beta        “Download the Beta” → latestBeta.dmg.url + Include beta updates note
+//   beta        inline Buttondown email form + “Join the Waitlist”, nothing beside it
 //   released    “Download for Mac” → latestStable.dmg.url + Homebrew CommandBox
 //
 // `beside={false}` drops what sits beside the button (the closing section).
@@ -16,10 +16,13 @@ export interface Props {
   beside?: boolean;
   id?: string;
   class?: string;
+  /** Show the beta form's sub line. The hero folds it into its meta line instead. */
+  sub?: boolean;
 }
 
-const { cta, beside: showBeside = true, id, class: className } = Astro.props;
+const { cta, beside: showBeside = true, id, class: className, sub: showSub = true } = Astro.props;
 const { primary, beside } = cta;
+const inputId = id ? `${id}-beta-email` : 'closing-beta-email';
 const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
 ---
 
@@ -35,6 +38,27 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
           <small>{primary.sub}</small>
         </span>
       </a>
+    ) : primary.kind === 'betaSignup' ? (
+      <form class="beta-cta" action={primary.action} method="post">
+        <input type="hidden" name="tag" value={primary.tag} />
+        <div class="beta-cta-row">
+          <label class="sr-only" for={inputId}>Email address</label>
+          <input
+            type="email"
+            name="email"
+            id={inputId}
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+          <button type="submit" class="btn beta-cta-btn" data-measure={id ? 'cta' : undefined}>
+            <span>
+              <b>{primary.label}</b>
+            </span>
+          </button>
+        </div>
+        {showSub && <p class="beta-cta-sub">{primary.sub}</p>}
+      </form>
     ) : (
       <span class="btn" aria-disabled="true" data-measure={id ? 'cta' : undefined}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -57,15 +81,6 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
   }
 
   {
-    showBeside && beside.kind === 'betaNote' && (
-      <p class="beta-note">
-        Homebrew arrives with 1.0. To get each new beta, turn on{' '}
-        <b class="menu-path">Stewed ▸ Settings… ▸ Include beta updates</b>.
-      </p>
-    )
-  }
-
-  {
     showBeside && beside.kind === 'homebrew' && (
       <CommandBox command={beside.command} copyLabel="Copy the Homebrew command" class="cta-brew" />
     )
@@ -82,22 +97,50 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
     flex-wrap: wrap;
   }
 
-  .beta-note {
-    max-width: 420px;
-    text-align: left;
-    background: var(--bp-panel);
-    border: 1px solid var(--bp-line-soft);
-    border-radius: 14px;
-    padding: 10px 16px;
-    font-size: 14px;
-    line-height: 1.43;
-    letter-spacing: -0.016em;
-    color: var(--on-bp-2);
+  .cta-row .beta-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .beta-note b {
-    color: var(--on-bp);
-    font-weight: 600;
+  .cta-row .beta-cta-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .cta-row .beta-cta input[type="email"] {
+    width: 280px;
+    min-height: 50px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: #FFFFFF;
+    color: #1D1D1F;
+    font-family: var(--font-text);
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    box-shadow: 0 12px 26px rgb(0 0 0 / 0.16);
+  }
+
+  .cta-row .beta-cta input[type="email"]::placeholder {
+    color: #6E6E73;
+  }
+
+  .cta-row .beta-cta-btn {
+    border: 0;
+    cursor: pointer;
+    min-height: 50px;
+    padding: 11px 22px;
+    justify-content: center;
+  }
+
+  .cta-row .beta-cta-sub {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--on-bp-2);
+    letter-spacing: -0.008em;
   }
 
   .cta-row .cta-news {
@@ -116,20 +159,27 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
       margin-top: 22px;
     }
 
+    .cta-row .beta-cta {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .cta-row .beta-cta-row {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .cta-row .beta-cta input[type="email"] {
+      width: 100%;
+    }
+
     .cta-row .btn {
       justify-content: center;
     }
 
-    .beta-note {
-      max-width: none;
-    }
-
     .cta-row .cta-brew {
       width: 100%;
-    }
-
-    .beta-note .menu-path {
-      white-space: normal;
     }
   }
 </style>

@@ -137,7 +137,7 @@ export const PRESS_COLOURS = [
 /** “About the developer”, one string per paragraph (WEBSITE.md §5.6.11). */
 export const PRESS_ABOUT = [
   'BrightDigit is an Apple-platform development company run by Leo Dion. It builds apps, Swift packages and tools for developers, and hosts the EmpowerApps Show podcast.',
-  'Stewed is built on BrightDigit’s open-source SimulatorServices and BushelCatalog packages, with release data synced by BushelCloud.',
+  'Stewed is built on BrightDigit’s open-source SimulatorServices and SwoopCloudKit packages, with release data synced by SwoopMistKit.',
 ];
 
 /**

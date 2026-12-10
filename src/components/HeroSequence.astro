@@ -1,0 +1,180 @@
+---
+// The hero window as a scroll-driven walkthrough (WEBSITE.md §10.2), ported from
+// mistico.dev's HeroSequence. As the visitor scrolls, the stage sticks and a cursor
+// glides to the toolbar's trash button, clicks, and the delete confirmation shows;
+// then it glides to the sheet's Delete button and clicks. Scrolling up reverses it.
+//
+// Without JavaScript, or with prefers-reduced-motion: reduce, only frame 0 shows and
+// the default slot (corner marks, caption, pins, leaders, overlapping sheet) stays as
+// the static design. While playing, `.is-started` fades the pins, leaders and sheet.
+import Screenshot from './Screenshot.astro';
+import runtimesLight from '../assets/app/screenshots/light-mode/01-runtimes-main.png';
+import runtimesDark from '../assets/app/screenshots/dark-mode/01-runtimes-main.png';
+import confirmLight from '../assets/app/screenshots/light-mode/03-delete-confirmation.png';
+import confirmDark from '../assets/app/screenshots/dark-mode/03-delete-confirmation.png';
+
+export interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+
+// Targets are percentages of the 2560 × 1600 window canvas, pointing at real controls:
+//   01-runtimes-main: the toolbar's trash (Delete) button
+//   03-delete-confirmation: the sheet's Delete button (Cancel stays the default)
+const frames = [
+  { light: runtimesLight, dark: runtimesDark, targetX: 68.7, targetY: 3.2, dwell: 1300 },
+  { light: confirmLight, dark: confirmDark, targetX: 61.3, targetY: 64.9, dwell: 1800 },
+];
+const widths = [640, 1100, 1600, 2200];
+const sizes = '(min-width: 1180px) 1100px, calc(100vw - 32px)';
+---
+
+<div class="hero-seq" data-hero-seq data-start-x="52" data-start-y="22">
+  <div class="hero-seq-stage">
+    {
+      frames.map((frame, i) => (
+        <div class="hero-frame" data-frame={i} data-target-x={frame.targetX} data-target-y={frame.targetY} aria-hidden={i > 0 ? 'true' : undefined}>
+          <Screenshot
+            light={frame.light}
+            dark={frame.dark}
+            width={1100}
+            widths={widths}
+            sizes={sizes}
+            alt={i === 0 ? alt : ''}
+            priority={i === 0}
+            class="shot"
+          />
+        </div>
+      ))
+    }
+    <slot />
+    <div class="hero-cursor" data-hero-cursor aria-hidden="true">
+      <span class="hero-cursor-ripple" data-hero-ripple></span>
+      <svg class="hero-cursor-pointer" viewBox="0 0 24 24" width="28" height="28" fill="none">
+        <path
+          d="M3 2.5L3 19.2L7.7 14.9L10.8 21.5L13.5 20.2L10.4 13.7L16.8 13.7L3 2.5Z"
+          fill="#111116"
+          stroke="#ffffff"
+          stroke-width="1.8"
+          stroke-linejoin="round"></path>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/hero-sequence';
+</script>
+
+<style is:global>
+  .hero-seq.is-playing {
+    position: relative;
+    min-height: calc(var(--hero-stage-h, 640px) + var(--hero-runway, 110vh));
+  }
+
+  .hero-seq-stage {
+    position: relative;
+    display: grid;
+    margin-inline: auto;
+    max-width: min(100%, calc((100vh - 48px) * 1.6));
+  }
+
+  .hero-seq.is-playing .hero-seq-stage {
+    position: sticky;
+    top: var(--hero-sticky-top, 24px);
+  }
+
+  .hero-frame {
+    grid-area: 1 / 1;
+    display: block;
+  }
+
+  .hero-frame:not([data-frame="0"]) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .hero-seq.is-playing .hero-frame {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+  }
+
+  .hero-seq.is-playing .hero-frame.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.22s ease, visibility 0s;
+  }
+
+  /* The static annotations give way to the walkthrough once it starts. */
+  .hero-seq .pin,
+  .hero-seq .leader,
+  .hero-seq .sheet {
+    transition: opacity 0.25s ease;
+  }
+
+  .hero-seq.is-started .pin,
+  .hero-seq.is-started .leader,
+  .hero-seq.is-started .sheet {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hero-cursor {
+    display: none;
+    position: absolute;
+    left: var(--cx, 52%);
+    top: var(--cy, 22%);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    will-change: left, top;
+  }
+
+  .hero-seq.is-playing .hero-cursor {
+    display: block;
+  }
+
+  .hero-seq.is-playing .hero-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .hero-cursor-pointer {
+    display: block;
+    width: clamp(22px, 2.5vw, 30px);
+    height: auto;
+    transform: translate(-12.5%, -10.4%);
+    transform-origin: 12.5% 10.4%;
+    filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.32));
+    transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hero-cursor.is-clicking .hero-cursor-pointer {
+    transform: translate(-12.5%, -10.4%) scale(0.84);
+  }
+
+  .hero-cursor-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 2.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+  }
+
+  .hero-cursor.is-rippling .hero-cursor-ripple {
+    animation: hero-click-ripple 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes hero-click-ripple {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+  }
+</style>

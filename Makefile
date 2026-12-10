@@ -7,13 +7,15 @@ else
 NPM := npm
 endif
 
+PORT ?=
+
 .PHONY: install dev build preview test check check-links check-deploy lighthouse generate-favicons clean
 
 install:
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 $(NPM) ci
 
 dev:
-	$(NPM) run dev
+	$(NPM) run dev $(if $(PORT),-- --port $(PORT))
 
 # astro check (strict TypeScript) + astro build into dist/.
 build:

@@ -35,6 +35,19 @@ What they actually complain about, in their own words, is in `.agents/research/p
 
 The site launches in the **beta** state: betas exist and no stable release does yet (§7). The coming-soon state stays supported but isn’t expected at launch.
 
+### 1.4 Monetization
+
+Stewed is free and MIT-licensed, with no paid tier. Keep “Price Free” everywhere it already appears: the identity list, the press fact sheet (§15), the JSON-LD offer (`"price": "0"`, §17), and “Free · Open source” under the download buttons. Never add pricing, licence keys, purchase or Pro wording, or anything that implies a paid version.
+
+Planned for the site:
+
+- **GitHub Sponsors ([#39](https://github.com/brightdigit/stewed.app/issues/39)):** blocked until `brightdigit/Stewed` is public and BrightDigit has a Sponsors profile. Add a `SPONSORS_URL` value to `src/config.ts` and show the link only when it’s set, with plain wording along the lines of “If it saves you time, you can sponsor its development on GitHub.” Never imply perks, and don’t nag.
+- **Cross-promotion ([#40](https://github.com/brightdigit/stewed.app/issues/40)):** Stewed’s value to BrightDigit is mostly indirect, reaching Apple developers who might follow BrightDigit, listen to the EmpowerApps Show, hire BrightDigit, or use its other apps. Options are a newsletter signup (Buttondown, in progress on branch `41-buttondown-newsletter`) and/or a “More from BrightDigit” block (for example Bushel). Outbound links only.
+
+On the app side ([brightdigit/Stewed#199](https://github.com/brightdigit/Stewed/issues/199)): a plain Sponsors link in the About window and a `FUNDING.yml` file. No prompts, badges or counters, and sponsoring never unlocks anything.
+
+Still to decide: whether the Sponsors profile is the `brightdigit` org or personal; which newsletter and apps to promote, and where they go on the page.
+
 ---
 
 ## 2. Domain, email and company
@@ -75,7 +88,7 @@ Copy atleast.app’s setup (`/home/user/brightdigit/atleast.app`, or brightdigit
 | `sharp` | `^0.35` (dev; favicons/OG from the icon) |
 | `marked` | current major, only if needed to render release-note Markdown from JSON (§6.4) |
 
-TypeScript strict: `tsconfig.json` extends `astro/tsconfigs/strict`. No UI framework (React, Vue…). Interactivity is HTML first; the only scripts are the copy buttons and the `/releases` filter, each small and inline or in `public/`.
+TypeScript strict: `tsconfig.json` extends `astro/tsconfigs/strict`. No UI framework (React, Vue…). Interactivity is HTML first; the only scripts are the copy buttons, the `/releases` filter and the home hero’s scroll walkthrough (`src/scripts/hero-sequence.ts`, §10.2), each small. Every one is progressive: without JS (or with `prefers-reduced-motion: reduce` for the walkthrough) the page is complete and static.
 
 ### 3.2 `astro.config.mjs`
 
@@ -137,7 +150,7 @@ src/content/help/*.md(x)  src/content/legal/{privacy,terms}.md(x)
 src/layouts/BaseLayout.astro  ContentLayout.astro  HelpLayout.astro  NotesLayout.astro
 src/components/  Nav, Footer, BaseHead, Schema, LaunchBanner, DownloadCta, CommandBox, Kbd, StatusDot,
                  FeatureRow, HelpCard, OpensFromBadge, Breadcrumb, BlueprintGrid, BrightDigitLogo, Swatch,
-                 HeroDrawing, StatusLegend, QuickHelp, Aside, PageHeaderBand, IdentityList, DimensionDrawing,
+                 HeroDrawing, QuickHelp, Aside, PageHeaderBand, DimensionDrawing,
                  AppIcon, Glyph, TopicCard, Screenshot
 src/assets/app/ (hand copy of brightdigit/Stewed Marketing/Web/: app-icon/, screenshots/{light,dark}-mode/)  src/assets/hero-drawing.svg  src/assets/og-image.png
 src/pages/index.astro  help/index.astro  help/[slug].astro  releases/index.astro  releases/[tag].astro
@@ -229,7 +242,7 @@ Requirements:
 - **R5.2 Blur on the nav only.** The sticky nav is the only element with `backdrop-filter`. Panels on blue use solid translucent fills. With `prefers-reduced-transparency: reduce`, the nav is opaque.
 - **R5.3 System fonts only.** No web fonts, no font files and no font requests.
 - **R5.4 Nothing fake.** No imitation app or Xcode window chrome (traffic lights, toolbars, navigators, tabs, jump bars, inspectors, scheme pills), no simulated terminal or console output, no source-code snippets presented as Stewed’s, and no glass surfaces. App UI appears only as real screenshots. A CommandBox (a command to copy) is fine. If `simctl` output is ever shown, it must copy recorded output exactly, with Stewed’s interpretation outside it.
-- **R5.5 Drawing labels are decoration.** Blueprint labels (“1024 pt”, “Fig. 1”, the footer drawing line) are `aria-hidden`, about five per page at most, and never carry information a reader needs, including the version.
+- **R5.5 Drawing labels are decoration.** Blueprint labels (“1024 pt”, “Fig. 1”, the footer drawing line) are `aria-hidden`, set in SF Mono at 12 px in sentence case (no uppercase or letter-spacing, like Xcode’s dimension labels), about five per page at most, and never carry information a reader needs, including the version.
 
 ### 5.1 Theme tokens
 
@@ -326,16 +339,14 @@ Centred, after atleast.app’s Footer, on `--color-bg-alt` with a top hairline:
 - **PageHeaderBand**: the short blue band above. Also opens `/help`, `/releases` and `/press`.
 - **HelpLayout**: all paper. A title block (breadcrumb Stewed / Help / Topic, h1, lede, OpensFromBadge, Updated) on the faint grid, then a left topic sidebar (232 px) styled as a macOS source list (group labels, the current page as a tinted capsule with `aria-current`), the article (fluid, max `max-w-3xl`), and a right “On this page” TOC (200 px) built from `h2`s. Under 1024 px it’s one column, with the sidebar and the TOC each as a `<details>`. No window chrome (R5.4).
 - **NotesLayout**: a bare page (no nav, no footer, no banner) used by `/releases/<tag>` for Sparkle’s update window (§14.2).
-- **LaunchBanner** (month.bar): a full-width `--color-bp-deep` bar under the nav, shown only in the beta state (§7.3).
+- **LaunchBanner** (month.bar): a full-width `--color-bp-deep` bar under the nav, shown only in the beta state (§7.3) and on every page except `/` (the home hero holds the form, and R10.1 can’t spare the height), linking to the home page’s beta waitlist form (email field + **Join the Waitlist**). No script; Buttondown’s own page confirms the sign-up.
 - **DownloadCta**: renders the CTA for the current release state (§7.3), used in the hero and the closing section.
 - **CommandBox**: a shell command in SF Mono with a non-selectable `$` prompt and a **Copy** button. Without JS the command is still selectable text, and the button is hidden. After copying, the button reads “Copied” for 2 s and announces it through an `aria-live="polite"` region.
 - **Kbd**: `<kbd>` with Mac glyphs.
 - **StatusDot**: a coloured dot always followed by its text label (never colour alone).
-- **StatusLegend**: every runtime status in the app’s first-match order (§9.5 `runtime-status`), each as StatusDot + label + what it means in words: “superseded”, “kept, …” or “can’t be deleted”. Used on the home page; the help article’s table is its long form.
 - **QuickHelp**: a card with a “Quick Help” label, a term in SF Mono, a one-sentence definition and “See also”. On the home page it defines **Superseded**; in help articles it carries the “In short” bullets (R9.7).
 - **Aside**: DocC-style Note, Important and Tip callouts in articles: hairline border, a coloured left rule and the word label (never colour alone).
-- **HeroDrawing**: the hero’s construction drawing (`.agents/designs/assets/hero-drawing.svg`) with the 128 px icon on it. `aria-hidden`.
-- **IdentityList**: a `<dl>` of Version, Channel, Price, License, Signing and Updates on the home page. Version and channel come from the derived release state (R7.1).
+- **HeroDrawing**: the hero’s construction drawing (`.agents/designs/assets/hero-drawing.svg`), scaled 1.25× to 350 × 200, with the 160 px icon on it. `aria-hidden`.
 - **DimensionDrawing**: the press header art, the icon at 256 px with 1024 pt dimension lines. `aria-hidden`.
 - **OpensFromBadge**: the “(?) Opens from …” marker on help cards and articles that the app links to.
 - **FeatureRow** (atleast.app): text beside a screenshot on a plate, alternating sides, stacking on mobile.
@@ -356,7 +367,7 @@ The System Blueprint designs (2026-11-02) already follow 1–11 below; they’re
 9. **Press “Release date”** reads “In public beta” in the beta state and the first stable release’s date once one exists (§15).
 10. **The delete-sheet screenshot** must not show a simulator count that the app’s shared-simulator rule contradicts. Use `src/assets/app/screenshots/{light,dark}-mode/03-delete-confirmation-sheet.png` (the sheet with the checkbox hidden, N = 0, and the real icon) everywhere: the hero overlap, the delete FeatureRow, `/help/deleting-runtimes` and the press kit. Never use v1’s `delete-{light,dark}.png` (“5 simulators”), and never quote a count in copy or alt text.
 12. **Designs show `REPO_PUBLIC = false`.** With it on, the gated links in item 3 appear in the same places as in `v1-original/`.
-11. **Press “About the developer”** says Stewed is built on BrightDigit’s open-source SimulatorServices and BushelCatalog packages, with release data synced by BushelCloud.
+11. **Press “About the developer”** says Stewed is built on BrightDigit’s open-source SimulatorServices and SwoopCloudKit packages, with release data synced by SwoopMistKit.
 
 ---
 
@@ -491,13 +502,13 @@ Derived at build time from the validated releases (`deriveReleaseState(releases)
 
 | Element | `comingSoon` | `beta` | `released` |
 |---|---|---|---|
-| Launch banner | none | “Stewed is in public beta. **Download {v} beta {n} →**” → `latestBeta.dmg.url` | none |
+| Launch banner | none | “Stewed is in beta. Join the waitlist by email”, linking to the `/#download` form (email field + **Join the Waitlist**), a plain form POST to BrightDigit’s Buttondown (`BETA_SIGNUP`, tag `stewed-beta`) | none |
 | Nav pill | hidden | “Get the Beta” → `/#download` | “Download” → `/#download` |
 | Hero chip | “Coming soon to the Mac” | none | none |
 | Primary button | disabled “Not available yet”, sub “Free · Open source · macOS 27” (“Free · macOS 27” if not `REPO_PUBLIC`) | **Download the Beta**, sub “Version {v} beta {n} · Pre-release” → `latestBeta.dmg.url` | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
-| Beside the button | “Follow BrightDigit for news” → `NEWS_URL` | Note box: “Homebrew arrives with 1.0. To get each new beta, turn on **Stewed ▸ Settings… ▸ Include beta updates**.” | CommandBox `HOMEBREW.install` |
-| Requirements line | macOS 27 or later · Xcode · iCloud account required · [Why?](/help/icloud) | same | same |
-| Secondary line | — | Notarized by Apple · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | Notarized by Apple · [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
+| Beside the button | “Follow BrightDigit for news” → `NEWS_URL` | none | CommandBox `HOMEBREW.install` |
+| Requirements line | macOS 27 or later · Xcode · iCloud account | same | same |
+| Secondary line | — | [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
 
 “{v} beta {n}” is `version` + “ beta ” + `betaNumber` (e.g. “1.0.0 beta 2”). Tags (`v1.0.0-beta.2`) appear only in monospace labels and anchors.
 
@@ -707,18 +718,20 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 Sections in order. Blue bands are marked; everything else is paper (R5.1).
 
 1. **Launch banner** (beta state only, §7.3).
-2. **Hero** (blue band): **HeroDrawing** with the app icon at **128 px** (the drawing is no taller than about 170 px; no dashed outer circle) → “Stewed” → “Safely delete old beta simulator runtimes.” (h1, 64–72 px, “beta” on a red tab) → lede “Every Xcode beta leaves simulator runtimes behind, several gigabytes each, counted in your Mac’s System Data. Stewed shows which betas have something newer installed, and removes them after you confirm.” → DownloadCta (§7.3, `id="download"`) → requirements line → secondary line → main-window screenshot (`{light,dark}-mode/01-runtimes-main` via `<picture>` and `prefers-color-scheme`) with the N = 0 delete sheet overlapping (desktop only, §5.6.10).
+2. **Hero** (blue band): **HeroDrawing** with the app icon at **160 px** (the drawing is 200 px tall; no dashed outer circle; the hero’s top padding is 12 px to pay for it) → “Stewed” → “Safely delete old betas.” (h1, 64–72 px, one line on desktop, “betas” on a red tab) → one-line lede “Stewed finds the beta simulator runtimes you’ve replaced and deletes them when you confirm.” → DownloadCta (§7.3, `id="download"`, without its own sub line) → one meta line: the beta form’s sub (“Version … · Free pre-release”), “macOS 27 or later”, “Xcode”, then the secondary links, joined by “ · ” → main-window screenshot (`{light,dark}-mode/01-runtimes-main` via `<picture>` and `prefers-color-scheme`) with the N = 0 delete sheet overlapping (desktop only, §5.6.10).
+   - **Scroll walkthrough** (`HeroSequence`, ported from mistico.dev): with JS and no reduced-motion preference, the screenshot becomes a sticky stage. Scrolling moves a cursor to the toolbar’s trash button, clicks (ripple) and swaps to `03-delete-confirmation` (full window with the sheet), then moves to the sheet’s Delete button and clicks. Scrolling up reverses it. While it plays, the pins, leaders and overlapping sheet fade out after the first few percent. Without JS or with reduced motion, the static screenshot, pins and overlapping sheet above are what shows. The runway sits below the screenshot’s top edge, so R10.1 is unaffected.
    - **Pins** 1–3 sit on the frame’s edge, outside the screenshot, with hairline leaders to their targets (info bar, Status column, inspector). They never cover app UI. The legend under the screenshot is an `<ol>` with the same numbers; the pins themselves are `aria-hidden`.
-3. **How Stewed decides what’s safe** (blue band): “A beta is only superseded when something newer is already on your Mac.” with a **QuickHelp** card defining *Superseded* (“A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.” See also → `/help/runtime-status`). Three example cards and four rules, as designed. Then the **StatusLegend** (§5.5). Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
-4. **Features** (paper + grid): “A Mac app for a messy folder.” FeatureRow “Every delete is confirmed.” (with the N = 0 delete sheet), FeatureRow “Simulators, too.” (context-menu screenshot), then six TopicCards: Runtimes at a glance, Superseded detection, The whole story, Copy and export, Stays current, Made for the Mac. Copy as designed, except Superseded detection, which opens with “Xcode doesn’t remove old runtimes on its own.” (from the pain-point research); “Also deletes the simulators that only those runtimes could run.” stays exactly that.
-5. **Requirements** (paper + grid): “What you need.” macOS 27 or later; Xcode (→ `/help/xcode`); An iCloud account (Required) with the two design paragraphs (→ `/help/icloud`). Then the **IdentityList** (Version, Channel, Price Free, License MIT, Signing “Developer ID, notarized”, Updates “Sparkle, optional beta channel”). “Why not the Mac App Store? Stewed runs `xcrun simctl`, which a sandboxed app can’t do.”
-6. **Open source** (paper + grid): “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and BushelCloud (“Syncs Apple’s release data into the public CloudKit database.”), linking to their public repos, then “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” In the `released` state a CommandBox with the Homebrew install follows (no imitation terminal output, R5.4); otherwise it’s omitted (§5.6.5).
-7. **Closing CTA** (blue band, one soft radial glow behind the icon, no glass): icon, “Clear out the old betas.”, “Free for macOS 27 or later.”, DownloadCta again (no `id`).
+2a. **Savings** (`HomeSavings`, paper + grid): eyebrow “Reclaim space”, “Old betas add up.”, one line of copy, and an abstract 3D pie (CSS only, no figures). The “Old beta runtimes” slice grows, then lifts out as “Space reclaimed”, driven by a CSS scroll-driven animation (`animation-timeline: view()`). Without support, or with reduced motion, it shows the final state.
+3. **How Stewed decides what’s safe** (blue band): “A beta is only superseded when something newer is already on your Mac.” with a **QuickHelp** card defining *Superseded* (“A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.” See also → `/help/runtime-status`). No intro paragraph and no example cards. Three rules: release data alone never counts; a later version never counts; some runtimes can’t be deleted. Ends with “Select Superseded Betas ⌥⌘B selects exactly the superseded ones. You still confirm every delete.” and “How statuses work →” (`/help/runtime-status`).
+4. **Features** (paper + grid): “A Mac app for a messy folder.” (no intro paragraph). FeatureRow “Every delete is confirmed.” (with the N = 0 delete sheet, two bullets), FeatureRow “Simulators, too.” (context-menu screenshot, two bullets), then three TopicCards: Copy and export, Stays current, Made for the Mac, one short sentence or two each. “Also deletes the simulators that only those runtimes could run.” stays exactly that.
+5. **Requirements** (paper + grid): “What you need.” macOS 27 or later; Xcode (→ `/help/xcode`); An iCloud account (“Stewed reads Apple’s release data from iCloud. Nothing is saved to your account.” → `/help/icloud`). Three equal cards, no Required badge, no identity list and no Mac App Store line (both live in help and support).
+6. **Open source** (paper + grid): “Free, and MIT licensed.” With `REPO_PUBLIC`: “Stewed’s source is on GitHub. Read how it decides what’s superseded, file an issue, or send a pull request.” + View on GitHub + Report an issue. Without: “Stewed is MIT licensed. The source is coming soon.” Both show SimulatorServices (“The Swift package Stewed uses to run `simctl`.”) and SwoopCloudKit (“The Swift package Stewed uses to read Apple’s release data.”), linking to their public repos, then “Stewed deletes runtimes with Xcode’s own `xcrun simctl runtime delete`.” In the `released` state a CommandBox with the Homebrew install follows (no imitation terminal output, R5.4); otherwise it’s omitted (§5.6.5).
+7. **Closing CTA** (blue band, one soft radial glow behind the icon, no glass): icon, “Clear out old runtimes and simulators.”, “Free for macOS 27 or later.”, DownloadCta again (no `id`).
 
 Requirements:
 
 - Every version and link in 1–7 comes from the derived state; nothing is hard-coded.
-- **R10.1 The fold.** Measured in CSS px from the top of the page (banner shown, beta state):
+- **R10.1 The fold.** Measured in CSS px from the top of the page (beta state; the home page has no launch banner). The “download button” is the button itself (the beta form’s submit button), not the form:
   - at a 1440 × 900 viewport, the hero download button’s bottom edge is at **≤ 640 px** and the screenshot’s top edge at **≤ 760 px**, so the window’s title bar shows above the fold;
   - at 1280 × 800, the whole download button is visible;
   - at 390 × 844, the download button is visible.
@@ -730,7 +743,7 @@ Requirements:
 
 The privacy page must match the app’s real network surface (app SPEC v1) and this site:
 
-- **R11.1** **No analytics, cookies, ads or embedded third-party content** on the site. No analytics, ads or crash-reporting SDK in the app.
+- **R11.1** **No analytics, cookies, ads or embedded third-party content** on the site. The one exception to “no data” is the home page’s beta waitlist form: a plain HTML POST of the email address to Buttondown (BrightDigit’s newsletter), sent only when submitted. The page names Buttondown in “This website” and in the services table. No analytics, ads or crash-reporting SDK in the app.
 - **R11.2** **iCloud is read-only for public release data.** Stewed checks the account status, then queries BrightDigit’s public CloudKit database. It never writes to the user’s iCloud and doesn’t request name, email or contacts. The data is about Apple’s software releases, not the user.
 - **R11.3** **Runtime and simulator information stays on the Mac.** Stewed runs `xcrun simctl` and reads the Xcode settings it needs, and sends none of it anywhere. A release-data cache lives in its Application Support folder.
 - **R11.4** **Sparkle**: update checks fetch `https://stewed.app/appcast.xml`, which exposes the IP address and Stewed version (user agent) like any request. **No system profile is sent** (Sparkle system profiling stays off; tracked in brightdigit/Stewed). Update downloads come from the download host(s) in `DOWNLOAD_HOSTS`, named by `name` with a link to `privacyUrl`.
@@ -740,7 +753,7 @@ The privacy page must match the app’s real network surface (app SPEC v1) and t
 
 ### 11.2 Content
 
-Header: “Privacy Policy”, lede “Stewed doesn’t track you. iCloud is used only to read public release data.”, “Last updated {date}”. Three summary cards (No tracking; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Homebrew — only if you install with `brew`), “We don’t sell or share data, because we don’t have any.”, Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
+Header: “Privacy Policy”, lede “Stewed doesn’t track you. iCloud is used only to read public release data.”, “Last updated {date}”. Three summary cards (No tracking; iCloud reads only; Your Mac stays yours). Sections: intro (who: BrightDigit, LLC; covers the app and stewed.app), What Stewed reads on your Mac, iCloud, Updates, This website, Services involved (table: Apple iCloud (CloudKit) — reading public release data and the account-status check; GitHub — hosting this website and the update feed; each `DOWNLOAD_HOSTS` entry — the app downloads (merge with the GitHub row if the host is GitHub); Buttondown — only if you join the beta waitlist: the email address, on BrightDigit’s newsletter list; Homebrew — only if you install with `brew`), “We don’t sell or share data.” plus the one thing we do have (the beta waitlist email), Changes (history public on GitHub only when `REPO_PUBLIC`), Contact (`SUPPORT_EMAIL`). Markdown in `src/content/legal/privacy.mdx`, reading config values.
 
 ---
 
@@ -845,7 +858,7 @@ Help articles add `TechArticle` + `BreadcrumbList`. Support adds `FAQPage`.
 - axe reports no violations in light **and** dark mode (Lighthouse only runs light).
 - Skip link, landmarks (`header`, `nav`, `main`, `footer`), one `h1` per page, ordered headings.
 - Every control works by keyboard with a visible focus ring (`:focus-visible`, accent outline, never removed).
-- Status dots and badges always carry text. Beta/Stable badges aren’t colour-only. The StatusLegend says “superseded”, “kept” or “can’t be deleted” in words; asides carry the words Note, Important or Tip.
+- Status dots and badges always carry text. Beta/Stable badges aren’t colour-only; asides carry the words Note, Important or Tip.
 - The screenshot pins are `aria-hidden`; their meaning is in the `<ol>` legend. Drawing labels and the hero, press and 404 drawings are `aria-hidden` (R5.5).
 - Example rows in “How Stewed decides” expose their checkbox state as text (“Selected” / “Not selected”).
 - Screenshots have alt text describing what’s shown; decorative images and the grid are `alt=""`/`aria-hidden`.
@@ -969,7 +982,7 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 - Help search (no Pagefind).
 - Localisation (English only).
 - SEO article collections or a blog.
-- Email capture, newsletters, forms, accounts or any backend.
+- Email capture, newsletters, forms, accounts or any backend, except the home page’s beta waitlist form, which posts to BrightDigit’s Buttondown (§7.3, R11.1).
 - Hosting the binaries on the Pages site itself. They’re Release assets on this repo (§2), not files in `dist/`.
 - Sparkle delta updates, critical updates, phased rollouts or informational updates.
 - A Mac App Store badge (Stewed isn’t on the App Store).

@@ -1,0 +1,206 @@
+---
+// Savings (WEBSITE.md §10, 2a), paper with the faint grid: “Old betas add up.” beside
+// an abstract 3D pie. No figures: the site can't see the visitor's disk, so the
+// chart only shows the idea. The red “old beta runtimes” slice grows, then lifts out
+// of the disk as space reclaimed.
+//
+// CSS only. The 3D is a disk tilted with rotateX, its thickness stacked layers of the
+// same conic-gradient. A CSS scroll-driven animation (animation-timeline) runs it as
+// the pie scrolls from fully visible to the middle of the window. Without support, or with prefers-reduced-motion:
+// reduce, it shows the final state.
+const layers = Array.from({ length: 12 }, (_, i) => i);
+---
+
+<section id="savings" class="paper paper-grid section savings" aria-labelledby="savings-title">
+  <div class="wrap savings-grid">
+    <div class="shead">
+      <p class="eyebrow">Reclaim space</p>
+      <h2 id="savings-title">Old betas add up.</h2>
+      <p class="intro">
+        Every beta you install leaves a runtime behind, several gigabytes each. Once something newer is installed,
+        Stewed shows you the old ones and frees the space when you confirm.
+      </p>
+      <ul class="pie-legend">
+        <li><i class="sw sw-old"></i>Old beta runtimes</li>
+        <li><i class="sw sw-rest"></i>Everything else on your Mac</li>
+      </ul>
+    </div>
+
+    <figure
+      class="pie3d"
+      role="img"
+      aria-label="Illustration: old beta runtimes take a growing slice of a disk. Stewed lifts that slice out as space reclaimed."
+    >
+      <div class="pie-scene" aria-hidden="true">
+        <div class="pie-disk">
+          {layers.map((n) => <i class="pie-layer pie-base" style={`--n:${n}`} />)}
+          <div class="pie-slice">
+            {layers.map((n) => <i class="pie-layer pie-old" style={`--n:${n}`} />)}
+          </div>
+        </div>
+      </div>
+      <span class="pie-callout dwg" aria-hidden="true">Space reclaimed</span>
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  /* The old-runtimes slice, as an angle so it can animate. Final state: 40%. */
+  @property --slice {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 144deg;
+  }
+
+  .savings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
+  }
+
+  .savings .shead {
+    margin-bottom: 0;
+  }
+
+  .pie-legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 24px;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  .pie-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pie-legend .sw {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .sw-old { background: var(--accent); }
+  .sw-rest { background: #2468B8; }
+
+  .pie3d {
+    --size: 340px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--size) * 0.95);
+    view-timeline-name: --pie;
+  }
+
+  .pie-scene {
+    width: var(--size);
+    height: var(--size);
+    perspective: 1100px;
+  }
+
+  .pie-disk,
+  .pie-slice {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .pie-disk {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: rotateX(58deg) rotateZ(-8deg);
+  }
+
+  /* Center the slice on 150° (front right, toward the viewer) as it grows. */
+  .pie-layer {
+    --from: calc(150deg - var(--slice) / 2);
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform: translateZ(calc(var(--n) * -1.6px));
+    filter: brightness(calc(1 - min(var(--n), 1) * 0.28 - var(--n) * 0.012));
+  }
+
+  .pie-base {
+    background: conic-gradient(
+      from var(--from),
+      transparent 0 var(--slice),
+      #2468B8 0 calc(var(--slice) + 88deg),
+      #4C8BD3 0 calc(var(--slice) + 150deg),
+      #7FAEE3 0 calc(var(--slice) + 190deg),
+      #1D5DA6 0 360deg
+    );
+  }
+
+  .pie-base:first-child {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35) inset;
+  }
+
+  .pie-old {
+    background: conic-gradient(from var(--from), var(--accent) 0 var(--slice), transparent 0);
+  }
+
+  /* Lifted out along the slice's bisector (150°: +x 0.5, +y 0.87) and up. */
+  .pie-slice {
+    transform: translate3d(16px, 28px, 34px);
+  }
+
+  .pie-callout {
+    position: absolute;
+    right: 4%;
+    bottom: 6%;
+    color: var(--accent-text);
+    padding-top: 6px;
+    border-top: 1px solid currentColor;
+  }
+
+  /* The timeline sits in its own rule: the CSS minifier would otherwise fold it into
+     the animation shorthand, which browsers reject. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .pie-disk { animation: pie-grow linear both; }
+      .pie-slice { animation: pie-lift linear both; }
+      .pie-callout { animation: pie-callout linear both; }
+
+      .pie3d .pie-disk,
+      .pie3d .pie-slice,
+      .pie3d .pie-callout {
+        animation-timeline: --pie;
+        /* Starts once the whole pie is on screen; done when it reaches the middle. */
+        animation-range: contain 5% contain 50%;
+      }
+    }
+  }
+
+  @keyframes pie-grow {
+    0% { --slice: 0deg; transform: rotateX(58deg) rotateZ(-40deg); }
+    60%, 100% { --slice: 144deg; transform: rotateX(58deg) rotateZ(-8deg); }
+  }
+
+  @keyframes pie-lift {
+    0%, 62% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(16px, 28px, 34px); }
+  }
+
+  @keyframes pie-callout {
+    0%, 75% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 820px) {
+    .savings-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .pie3d {
+      --size: 260px;
+    }
+  }
+</style>

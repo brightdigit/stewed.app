@@ -1,81 +1,13 @@
 ---
 // “How Stewed decides what’s safe” (WEBSITE.md §10.3), the blue blueprint section.
-// The examples and rules follow the app SPEC §3.3: within one platform and X.Y
+// The definition and rules follow the app SPEC §3.3: within one platform and X.Y
 // version, a beta is superseded only by a newer beta or the final of the same
 // version installed on this Mac. Release data alone, or a later version, never
-// supersedes a beta. Ticked rows are what Select Superseded Betas selects.
-// Blue band (R5.1), with a QuickHelp definition of “Superseded” and the StatusLegend.
+// supersedes a beta. Blue band (R5.1), with a QuickHelp definition of “Superseded”.
 import Kbd from './Kbd.astro';
 import QuickHelp from './QuickHelp.astro';
-import StatusLegend from './StatusLegend.astro';
-
-type Dot = 'orange' | 'grey' | 'accent';
-interface Row {
-  name: string;
-  beta?: string;
-  build: string;
-  status: string;
-  dot: Dot;
-  selected: boolean;
-}
-interface Lane {
-  title: string;
-  note: string;
-  rows: Row[];
-  ghost?: { name: string; build: string; status: string };
-  outcome: { superseded: boolean; text: string };
-}
-
-const lanes: Lane[] = [
-  {
-    title: 'iOS 27.0',
-    note: 'final installed',
-    rows: [
-      { name: 'iOS 27.0', beta: 'Beta 3', build: '24A5287g', status: 'Release installed', dot: 'orange', selected: true },
-      { name: 'iOS 27.0', beta: 'Beta 5', build: '24A5318c', status: 'Release installed', dot: 'orange', selected: true },
-      { name: 'iOS 27.0', build: '24A340', status: 'Installed', dot: 'grey', selected: false },
-    ],
-    outcome: { superseded: true, text: 'The final of the same version is installed, so both betas are superseded.' },
-  },
-  {
-    title: 'iOS 27.1',
-    note: 'two betas',
-    rows: [
-      { name: 'iOS 27.1', beta: 'Beta 1', build: '24B5012a', status: 'Newer beta installed', dot: 'orange', selected: true },
-      { name: 'iOS 27.1', beta: 'Beta 2', build: '24B5040e', status: 'Latest beta', dot: 'accent', selected: false },
-    ],
-    outcome: {
-      superseded: true,
-      text: 'A newer beta of the same version is installed. Only the older beta is superseded.',
-    },
-  },
-  {
-    title: 'visionOS 27.0',
-    note: 'final not installed',
-    rows: [
-      {
-        name: 'visionOS 27.0',
-        beta: 'Beta 4',
-        build: '24O5300f',
-        status: 'Release available',
-        dot: 'orange',
-        selected: false,
-      },
-    ],
-    ghost: { name: 'visionOS 27.0', build: '24O340', status: 'In release data · not installed' },
-    outcome: {
-      superseded: false,
-      text: 'The final exists, but it isn’t on this Mac. Stewed tells you, and leaves the beta alone.',
-    },
-  },
-];
 
 const rules = [
-  {
-    ok: true,
-    title: 'Same platform, same version.',
-    text: 'A beta is superseded only when a newer beta or the final of the same version is installed on this Mac.',
-  },
   {
     ok: false,
     title: 'Release data alone never counts.',
@@ -101,10 +33,6 @@ const rules = [
       <div class="shead">
         <p class="eyebrow">How Stewed decides what’s safe</p>
         <h2 id="decides-title">A beta is only superseded when something newer is already on your Mac.</h2>
-        <p class="intro">
-          Stewed compares the runtimes you have installed. Release data adds context, like “Release available”, but it
-          never marks a beta as safe to delete on its own.
-        </p>
       </div>
       <QuickHelp tone="band" term="Superseded" seeAlso={{ href: '/help/runtime-status', title: 'How runtime statuses work' }}>
         <p>
@@ -112,49 +40,6 @@ const rules = [
           this Mac.
         </p>
       </QuickHelp>
-    </div>
-    <div class="details">
-      {
-        lanes.map((lane) => (
-          <article class="card detail">
-            <header>
-              <h3>{lane.title}</h3>
-              <p>{lane.note}</p>
-            </header>
-            <ul class="rows" aria-label={`${lane.title} runtimes`}>
-              {lane.rows.map((row) => (
-                <li class:list={['row', row.selected && 'super']}>
-                  <i class:list={['box', row.selected && 'on']}>
-                    <span class="sr-only">{row.selected ? 'Selected' : 'Not selected'}</span>
-                  </i>
-                  <div>
-                    <div class="n">
-                      {row.name}
-                      {row.beta && <span class="bt">{row.beta}</span>}
-                    </div>
-                    <div class="st">
-                      <span aria-hidden="true" class:list={['dot', `dot-${row.dot}`]} />
-                      {row.status}
-                    </div>
-                  </div>
-                  <span class="b">{row.build}</span>
-                </li>
-              ))}
-              {lane.ghost && (
-                <li class="row ghost">
-                  <span />
-                  <div>
-                    <div class="n">{lane.ghost.name}</div>
-                    <div class="st">{lane.ghost.status}</div>
-                  </div>
-                  <span class="b">{lane.ghost.build}</span>
-                </li>
-              )}
-            </ul>
-            <footer>{lane.outcome.text}</footer>
-          </article>
-        ))
-      }
     </div>
     <ol class="rules">
       {
@@ -168,7 +53,6 @@ const rules = [
         ))
       }
     </ol>
-    <StatusLegend />
     <div class="card shortcut">
       <p>
         <b>Select Superseded Betas</b> <Kbd keys="⌥⌘B" /> selects exactly the superseded ones. You still confirm every
@@ -196,126 +80,9 @@ const rules = [
     margin-bottom: 0;
   }
 
-  .decides .details {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-
-  .decides .detail {
-    overflow: hidden;
-  }
-
-  .decides .detail header {
-    padding: 20px 24px 12px;
-  }
-
-  .decides .detail header h3 {
-    font-size: 24px;
-    letter-spacing: 0.009em;
-  }
-
-  .decides .detail header p {
-    font-size: 14px;
-    color: var(--on-bp-2);
-  }
-
-  .decides .rows {
-    padding: 0 12px 6px;
-    list-style: none;
-  }
-
-  .decides .row {
-    display: grid;
-    grid-template-columns: 20px 1fr auto;
-    gap: 12px;
-    align-items: center;
-    padding: 9px 12px;
-    border-radius: 10px;
-  }
-
-  .decides .row + .row {
-    margin-top: 4px;
-  }
-
-  .decides .box {
-    width: 16px;
-    height: 16px;
-    border: 1.5px solid var(--on-bp-2);
-    border-radius: 4px;
-    position: relative;
-  }
-
-  .decides .box.on {
-    background: var(--accent);
-    border-color: #FFFFFF;
-  }
-
-  .decides .box.on::after {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: 1px;
-    width: 4px;
-    height: 8px;
-    border: solid #FFFFFF;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-  }
-
-  .decides .row .n {
-    color: var(--on-bp);
-    font-weight: 600;
-    font-size: 15px;
-  }
-
-  .decides .row .st {
-    font-size: 13px;
-    color: var(--on-bp-2);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 1px;
-  }
-
-  .decides .row .b {
-    font-family: var(--font-code);
-    font-size: 12px;
-    color: var(--on-bp-2);
-    letter-spacing: 0;
-  }
-
-  .decides .bt {
-    font-size: 11px;
-    font-weight: 600;
-    border: 1px solid var(--bp-line);
-    padding: 0 6px;
-    border-radius: 5px;
-    color: var(--on-bp);
-    margin-left: 6px;
-    letter-spacing: 0;
-  }
-
-  .decides .row.super {
-    background: rgb(200 55 45 / 0.28);
-    box-shadow: inset 0 0 0 1px rgb(255 150 130 / 0.4);
-  }
-
-  .decides .row.ghost {
-    border: 1px dashed var(--bp-line);
-  }
-
-  .decides .detail footer {
-    border-top: 1px solid var(--bp-line-soft);
-    padding: 14px 24px 18px;
-    font-size: 15px;
-    line-height: 1.47;
-    color: var(--on-bp);
-  }
-
   .decides .rules {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     margin-top: 20px;
     list-style: none;
@@ -389,13 +156,8 @@ const rules = [
       margin-bottom: 28px;
     }
 
-    .decides .details,
     .decides .rules {
       grid-template-columns: 1fr;
-    }
-
-    .decides .details {
-      gap: 14px;
     }
 
     .decides .rule {

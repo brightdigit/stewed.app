@@ -268,9 +268,8 @@
 /* Blueprint drawing labels (R5.5): always aria-hidden where used. */
 .dwg {
   font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .menu-path {
