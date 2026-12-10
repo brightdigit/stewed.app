@@ -45,12 +45,41 @@ Only the two orange “installed” statuses are selected by <span class="menu-p
 
 ## The rules
 
-- **Same platform, same version.** Stewed compares a beta only with runtimes of the same platform and the same `X.Y` version. An iOS final doesn’t affect a watchOS beta.
-- **Installed on this Mac.** A beta is superseded only when a newer beta or the final of the same version is installed on this Mac. It doesn’t matter whether that newer runtime can be deleted itself, so a final bundled with Xcode still counts.
-- **Release data alone never supersedes a beta.** Knowing that a final exists isn’t enough, because you might still need the beta until the final is on your Mac.
-- **A later version never supersedes an earlier one.** A 27.2 beta doesn’t replace a 27.1 beta. They’re different runtimes, and projects can need either.
-- **Finals are never superseded.** A final release always stays **Installed**, even if Apple ships or you install a newer build of the same version. Only betas and release candidates can be superseded.
-- **Versions compare as numbers**, part by part, so 27.9 comes before 27.10.
+### Same platform, same version
+
+Stewed compares a beta only with runtimes of the same platform and the same `X.Y` version. An iOS final doesn’t affect a watchOS beta.
+
+### Installed on this Mac
+
+A beta is superseded only when a newer beta or the final of the same version is installed on this Mac. It doesn’t matter whether that newer runtime can be deleted itself, so a final bundled with Xcode still counts.
+
+### Release data alone never supersedes a beta
+
+Knowing that a final exists isn’t enough, because you might still need the beta until the final is on your Mac.
+
+### A later version never supersedes an earlier one
+
+A 27.2 beta doesn’t replace a 27.1 beta. They’re different runtimes, and projects can need either.
+
+### Finals are never superseded
+
+A final release always stays **Installed**, even if Apple ships or you install a newer build of the same version. Only betas and release candidates can be superseded.
+
+### Versions compare as numbers
+
+Version parts compare numerically, so 27.9 comes before 27.10.
+
+## An example
+
+Suppose your Mac has these five runtimes installed, and Apple has released iOS 27.0 final and iOS 27.1 Beta 3:
+
+| Installed runtime | Status | Why |
+| --- | --- | --- |
+| iOS 27.0 | <StatusDot color="grey">Installed</StatusDot> | Final release; never superseded. |
+| iOS 27.0 Beta 5 | <StatusDot color="orange">Release installed</StatusDot> | Same-version final (`iOS 27.0`) is on this Mac. |
+| iOS 27.1 Beta 2 | <StatusDot color="accent">Newer beta available</StatusDot> | Beta 3 is out, but it isn’t on this Mac yet. |
+| iOS 27.2 Beta 1 | <StatusDot color="accent">Latest beta</StatusDot> | A newer version (`27.2`) doesn’t supersede `27.1`. |
+| watchOS 27.0 Beta 3 | <StatusDot color="accent">Latest beta</StatusDot> | `iOS 27.0` is a different platform. |
 
 ## Release available or Release installed?
 
