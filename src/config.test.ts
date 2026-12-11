@@ -15,6 +15,7 @@ describe('src/config.ts', () => {
       expect.arrayContaining([
         '/help',
         '/help/deleting-runtimes',
+        '/help/simctl',
         '/help/simctl-errors',
         '/help/icloud',
         '/help/xcode',
