@@ -2,7 +2,7 @@
 
 Recorded 2026-11-01 (issue #1 scaffold).
 
-- Dependencies are pinned to exact versions (`npm install --save-exact`): Astro 7.4.13, Tailwind 4.3.3, `@astrojs/mdx` 8.1.6, `@astrojs/sitemap` 3.7.6, vitest 5.0.5, `@lhci/cli` 0.17.0, `archiver` 8.0.0, `fast-xml-parser` 5.12.1, sharp 0.35.5. (2026-11-24: astro and its integrations, `@lhci/cli`, `archiver` and `fast-xml-parser` bumped to clear `npm audit`.)
+- Dependencies are pinned to exact versions (`npm install --save-exact`): Astro 7.5.0, Tailwind 4.3.3, `@astrojs/mdx` 8.1.6, `@astrojs/sitemap` 3.7.6, vitest 5.0.5, `@lhci/cli` 0.17.0, `archiver` 8.0.0, `fast-xml-parser` 5.12.1, sharp 0.35.5. (2026-11-24: astro and its integrations, `@lhci/cli`, `archiver` and `fast-xml-parser` bumped to clear `npm audit`; 2026-12-10: Astro bumped to 7.5.0.)
 - **TypeScript is pinned to 6.x, not 7.** `@astrojs/check` 0.9.12 (needed for `astro check`, which `npm run build` runs) has a peer range of `^5 || ^6`. Bump to 7 only when `@astrojs/check` allows it.
 - `package.json` carries atleast.app’s `overrides` for `@lhci/cli`/`lighthouse` transitive deps, plus `readdir-glob` → `minimatch ^11.0.10` (archiver 8 pulls `readdir-glob` 3, which asks for a vulnerable `minimatch` 10; 11.0.6–11.0.9 are also flagged). `@lhci/cli` 0.16 needs Node ≥ 22.19.
 - `archiver` 8 is ESM with no default export: `import { ZipArchive } from 'archiver'` and `new ZipArchive({ zlib: { level: 9 } })`.
