@@ -1,0 +1,102 @@
+---
+// The /releases sidebar (WEBSITE.md §14.1): Getting updates, Homebrew (released
+// state only, R7.3) and Leaving the beta. Copy follows the app SPEC: Check for
+// Updates… is in the Stewed menu, Include beta updates is off by default, and
+// Sparkle never downgrades (app SPEC §4.5, §10).
+import CommandBox from './CommandBox.astro';
+import { HOMEBREW } from '../config';
+import type { ReleaseState } from '../lib/releases';
+
+export interface Props {
+  state: ReleaseState;
+}
+
+const { state } = Astro.props;
+---
+
+<aside class="release-sidebar" aria-label="About updates">
+  <section class="card-paper" aria-labelledby="release-sidebar-updates">
+    <h2 id="release-sidebar-updates">Getting updates</h2>
+    <p>To check for a new version, choose <span class="menu-path">Stewed ▸ Check for Updates…</span></p>
+    <dl>
+      <div>
+        <dt>Stable</dt>
+        <dd>Everyone gets these.</dd>
+      </div>
+      <div>
+        <dt>Beta</dt>
+        <dd>Turn on <span class="menu-path">Stewed ▸ Settings… ▸ Include beta updates</span>. It’s off by default.</dd>
+      </div>
+    </dl>
+  </section>
+  {
+    state.state === 'released' && (
+      <section class="card-paper" aria-labelledby="release-sidebar-homebrew">
+        <h2 id="release-sidebar-homebrew">Homebrew</h2>
+        <p>The cask follows stable releases.</p>
+        <CommandBox command={HOMEBREW.upgrade} copyLabel="Copy the Homebrew upgrade command" class="release-sidebar-cmd" />
+      </section>
+    )
+  }
+  <section class="card-paper" aria-labelledby="release-sidebar-leaving">
+    <h2 id="release-sidebar-leaving">Leaving the beta</h2>
+    <p>
+      Turn off <strong>Include beta updates</strong>. Stewed never downgrades, so you’ll stay on your beta until the next
+      stable release, which is newer.
+    </p>
+  </section>
+</aside>
+
+<style is:global>
+  .release-sidebar {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .release-sidebar .card-paper {
+    padding: 20px 22px;
+  }
+
+  .release-sidebar h2 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  .release-sidebar p {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .release-sidebar p strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .release-sidebar dl {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .release-sidebar dt {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .release-sidebar dd {
+    color: var(--text-2);
+  }
+
+  .release-sidebar .release-sidebar-cmd {
+    margin-top: 12px;
+    font-size: 12px;
+    padding-left: 12px;
+  }
+
+  .release-sidebar .release-sidebar-cmd code {
+    font-size: 12px;
+  }
+</style>

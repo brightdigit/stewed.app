@@ -1,0 +1,39 @@
+---
+// TopicCard (WEBSITE.md §5.5): a DocC-style card with a glyph in a tinted squircle,
+// a title and one line. Used by the home Features grid. Help index cards
+// (HelpCard) share the look with a link and the OpensFromBadge.
+//
+//   <TopicCard glyph="table" title="Runtimes at a glance">One line.</TopicCard>
+import Glyph from './Glyph.astro';
+import type { GlyphName } from '../lib/glyphs';
+
+export interface Props {
+  glyph: GlyphName;
+  title: string;
+}
+
+const { glyph, title } = Astro.props;
+---
+
+<li class="card topic-card">
+  <Glyph name={glyph} />
+  <h3>{title}</h3>
+  <p><slot /></p>
+</li>
+
+<style is:global>
+  .topic-card {
+    padding: 24px 24px 26px;
+  }
+
+  .topic-card h3 {
+    font-size: 19px;
+    letter-spacing: 0.012em;
+    margin: 14px 0 4px;
+  }
+
+  .topic-card p {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+</style>

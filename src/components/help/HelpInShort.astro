@@ -1,0 +1,19 @@
+---
+// The “In short” box at the top of every help article (WEBSITE.md R9.7): 2–4
+// bullets in a QuickHelp card. Use it as the first thing in the article's MDX.
+// `seeAlso` adds the card's “See also” link.
+//
+//   <HelpInShort seeAlso={{ href: '/help/runtime-status', title: 'How runtime statuses work' }}>
+//     - First point.
+//     - Second point.
+//   </HelpInShort>
+import QuickHelp from '../QuickHelp.astro';
+
+export interface Props {
+  seeAlso?: { href: string; title: string };
+}
+
+const { seeAlso } = Astro.props;
+---
+
+<QuickHelp heading="In short" seeAlso={seeAlso}><slot /></QuickHelp>

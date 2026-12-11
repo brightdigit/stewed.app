@@ -1,0 +1,61 @@
+---
+// “Copy” for a press-kit description (WEBSITE.md §15). Copies the text of the
+// element whose id is `target` (paragraphs joined by a blank line). Hidden
+// without JavaScript or clipboard access, where the text stays selectable.
+// After copying it reads “Copied” for 2 s and a polite live region announces it.
+//
+//   <div id="press-short"><p>…</p></div>
+//   <PressCopyButton target="press-short" label="Copy the short description" />
+import { ANALYTICS } from '../config';
+import { pressCopyEventClasses } from '../lib/analytics';
+
+export interface Props {
+  /** id of the element whose text is copied. */
+  target: string;
+  /** Spoken name of the button. */
+  label: string;
+}
+
+const { target, label } = Astro.props;
+const copyEventClasses = pressCopyEventClasses(ANALYTICS);
+---
+
+<button
+  type="button"
+  data-press-copy={target}
+  hidden
+  aria-label={label}
+  class:list={['copybtn', 'press-copy', ...copyEventClasses]}
+>
+  <span data-press-copy-text>Copy</span>
+</button>
+<span data-press-copy-status={target} class="sr-only" aria-live="polite"></span>
+
+<script>
+  // Bundled once per page however many buttons there are.
+  document.querySelectorAll<HTMLButtonElement>('[data-press-copy]').forEach((button) => {
+    const id = button.dataset.pressCopy ?? '';
+    const source = document.getElementById(id);
+    const text = button.querySelector<HTMLElement>('[data-press-copy-text]');
+    const status = document.querySelector<HTMLElement>(`[data-press-copy-status="${id}"]`);
+    if (!source || !text || !status || !navigator.clipboard) return;
+    button.hidden = false;
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      const paragraphs = [...source.querySelectorAll('p')].map((p) => (p.textContent ?? '').trim());
+      const value = paragraphs.length > 0 ? paragraphs.join('\n\n') : (source.textContent ?? '').trim();
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        return;
+      }
+      text.textContent = 'Copied';
+      status.textContent = 'Copied';
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        text.textContent = 'Copy';
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>

@@ -1,0 +1,49 @@
+---
+// The delete confirmation on /help/deleting-runtimes, on a small blueprint plate:
+// the N = 0 sheet (no simulators checkbox, real icon; WEBSITE.md §5.6.10), light
+// and dark. Never quote a simulator count in copy or alt text.
+import Screenshot from '../Screenshot.astro';
+import light from '../../assets/app/screenshots/light-mode/03-delete-confirmation-sheet.png';
+import dark from '../../assets/app/screenshots/dark-mode/03-delete-confirmation-sheet.png';
+---
+
+<figure class="help-fig">
+  <Screenshot
+    light={light}
+    dark={dark}
+    width={420}
+    widths={[420, 840]}
+    sizes="(min-width: 480px) 420px, calc(100vw - 60px)"
+    alt="The delete confirmation sheet, titled “Delete 5 simulator runtimes?”. It lists five beta runtimes for iOS, watchOS and visionOS with their builds and sizes, and warns that booted simulators will be shut down first. There’s no simulators checkbox, because each beta shares its simulators with an installed final. Cancel is the default button."
+  />
+</figure>
+
+<style is:global>
+  .prose .help-fig,
+  .help-fig {
+    margin: 24px 0;
+    padding: 28px;
+    border-radius: 18px;
+    background: var(--bp-2);
+    background-image:
+      linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px);
+    background-size: 16px 16px;
+    text-align: center;
+  }
+
+  .help-fig img {
+    display: inline-block;
+    width: 420px;
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.35));
+  }
+
+  @media (max-width: 820px) {
+    .prose .help-fig,
+    .help-fig {
+      padding: 14px;
+    }
+  }
+</style>

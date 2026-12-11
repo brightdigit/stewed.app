@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Stewed</title>
+    <link>https://stewed.app</link>
+    <description>Updates for Stewed.</description>
+    <language>en</language>
+    <item>
+      <title>Stewed 1.0.0 beta 2</title>
+      <pubDate>Fri, 06 Nov 2026 17:00:00 +0000</pubDate>
+      <sparkle:version>9</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <sparkle:channel>beta</sparkle:channel>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://stewed.app/releases/v1.0.0-beta.2/</sparkle:releaseNotesLink>
+      <enclosure url="https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.zip"
+                 length="17800000"
+                 type="application/octet-stream"
+                 sparkle:edSignature="U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="/>
+    </item>
+    <item>
+      <title>Stewed 1.0.0 beta 1</title>
+      <pubDate>Tue, 03 Nov 2026 17:00:00 +0000</pubDate>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <sparkle:channel>beta</sparkle:channel>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://stewed.app/releases/v1.0.0-beta.1/</sparkle:releaseNotesLink>
+      <enclosure url="https://downloads.example.invalid/stewed/v1.0.0-beta.1/Stewed-1.0.0-beta.1.zip"
+                 length="17700000"
+                 type="application/octet-stream"
+                 sparkle:edSignature="U0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUExFU0FNUA=="/>
+    </item>
+  </channel>
+</rss>

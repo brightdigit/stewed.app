@@ -1,0 +1,47 @@
+---
+title: "Xcode and the Command Line Tools"
+description: "Stewed needs a full copy of Xcode. Choose which one it uses in Settings."
+topic: getting-started
+order: 3
+opensFrom: "the Xcode Is Required screen and Settings ▸ Xcode"
+updated: 2026-12-08
+related: [install]
+---
+
+import Kbd from '../../components/Kbd.astro';
+import HelpInShort from '../../components/help/HelpInShort.astro';
+import HelpTerms from '../../components/help/HelpTerms.astro';
+
+<HelpInShort>
+
+- Stewed needs a full copy of Xcode. The Command Line Tools on their own aren’t enough.
+- By default Stewed uses the Xcode selected with `xcode-select`, or else the newest one installed.
+- To pick a different Xcode, choose <span class="menu-path">Stewed ▸ Settings…</span> and change **Xcode**.
+
+</HelpInShort>
+
+## Why Stewed needs Xcode
+
+Stewed manages runtimes and simulators with Xcode’s `simctl` tool, which comes only with a full copy of Xcode. The Command Line Tools on their own don’t include simulators.
+
+## Xcode Is Required
+
+If Stewed can’t find a full Xcode, it shows **Xcode Is Required** instead of its main window, with two buttons:
+
+<HelpTerms
+  items={[
+    { term: 'Get Xcode', description: 'The default button. Use it to get Xcode if it isn’t installed.' },
+    { term: 'Choose Xcode…', description: 'Pick a copy of Xcode that’s somewhere else, for example a beta you keep outside Applications.' },
+  ]}
+/>
+
+Stewed notices when Xcode appears, in the Applications folder or through `xcode-select`, and opens its main window. You don’t need to relaunch it.
+
+## Choosing which Xcode Stewed uses
+
+Choose <span class="menu-path">Stewed ▸ Settings…</span> <Kbd keys="⌘," /> and pick from the **Xcode** pop-up menu. It lists **Automatic** first, followed by each installed copy of Xcode, newest first (for example, “Xcode-beta 27.3 (27C5045e)”). A note under the pop-up tells you which Xcode is in use and why.
+
+- **Automatic**, the default, uses the Xcode selected with `xcode-select` when that’s a full Xcode. Otherwise it uses the newest Xcode installed, betas included.
+- **A specific Xcode** pins that one. If you later delete it, Stewed clears the pin and goes back to Automatic — reinstalling that Xcode doesn’t pin it again.
+
+Changing the setting re-reads your runtimes and simulators from that Xcode straight away. The Xcode you choose runs every `simctl` command, and it decides what the inspector shows under **Shipped with**. **Choose Xcode…** on the Xcode Is Required screen changes the same setting.

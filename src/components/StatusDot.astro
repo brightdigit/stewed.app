@@ -1,0 +1,32 @@
+---
+// A status dot always followed by its text label, never colour alone
+// (WEBSITE.md §5.5, §18). Colours match the app's status dots (§5.1); on a blue
+// band `.band .dot-*` lifts them so they read on blue.
+//
+//   <StatusDot color="orange">Release installed</StatusDot>
+//   <StatusDot color="accent" label="Latest beta" />
+//   <StatusDot color="spinner">Deleting…</StatusDot>
+export interface Props {
+  /** `accent` is the system accent colour in the app (shown blue here); `spinner` for Deleting…. */
+  color: 'orange' | 'grey' | 'green' | 'accent' | 'spinner';
+  /** The label. Or pass it as the slot. */
+  label?: string;
+  class?: string;
+}
+
+const { color, label, class: className } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2 whitespace-nowrap', className]}>
+  {
+    color === 'spinner' ? (
+      <span
+        aria-hidden="true"
+        class="inline-block size-2.5 flex-none animate-spin rounded-full border-[1.5px] border-dot-grey border-t-transparent motion-reduce:animate-none"
+      />
+    ) : (
+      <span aria-hidden="true" class:list={['dot', `dot-${color}`]} />
+    )
+  }
+  <span>{label}<slot /></span>
+</span>

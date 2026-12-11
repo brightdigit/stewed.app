@@ -1,0 +1,75 @@
+---
+// A TopicCard on the help index (design 04-help): glyph, title, the article's
+// description, and the “Opens from …” marker when the app links to it.
+import Glyph from '../Glyph.astro';
+import OpensFromBadge from '../OpensFromBadge.astro';
+import { HELP_CARD_GLYPHS } from '../../lib/help';
+
+export interface Props {
+  href: string;
+  title: string;
+  description: string;
+  opensFrom?: string;
+}
+
+const { href, title, description, opensFrom } = Astro.props;
+---
+
+<a class="card hcard" href={href}>
+  <span class="top">
+    <Glyph name={HELP_CARD_GLYPHS[href] ?? 'alert'} />
+    <h3>{title}</h3>
+  </span>
+  <p>{description}</p>
+  {opensFrom && <span class="of"><OpensFromBadge from={opensFrom} /></span>}
+</a>
+
+<style is:global>
+  .hcard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 20px 22px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .hcard:hover {
+    color: var(--text);
+    border-color: var(--border) !important;
+  }
+
+  .hcard .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hcard .glyph {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .hcard .glyph svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .hcard h3 {
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+
+  .hcard p {
+    font-size: 15px;
+    line-height: 1.47;
+    color: var(--text-2);
+  }
+
+  .hcard .of {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+</style>

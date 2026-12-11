@@ -1,0 +1,37 @@
+---
+// An illustration of the app's status bar after a delete (design 05): the message
+// and a Done button drawn as text (not a control). Exposed as one image with the
+// same words, so it isn't mistaken for a real control.
+export interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+---
+
+<div class="help-statusbar" role="img" aria-label={`Status bar: ${message} Done`}>
+  <span aria-hidden="true">{message}</span><span class="done" aria-hidden="true">Done</span>
+</div>
+
+<style is:global>
+  .help-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-alt);
+    padding: 8px 10px 8px 16px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .help-statusbar .done {
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 2px 12px;
+  }
+</style>

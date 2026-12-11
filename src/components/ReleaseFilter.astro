@@ -1,0 +1,109 @@
+---
+// All / Stable / Beta segmented control for /releases (WEBSITE.md §14.1), white on
+// the blue header band with the selected segment in --bp-2.
+// Without JavaScript the control stays hidden and every release shows. With it,
+// the buttons filter the [data-release] entries by data-channel, keep ?channel= in
+// the URL (replaceState), and show the [data-release-filter-empty] message when a
+// channel has no releases. Buttons use aria-pressed for the selected state.
+//
+//   <ReleaseFilter />   (once per page, beside the [data-release] entries)
+const OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'stable', label: 'Stable' },
+  { value: 'beta', label: 'Beta' },
+] as const;
+---
+
+<div data-release-filter role="group" aria-label="Show releases" hidden class="seg">
+  {
+    OPTIONS.map((option) => (
+      <button type="button" data-value={option.value} aria-pressed={option.value === 'all' ? 'true' : 'false'}>
+        {option.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  type Channel = 'all' | 'stable' | 'beta';
+
+  function setUp(group: HTMLElement) {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button[data-value]')];
+    const entries = [...document.querySelectorAll<HTMLElement>('[data-release]')];
+    const empty = document.querySelector<HTMLElement>('[data-release-filter-empty]');
+    if (entries.length === 0) return; // nothing to filter (coming soon)
+
+    const apply = (channel: Channel, updateUrl: boolean) => {
+      let shown = 0;
+      for (const entry of entries) {
+        const visible = channel === 'all' || entry.dataset.channel === channel;
+        entry.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.value === channel));
+      if (empty) {
+        empty.hidden = shown > 0;
+        const label = empty.querySelector('[data-channel-name]');
+        if (label) label.textContent = channel === 'stable' ? 'stable releases' : 'betas';
+      }
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (channel === 'all') url.searchParams.delete('channel');
+        else url.searchParams.set('channel', channel);
+        window.history.replaceState(null, '', url);
+      }
+    };
+
+    const fromUrl = new URL(window.location.href).searchParams.get('channel');
+    let initial: Channel = fromUrl === 'stable' || fromUrl === 'beta' ? fromUrl : 'all';
+    // A deep link (#v1.0.0-beta.2) always wins over a filter that would hide it.
+    const target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
+    if (target?.dataset.channel && initial !== 'all' && target.dataset.channel !== initial) initial = 'all';
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => apply(button.dataset.value as Channel, true));
+    }
+    group.hidden = false;
+    apply(initial, initial !== fromUrl && fromUrl !== null);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-release-filter]').forEach(setUp);
+</script>
+
+<style is:global>
+  .seg {
+    display: inline-flex;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  }
+
+  .seg[hidden] {
+    display: none;
+  }
+
+  .seg button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1D1D1F;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 5px 16px;
+    border-radius: 7px;
+  }
+
+  .seg button[aria-pressed="true"] {
+    background: var(--bp-2);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  .band .seg button:focus-visible {
+    outline-color: #FFFFFF;
+    outline-offset: 2px;
+  }
+</style>

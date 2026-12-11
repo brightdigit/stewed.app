@@ -1,0 +1,33 @@
+---
+// Breadcrumb trail, e.g. Stewed / Help / Runtimes (WEBSITE.md §5.5). The last item
+// is the current page and isn't a link. Styled by `.crumbs` in global.css; on a
+// blue band it switches to --on-bp-2.
+//
+//   <Breadcrumb items={[{ label: 'Stewed', href: '/' }, { label: 'Privacy Policy' }]} />
+export interface Props {
+  items: ReadonlyArray<{ label: string; href?: string }>;
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['crumbs', className]}>
+  <ol>
+    {
+      items.map((item, i) => {
+        const last = i === items.length - 1;
+        return (
+          <li>
+            {i > 0 && <span aria-hidden="true">/</span>}
+            {item.href && !last ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current={last ? 'page' : undefined}>{item.label}</span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

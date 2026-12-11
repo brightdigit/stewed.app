@@ -1,0 +1,29 @@
+---
+// Bare page for Sparkle's update window (WEBSITE.md §5.5, §14.2): no nav, footer
+// or banner; system font; light and dark; readable at about 500 px. Always noindex.
+//
+//   <NotesLayout title="Stewed 1.0.0 beta 2" description="Release notes for …">…</NotesLayout>
+import BaseHead from '../components/BaseHead.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    {/* Sparkle opens this page inside the app: never load website analytics here. */}
+    <BaseHead title={title} description={description} noindex analytics={false} />
+    <slot name="head" />
+  </head>
+  <body class="bg-bg text-text">
+    <main id="content" class="mx-auto max-w-[560px] px-5 py-6 text-[15px]">
+      <slot />
+    </main>
+  </body>
+</html>

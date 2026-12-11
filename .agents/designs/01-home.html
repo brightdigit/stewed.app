@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en" data-release="beta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stewed: safely delete old beta simulator runtimes</title>
+<meta name="description" content="Stewed is a free Mac app that shows which beta simulator runtimes are superseded, and deletes them after you confirm.">
+<meta name="color-scheme" content="light dark">
+<!-- System Blueprint mockup (issue #19). Beta state, sample data from src/data/releases.json, REPO_PUBLIC = false. -->
+<style>
+/* ===== RENDER-ONLY: delete this block for production. =====
+   The Linux machine that renders these PNGs has no SF fonts. These local() aliases map
+   stand-ins installed on that machine (Inter, Inter Display, JetBrains Mono, all OFL) onto
+   the three font tokens. The production stacks are the --font-* values in :root below:
+   system fonts only. Nothing is downloaded. */
+@font-face{font-family:"Render SF Text";font-weight:400;src:local("Inter Regular"),local("Inter-Regular"),local("Inter")}
+@font-face{font-family:"Render SF Text";font-weight:500;src:local("Inter Medium"),local("Inter-Medium")}
+@font-face{font-family:"Render SF Text";font-weight:600;src:local("Inter SemiBold"),local("Inter-SemiBold")}
+@font-face{font-family:"Render SF Text";font-weight:700;src:local("Inter Bold"),local("Inter-Bold")}
+@font-face{font-family:"Render SF Display";font-weight:400;src:local("Inter Display Regular"),local("InterDisplay-Regular"),local("Inter Display")}
+@font-face{font-family:"Render SF Display";font-weight:500;src:local("Inter Display Medium"),local("InterDisplay-Medium")}
+@font-face{font-family:"Render SF Display";font-weight:600;src:local("Inter Display SemiBold"),local("InterDisplay-SemiBold")}
+@font-face{font-family:"Render SF Display";font-weight:700;src:local("Inter Display Bold"),local("InterDisplay-Bold")}
+@font-face{font-family:"Render SF Mono";font-weight:400;src:local("JetBrains Mono Regular"),local("JetBrainsMono-Regular"),local("JetBrains Mono")}
+@font-face{font-family:"Render SF Mono";font-weight:500;src:local("JetBrains Mono Medium"),local("JetBrainsMono-Medium")}
+@font-face{font-family:"Render SF Mono";font-weight:600;src:local("JetBrains Mono SemiBold"),local("JetBrainsMono-SemiBold")}
+html:root{
+  --font-display:"Render SF Display",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;
+  --font-text:"Render SF Text",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  --font-mono:"Render SF Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+.mono,code,kbd,.tag,.dwg,.drawing text{font-variant-ligatures:none}
+/* ===== end RENDER-ONLY ===== */
+
+/* System Blueprint tokens (WEBSITE.md §5.1). Blue is for three moments only: the hero,
+   “How Stewed decides” and the closing CTA (plus short page-header bands). Everything else
+   is paper: --bg with the faint grid. */
+:root{
+  color-scheme:light dark;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Helvetica Neue",sans-serif;
+  --font-text:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+
+  /* Brand */
+  --accent:#C8372D; --accent-text:#C8372D; --accent-hover:#B02F26; --rim:#8F211B;
+  --accent-soft:rgb(200 55 45 / .08);
+
+  /* Blueprint bands */
+  --bp-1:#2468B8; --bp-2:#164784; --bp-deep:#123A6E;
+  --on-bp:#FFFFFF;            /* headings, 5.6:1 on --bp-1 */
+  --on-bp-2:#EAF2FF;          /* body on blue, 5.0:1 on --bp-1, 8.2:1 on --bp-2 */
+  --bp-line:rgb(234 242 255 / .5);
+  --bp-line-soft:rgb(234 242 255 / .24);
+  --bp-grid-minor:rgb(234 242 255 / .065);
+  --bp-grid-major:rgb(234 242 255 / .14);
+  --bp-panel:rgb(6 22 50 / .30);   /* solid translucent fill, no blur */
+  --bp-panel-2:rgb(6 22 50 / .46);
+  --nav-bg:rgb(22 71 132 / .86);   /* #EAF2FF links stay ≥ 4.5:1 even over white paper */
+  --bp-dot-orange:#FF9F0A; --bp-dot-grey:#C3CCD8; --bp-dot-accent:#6CB8FF;
+
+  /* Paper */
+  --bg:#FFFFFF; --bg-alt:#F5F5F7; --surface:#FFFFFF;
+  --text:#1D1D1F; --text-2:#424245; --muted:#6E6E73;
+  --border:#D2D2D7; --border-soft:#E5E5EA;
+  --grid:rgb(36 104 184 / .055); --grid-major:rgb(36 104 184 / .10);
+  --tint:rgb(36 104 184 / .09); --tint-text:#1D5DA6; --bp-link:#2468B8;
+  --code-bg:#F5F5F7;
+  --shadow-card:0 1px 2px rgb(0 0 0 / .04),0 8px 24px rgb(0 0 0 / .04);
+
+  /* Status dots (the app's colours) */
+  --dot-orange:#FF9500; --dot-grey:#8E8E93; --dot-green:#28A745; --dot-accent:#007AFF;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --accent-text:#E05A4C; --accent-hover:#E86A5C;  /* 4.76:1 on --surface, 5.31:1 on --bg */
+    --accent-soft:rgb(218 75 62 / .14);
+    --bp-1:#163F78; --bp-2:#0B2448; --bp-deep:#081B38;
+    --on-bp-2:#C9DAF2;        /* 7.9:1 on --bp-1 */
+    --bp-line:rgb(150 190 240 / .42); --bp-line-soft:rgb(150 190 240 / .2);
+    --bp-grid-minor:rgb(140 180 235 / .06); --bp-grid-major:rgb(140 180 235 / .12);
+    --bp-panel:rgb(0 0 0 / .24); --bp-panel-2:rgb(0 0 0 / .38);
+    --nav-bg:rgb(11 36 72 / .80);
+    --bg:#0B0D12; --bg-alt:#12151C; --surface:#171A21;
+    --text:#F5F5F7; --text-2:#D1D1D6; --muted:#98989D;
+    --border:#2C2F36; --border-soft:#232730;
+    --grid:rgb(138 182 238 / .045); --grid-major:rgb(138 182 238 / .085);
+    --tint:rgb(138 182 238 / .14); --tint-text:#8AB6EE; --bp-link:#8AB6EE;
+    --code-bg:#171A21;
+    --shadow-card:0 1px 2px rgb(0 0 0 / .3);
+    --dot-orange:#FF9F0A; --dot-grey:#8E8E93; --dot-green:#30D158; --dot-accent:#0A84FF;
+  }
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:5rem}
+body{font-family:var(--font-text);font-size:17px;line-height:1.47;letter-spacing:-.022em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:var(--accent-text)}
+a:hover{color:var(--accent-hover)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.band :focus-visible,.nav :focus-visible,.banner :focus-visible{outline-color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px}
+.skip:focus{left:16px;z-index:50;background:#fff;color:#000;padding:8px 12px;border-radius:8px}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;color:var(--text)}
+code,.mono{font-family:var(--font-mono);letter-spacing:0}
+code{font-size:.88em}
+.prose code,.inline-code{background:var(--code-bg);border:1px solid var(--border-soft);border-radius:5px;padding:0 .3em}
+kbd{font-family:var(--font-text);font-size:.8em;font-weight:500;display:inline-block;min-width:1.7em;text-align:center;padding:1px 5px;margin:0 1px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;color:var(--text);background:var(--surface);letter-spacing:0;line-height:1.35}
+.band kbd{border-color:var(--bp-line);background:rgb(255 255 255 / .08);color:var(--on-bp)}
+.menu-path{font-weight:600;white-space:nowrap}
+.u{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:.18em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+.narrow{max-width:768px}
+.eyebrow{font-family:var(--font-display);font-size:21px;font-weight:600;letter-spacing:.004em;color:var(--accent-text)}
+.band .eyebrow{color:var(--on-bp-2)}
+.dwg{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+
+/* Blueprint band: full-strength grid on the icon's blue. */
+.band{position:relative;color:var(--on-bp-2);background:
+  linear-gradient(var(--bp-grid-major) 1px,transparent 1px) 0 0/160px 160px,
+  linear-gradient(90deg,var(--bp-grid-major) 1px,transparent 1px) 0 0/160px 160px,
+  linear-gradient(var(--bp-grid-minor) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,var(--bp-grid-minor) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(180deg,var(--bp-1) 0%,var(--bp-2) 100%)}
+.band h1,.band h2,.band h3,.band h4{color:var(--on-bp)}
+.band a{color:var(--on-bp)}
+.band .card{background:var(--bp-panel);border:1px solid var(--bp-line-soft);border-radius:20px}
+
+/* Paper with the faint grid, faded at the top and bottom edges. */
+.paper{position:relative;background:var(--bg)}
+.paper.grid::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(var(--grid-major) 1px,transparent 1px) 0 0/160px 160px,
+  linear-gradient(90deg,var(--grid-major) 1px,transparent 1px) 0 0/160px 160px,
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/32px 32px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 96px,#000 calc(100% - 96px),transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 96px,#000 calc(100% - 96px),transparent)}
+.paper > *{position:relative}
+.paper .card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;box-shadow:var(--shadow-card)}
+
+/* Nav: the only backdrop-filter on the site. */
+.nav{position:sticky;top:0;z-index:20;background:var(--nav-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgb(234 242 255 / .16)}
+.nav .wrap{display:flex;align-items:center;height:52px;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:30px;height:30px}
+.brand span{font-family:var(--font-display);font-size:21px;font-weight:600;letter-spacing:.011em;color:#fff}
+.nav nav{margin-left:auto}
+.nav ul{display:flex;gap:26px;list-style:none}
+.nav ul a{font-size:14px;letter-spacing:-.01em;text-decoration:none;color:#EAF2FF}
+.nav ul a:hover,.nav ul a[aria-current=page]{color:#fff}
+.nav ul a[aria-current=page]{font-weight:600}
+.pill{font-size:13px;font-weight:600;text-decoration:none;color:#fff;background:var(--accent);padding:6px 14px;border-radius:980px;letter-spacing:-.01em;white-space:nowrap}
+.pill:hover{color:#fff;background:var(--accent-hover)}
+.menu{display:none;margin-left:auto}
+.menu summary{list-style:none;cursor:pointer;font-size:14px;color:#fff;border:1px solid rgb(234 242 255 / .5);padding:5px 12px;border-radius:980px}
+.menu summary::-webkit-details-marker{display:none}
+
+/* Launch banner (beta state), under the nav. */
+.banner{background:var(--bp-deep);text-align:center;padding:9px 16px;font-size:14px;color:#EAF2FF;letter-spacing:-.016em;border-bottom:1px solid rgb(234 242 255 / .12)}
+.banner a{color:#fff;font-weight:600;text-decoration:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;background:var(--accent);color:#fff;padding:11px 24px 11px 20px;border-radius:14px;box-shadow:0 3px 0 var(--rim),0 12px 26px rgb(0 0 0 / .18);text-align:left}
+.btn:hover{color:#fff;background:var(--accent-hover)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn b{display:block;font-size:19px;font-weight:600;letter-spacing:-.012em;line-height:1.2}
+.btn small{display:block;font-size:13px;letter-spacing:-.008em;opacity:.95}
+.btn-2{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);padding:9px 16px;border-radius:980px}
+.band .btn-2{color:var(--bp-2);background:#fff;border-color:#fff}
+.chev::after{content:" ›"}
+
+/* Status dots: always followed by a label. */
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.d-o{background:var(--dot-orange)}.d-g{background:var(--dot-grey)}.d-a{background:var(--dot-accent)}.d-gr{background:var(--dot-green)}
+.band .d-o{background:var(--bp-dot-orange)}.band .d-g{background:var(--bp-dot-grey)}.band .d-a{background:var(--bp-dot-accent)}
+
+/* Breadcrumb */
+.crumbs{font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.crumbs a{color:inherit;text-decoration:none}
+.band .crumbs{color:var(--on-bp-2)}
+
+/* Short header band for content pages */
+.pagehead{padding:44px 0 46px}
+.pagehead h1{font-size:48px;line-height:1.08;letter-spacing:-.012em;font-weight:700;margin-top:14px}
+.pagehead .lede{font-size:21px;line-height:1.43;letter-spacing:.011em;color:var(--on-bp);max-width:720px;margin-top:12px}
+.pagehead .meta{font-size:14px;color:var(--on-bp-2);margin-top:14px}
+
+/* CommandBox */
+.cmd{display:flex;align-items:center;gap:10px;background:var(--code-bg);border:1px solid var(--border-soft);border-radius:12px;padding:10px 10px 10px 16px;font-family:var(--font-mono);font-size:14px;letter-spacing:0;max-width:100%}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap;font-size:14px}
+.cmd .p{color:var(--muted);user-select:none}
+.copybtn{font-family:var(--font-text);font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:4px 10px;letter-spacing:-.01em}
+
+/* Footer */
+.footer{background:var(--bg-alt);border-top:1px solid var(--border-soft);padding:44px 0 52px;text-align:center;font-size:12px;letter-spacing:-.01em;color:var(--muted)}
+.footer img.ic{width:40px;height:40px}
+.footer .by{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--text);margin:10px 0 18px}
+.footer .bd-logo{height:24px;width:auto;color:var(--text)}
+.footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:13px;margin-bottom:18px}
+.footer nav a{color:var(--text-2);text-decoration:none}
+.footer p + p{margin-top:4px}
+.footer .dwg{margin-top:20px;color:var(--muted)}
+
+@media (max-width:820px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .nav ul,.nav .pill{display:none}
+  .menu{display:block}
+  .brand span{font-size:19px}
+  .band{background-size:80px 80px,80px 80px,16px 16px,16px 16px,auto}
+  .eyebrow{font-size:17px}
+  .pagehead{padding:30px 0 32px}
+  .pagehead h1{font-size:34px}
+  .pagehead .lede{font-size:18px}
+}
+@media (max-width:480px){.menu-path{white-space:normal}}
+
+
+/* ---------- Hero (blue band) ---------- */
+.hero{padding:24px 0 0;text-align:center;overflow:hidden}
+.drawing{position:relative;width:280px;height:160px;margin:0 auto;color:var(--on-bp-2)}
+.drawing svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.drawing img{position:absolute;left:76px;top:8px;width:128px;height:128px;filter:drop-shadow(0 14px 22px rgb(0 0 0 / .28))}
+.hero .name{font-family:var(--font-display);font-size:21px;font-weight:600;letter-spacing:.011em;color:var(--on-bp);margin-top:4px}
+.hero h1{font-size:64px;line-height:1.05;letter-spacing:-.015em;font-weight:700;max-width:900px;margin:6px auto 0}
+.hero h1 em{font-style:normal;background:var(--accent);color:#fff;border-radius:12px;padding:0 .13em;box-shadow:0 4px 0 var(--rim)}
+.hero .lede{font-size:21px;line-height:1.33;letter-spacing:.011em;color:var(--on-bp);max-width:780px;margin:14px auto 0}
+.cta-row{display:flex;gap:18px;align-items:stretch;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.note{max-width:420px;text-align:left;background:var(--bp-panel);border:1px solid var(--bp-line-soft);border-radius:14px;padding:10px 16px;font-size:14px;line-height:1.43;letter-spacing:-.016em;color:var(--on-bp-2)}
+.note b{color:var(--on-bp);font-weight:600}
+.reqs{display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;list-style:none;margin-top:18px;font-size:14px;color:var(--on-bp);letter-spacing:-.016em}
+.reqs li{display:inline-flex;align-items:center;gap:7px}
+.reqs svg{width:15px;height:15px}
+.reqs a{text-decoration:underline;text-decoration-color:rgb(255 255 255 / .5);text-underline-offset:.18em}
+.secondary{margin-top:6px;font-size:13px;color:var(--on-bp-2);letter-spacing:-.01em}
+.secondary a{text-decoration:underline;text-decoration-color:rgb(255 255 255 / .5);text-underline-offset:.18em}
+
+/* Screenshot with edge pins and hairline leaders */
+.figure{position:relative;margin:48px auto 0;max-width:1100px}
+.figure .shot{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px rgb(255 255 255 / .18),0 40px 90px rgb(0 0 0 / .4)}
+.figure .sheet{position:absolute;right:-48px;bottom:-60px;width:380px;height:auto;filter:drop-shadow(0 26px 40px rgb(0 0 0 / .4))}
+.marks{position:absolute;inset:-14px;pointer-events:none}
+.marks i{position:absolute;width:18px;height:18px;border:0 solid var(--on-bp-2)}
+.marks i:nth-child(1){left:0;top:0;border-top-width:1.5px;border-left-width:1.5px}
+.marks i:nth-child(2){right:0;top:0;border-top-width:1.5px;border-right-width:1.5px}
+.marks i:nth-child(3){left:0;bottom:0;border-bottom-width:1.5px;border-left-width:1.5px}
+.marks i:nth-child(4){right:0;bottom:0;border-bottom-width:1.5px;border-right-width:1.5px}
+.pin{position:absolute;top:-40px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff;color:var(--bp-2);font-weight:700;font-size:13px;letter-spacing:0;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgb(255 255 255 / .22)}
+.leader{position:absolute;top:-14px;width:1px;margin-left:-.5px;background:rgb(255 255 255 / .9);box-shadow:0 0 0 .5px rgb(6 22 50 / .35)}
+.leader::after{content:"";position:absolute;left:-3px;bottom:-3px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--bp-2)}
+.figcap{position:absolute;left:0;top:-32px;color:var(--on-bp-2)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:1100px;margin:96px auto 0;padding-bottom:88px;text-align:left;list-style:none;counter-reset:pin}
+.legend li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:15px;line-height:1.47;color:var(--on-bp-2);counter-increment:pin}
+.legend li::before{content:counter(pin);width:26px;height:26px;border-radius:50%;background:#fff;color:var(--bp-2);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+.legend i{font-style:normal;color:var(--on-bp);font-weight:600}
+
+/* ---------- Section heads ---------- */
+section.s{padding:104px 0}
+.shead{max-width:860px;margin-bottom:52px}
+.shead h2{font-size:48px;line-height:1.08;letter-spacing:-.005em;margin-top:8px}
+.shead p.intro{font-size:21px;line-height:1.43;letter-spacing:.011em;color:var(--text-2);margin-top:18px}
+.band .shead p.intro{color:var(--on-bp)}
+
+/* ---------- How Stewed decides (blue band) ---------- */
+.decides{border-top:1px solid var(--bp-line-soft)}
+.decides .top{display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:start;margin-bottom:52px}
+.decides .shead{margin-bottom:0}
+.qh{padding:20px 22px;font-size:15px;line-height:1.47}
+.qh .lbl{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--on-bp-2);text-transform:uppercase}
+.qh .term{font-family:var(--font-mono);font-size:17px;font-weight:600;color:var(--on-bp);letter-spacing:0;margin:8px 0 6px}
+.qh p{color:var(--on-bp)}
+.qh .see{margin-top:12px;padding-top:10px;border-top:1px solid var(--bp-line-soft);font-size:14px;color:var(--on-bp-2)}
+.qh .see a{text-decoration:underline;text-decoration-color:rgb(255 255 255 / .5);text-underline-offset:.18em}
+.details{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.detail{overflow:hidden}
+.detail header{padding:20px 24px 12px}
+.detail header h3{font-size:24px;letter-spacing:.009em}
+.detail header p{font-size:14px;color:var(--on-bp-2)}
+.rows{padding:0 12px 6px;list-style:none}
+.row{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border-radius:10px}
+.row + .row{margin-top:4px}
+.box{width:16px;height:16px;border:1.5px solid var(--on-bp-2);border-radius:4px;position:relative}
+.box.on{background:var(--accent);border-color:#fff}
+.box.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.row .n{color:var(--on-bp);font-weight:600;font-size:15px}
+.row .st{font-size:13px;color:var(--on-bp-2);display:flex;align-items:center;gap:6px;margin-top:1px}
+.row .b{font-family:var(--font-mono);font-size:12px;color:var(--on-bp-2);letter-spacing:0}
+.bt{font-size:11px;font-weight:600;border:1px solid var(--bp-line);padding:0 6px;border-radius:5px;color:var(--on-bp);margin-left:6px;letter-spacing:0}
+.row.super{background:rgb(200 55 45 / .28);box-shadow:inset 0 0 0 1px rgb(255 150 130 / .4)}
+.row.ghost{grid-template-columns:20px 1fr auto;border:1px dashed var(--bp-line)}
+.detail footer{border-top:1px solid var(--bp-line-soft);padding:14px 24px 18px;font-size:15px;line-height:1.47;color:var(--on-bp)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;list-style:none;counter-reset:rule}
+.rule{padding:24px 28px;display:grid;grid-template-columns:40px 1fr;gap:16px;counter-increment:rule}
+.rule::before{content:counter(rule);width:32px;height:32px;border-radius:50%;border:1.5px solid var(--on-bp);color:var(--on-bp);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+.rule h3{font-size:19px;letter-spacing:.012em;margin-bottom:4px}
+.rule p{font-size:15px;color:var(--on-bp-2)}
+.status{margin-top:20px;padding:22px 28px 24px}
+.status h3{font-size:19px;letter-spacing:.012em}
+.status > p{font-size:14px;color:var(--on-bp-2);margin-top:2px}
+.status ul{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:9px 40px;margin-top:16px}
+.status li{display:grid;grid-template-columns:10px 1fr;gap:10px;align-items:baseline;font-size:15px}
+.status li .dot{transform:translateY(-1px)}
+.status b{color:var(--on-bp);font-weight:600}
+.status .w{color:var(--on-bp-2)}
+.status .w strong{color:var(--on-bp);font-weight:600}
+.shortcut{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 28px;font-size:17px;color:var(--on-bp)}
+.shortcut a{white-space:nowrap;text-decoration:none;font-weight:600}
+
+/* ---------- Paper sections ---------- */
+.paper.s + .paper.s{border-top:1px solid var(--border-soft)}
+.feat{display:grid;grid-template-columns:1fr 1.05fr;gap:72px;align-items:center;margin-bottom:104px}
+.feat.flip{grid-template-columns:1.3fr .7fr;gap:60px}
+.feat.flip .copy{order:2}
+.feat .dwg{color:var(--muted)}
+.feat h3{font-size:40px;line-height:1.1;letter-spacing:0;margin:8px 0 14px}
+.feat p{color:var(--text-2)}
+.ticks{list-style:none;margin-top:18px;display:grid;gap:10px}
+.ticks li{position:relative;padding-left:28px;font-size:15px;color:var(--text-2)}
+.ticks li::before{content:"";position:absolute;left:3px;top:6px;width:12px;height:6px;border:solid var(--bp-link);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.plate{position:relative;padding:16px;border:1px solid var(--border-soft);border-radius:22px;background:var(--bg-alt)}
+.plate img{display:block;width:100%;height:auto;border-radius:10px}
+.plate.sheetplate{padding:36px 40px;background:var(--bp-2);border-color:transparent;background-image:linear-gradient(var(--bp-grid-minor) 1px,transparent 1px),linear-gradient(90deg,var(--bp-grid-minor) 1px,transparent 1px);background-size:16px 16px}
+.plate.sheetplate img{max-width:420px;margin:0 auto;filter:drop-shadow(0 20px 30px rgb(0 0 0 / .35))}
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;list-style:none}
+.topic{padding:24px 24px 26px}
+.glyph{width:40px;height:40px;border-radius:11px;background:var(--tint);color:var(--tint-text);display:flex;align-items:center;justify-content:center}
+.glyph svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.topic h3{font-size:19px;letter-spacing:.012em;margin:14px 0 4px}
+.topic p{font-size:15px;color:var(--text-2)}
+
+.reqgrid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:20px}
+.req{padding:28px}
+.req .k{display:flex;align-items:center;justify-content:space-between}
+.req h3{font-size:26px;letter-spacing:.007em;margin:16px 0 8px}
+.req p{font-size:15px;color:var(--text-2)}
+.req p + p{margin-top:10px}
+.req a{font-size:15px;display:inline-block;margin-top:12px;text-decoration:none;font-weight:600}
+.required{font-size:12px;font-weight:600;background:var(--accent);color:#fff;padding:3px 9px;border-radius:980px;letter-spacing:0}
+.identity{display:grid;grid-template-columns:repeat(6,auto);justify-content:start;gap:4px 36px;margin-top:28px;padding:18px 24px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface)}
+.identity div{min-width:0}
+.identity dt{font-size:12px;color:var(--muted);letter-spacing:0}
+.identity dd{font-size:15px;color:var(--text);font-weight:500}
+.why{margin-top:14px;font-size:15px;color:var(--text-2)}
+
+.os{text-align:center}
+.mit{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--text);border:1.5px solid var(--text);border-radius:6px;padding:3px 10px;display:inline-block}
+.os h2{font-size:48px;letter-spacing:-.005em;margin:18px 0 14px}
+.os p.l{font-size:21px;color:var(--text-2);max-width:700px;margin:0 auto}
+.pkgs{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px;margin:36px auto 0;text-align:left;list-style:none}
+.pkg{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;padding:20px 22px;text-decoration:none;color:var(--text)}
+.pkg h3{font-family:var(--font-mono);font-size:15px;font-weight:600;letter-spacing:0}
+.pkg p{font-size:15px;color:var(--text-2);margin-top:2px}
+.honest{margin-top:26px;font-size:15px;color:var(--text-2)}
+
+/* ---------- Closing CTA (blue band, one cheap glow) ---------- */
+.final{text-align:center;padding:120px 0 112px;background:
+  radial-gradient(circle at 50% 150px,rgb(255 255 255 / .20),rgb(255 255 255 / 0) 230px),
+  linear-gradient(var(--bp-grid-major) 1px,transparent 1px) 0 0/160px 160px,
+  linear-gradient(90deg,var(--bp-grid-major) 1px,transparent 1px) 0 0/160px 160px,
+  linear-gradient(var(--bp-grid-minor) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,var(--bp-grid-minor) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(180deg,var(--bp-1) 0%,var(--bp-2) 100%)}
+.final img{width:112px;height:112px;filter:drop-shadow(0 14px 24px rgb(0 0 0 / .3))}
+.final h2{font-size:64px;line-height:1.05;letter-spacing:-.015em;font-weight:700;margin:22px 0 12px}
+.final p{font-size:21px;color:var(--on-bp);margin-bottom:28px}
+
+/* ---------- Tablet / mobile ---------- */
+@media (max-width:1100px){
+  .figure .sheet{right:-12px;width:320px}
+  .decides .top{grid-template-columns:1fr}
+  .identity{grid-template-columns:repeat(3,auto)}
+}
+@media (max-width:820px){
+  .hero{padding:24px 0 0}
+  .drawing{transform:scale(.78);margin:-18px auto -18px}
+  .hero .name{font-size:19px}
+  .hero h1{font-size:40px;line-height:1.08;letter-spacing:-.01em}
+  .hero h1 br{display:none}
+  .hero h1 em{border-radius:8px}
+  .hero .lede{font-size:18px;margin-top:14px}
+  .cta-row{flex-direction:column;gap:12px;margin-top:22px}
+  .btn{justify-content:center}
+  .note{max-width:none}
+  .reqs{flex-direction:column;align-items:center;gap:4px}
+  .figure{margin-top:44px}
+  .figure .sheet{display:none}
+  .marks{inset:-7px}
+  .marks i{width:12px;height:12px}
+  .figcap{display:none}
+  .pin{width:22px;height:22px;margin-left:-11px;font-size:11px;top:-34px}
+  .leader{top:-12px}
+  .legend{grid-template-columns:1fr;gap:12px;margin-top:28px;padding-bottom:56px}
+  section.s{padding:64px 0}
+  .shead{margin-bottom:28px}
+  .shead h2{font-size:32px;line-height:1.12}
+  .shead p.intro{font-size:18px}
+  .decides .top{gap:24px;margin-bottom:28px}
+  .details,.rules,.topics,.reqgrid,.pkgs{grid-template-columns:1fr}
+  .details{gap:14px}
+  .rule{padding:20px}
+  .status{padding:20px}
+  .status ul{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+  .shortcut{flex-direction:column;align-items:flex-start;padding:18px 20px;font-size:16px}
+  .feat,.feat.flip{grid-template-columns:1fr;gap:24px;margin-bottom:56px}
+  .feat.flip .copy{order:0}
+  .feat h3{font-size:28px}
+  .plate{padding:8px;border-radius:16px}
+  .plate.sheetplate{padding:20px 14px}
+  .req{padding:22px}
+  .req h3{font-size:22px}
+  .identity{grid-template-columns:1fr 1fr;gap:10px 20px;padding:16px}
+  .os h2{font-size:32px}
+  .os p.l{font-size:18px}
+  .final{padding:72px 0 68px}
+  .final img{width:88px;height:88px}
+  .final h2{font-size:38px}
+  .final p{font-size:18px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><picture><source srcset="assets/icons/AppIcon-Dark-256.png" media="(prefers-color-scheme: dark)"><img src="assets/icons/AppIcon-Default-256.png" alt=""></picture><span>Stewed</span></a>
+    <nav aria-label="Main"><ul><li><a href="/help">Help</a></li><li><a href="/releases">Releases</a></li><li><a href="/press">Press</a></li><li><a href="/support">Support</a></li></ul></nav>
+    <a class="pill" href="/#download">Get the Beta</a>
+    <details class="menu"><summary>Menu</summary></details>
+  </div>
+</header>
+<aside class="banner" aria-label="Launch">Stewed is in public beta. <a href="https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.dmg">Download 1.0.0 beta 2 →</a></aside>
+<main id="content">
+
+<section class="band hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="drawing" aria-hidden="true"><svg class="guides" viewBox="0 0 280 160" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1">
+    <g opacity=".55">
+      <circle cx="140" cy="72" r="70"/>
+      <line x1="0" y1="72" x2="280" y2="72" stroke-dasharray="2 4"/>
+      <line x1="140" y1="0" x2="140" y2="146" stroke-dasharray="2 4"/>
+      <rect x="76" y="8" width="128" height="128" rx="29"/>
+    </g>
+    <line x1="76" y1="152" x2="204" y2="152"/><line x1="76" y1="147" x2="76" y2="157"/><line x1="204" y1="147" x2="204" y2="157"/>
+    <line x1="226" y1="8" x2="226" y2="136"/><line x1="221" y1="8" x2="231" y2="8"/><line x1="221" y1="136" x2="231" y2="136"/>
+  </g>
+  <text x="212" y="156" fill="currentColor" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing=".4">1024 pt</text></svg><picture><source srcset="assets/icons/AppIcon-Dark-256.png" media="(prefers-color-scheme: dark)"><img src="assets/icons/AppIcon-Default-256.png" alt=""></picture></div>
+    <p class="name">Stewed</p>
+    <h1 id="hero-title">Safely delete old <em>beta</em><br> simulator runtimes.</h1>
+    <p class="lede">Every Xcode beta leaves simulator runtimes behind, and each one can take several gigabytes. Stewed shows which betas have something newer installed on your Mac, and removes them after you confirm.</p>
+    <div class="cta-row" id="download">
+      <a class="btn" href="https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.dmg" data-measure="cta"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg><span><b>Download the Beta</b><small>Version 1.0.0 beta 2 · Pre-release</small></span></a>
+      <p class="note">Homebrew arrives with 1.0. To get each new beta, turn on <b>Stewed ▸ Settings… ▸ Include beta updates</b>.</p>
+    </div>
+    <ul class="reqs">
+      <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="m5 8.2 2 2 4-4.2"/></svg>macOS 27 or later</li>
+      <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="m5 8.2 2 2 4-4.2"/></svg>Xcode</li>
+      <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="m5 8.2 2 2 4-4.2"/></svg>iCloud account required · <a href="/help/icloud">Why?</a></li>
+    </ul>
+    <p class="secondary">Notarized by Apple · <a href="/releases">Release notes</a></p>
+
+    <figure class="figure" data-measure="shot">
+      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="figcap dwg" aria-hidden="true">Fig. 1 · Simulator Runtimes</span>
+      <picture><source srcset="assets/screenshots/runtimes-dark.png" media="(prefers-color-scheme: dark)"><img class="shot" src="assets/screenshots/runtimes-light.png" width="1280" height="800" alt="Stewed’s Simulator Runtimes window. An info bar says 2 betas have a newer version installed and 12.7 GB can be reclaimed. Runtimes are grouped by platform with build, status, simulators and size, and the inspector shows the selected iOS 27.0 Beta 5."></picture>
+      <span class="leader" aria-hidden="true" style="left:27%;height:calc(9.9% + 14px)"></span><span class="pin" aria-hidden="true" style="left:27%">1</span>
+      <span class="leader" aria-hidden="true" style="left:49.2%;height:calc(15.4% + 14px)"></span><span class="pin" aria-hidden="true" style="left:49.2%">2</span>
+      <span class="leader" aria-hidden="true" style="left:90%;height:calc(9.6% + 14px)"></span><span class="pin" aria-hidden="true" style="left:90%">3</span>
+      <picture><source srcset="assets/screenshots/delete-n0-dark.png" media="(prefers-color-scheme: dark)"><img class="sheet" src="assets/screenshots/delete-n0-light.png" width="420" height="241" alt="" aria-hidden="true"></picture>
+    </figure>
+    <ol class="legend" aria-label="What the numbers show">
+      <li><span>An info bar shows how much space superseded betas use. One click selects them.</span></li>
+      <li><span>Status says why: <i>Release installed</i>, <i>Newer beta installed</i>, <i>Latest beta</i>.</span></li>
+      <li><span>The inspector shows where a runtime lives, which Xcode shipped it, and what replaced it.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band s decides" aria-labelledby="decides-title">
+  <div class="wrap">
+    <div class="top">
+      <div class="shead">
+        <p class="eyebrow">How Stewed decides what’s safe</p>
+        <h2 id="decides-title">A beta is only superseded when something newer is already on your Mac.</h2>
+        <p class="intro">Stewed compares the runtimes you have installed. Release data adds context, like “Release available”, but it never marks a beta as safe to delete on its own.</p>
+      </div>
+      <aside class="card qh" aria-label="Quick Help: superseded">
+        <p class="lbl">Quick Help</p>
+        <p class="term">Superseded</p>
+        <p>A beta runtime is superseded when a newer beta, or the final, of the same platform and version is installed on this Mac.</p>
+        <p class="see">See also <a href="/help/runtime-status">How runtime statuses work</a></p>
+      </aside>
+    </div>
+    <div class="details">
+      <article class="card detail">
+        <header><h3>iOS 27.0</h3><p>final installed</p></header>
+        <ul class="rows">
+          <li class="row super"><i class="box on"><span class="sr">Selected</span></i><div><div class="n">iOS 27.0 <span class="bt">Beta 3</span></div><div class="st"><i class="dot d-o"></i>Release installed</div></div><span class="b">24A5287g</span></li>
+          <li class="row super"><i class="box on"><span class="sr">Selected</span></i><div><div class="n">iOS 27.0 <span class="bt">Beta 5</span></div><div class="st"><i class="dot d-o"></i>Release installed</div></div><span class="b">24A5318c</span></li>
+          <li class="row"><i class="box"><span class="sr">Not selected</span></i><div><div class="n">iOS 27.0</div><div class="st"><i class="dot d-g"></i>Installed</div></div><span class="b">24A340</span></li>
+        </ul>
+        <footer>The final of the same version is installed, so both betas are superseded.</footer>
+      </article>
+      <article class="card detail">
+        <header><h3>iOS 27.1</h3><p>two betas</p></header>
+        <ul class="rows">
+          <li class="row super"><i class="box on"><span class="sr">Selected</span></i><div><div class="n">iOS 27.1 <span class="bt">Beta 1</span></div><div class="st"><i class="dot d-o"></i>Newer beta installed</div></div><span class="b">24B5012a</span></li>
+          <li class="row"><i class="box"><span class="sr">Not selected</span></i><div><div class="n">iOS 27.1 <span class="bt">Beta 2</span></div><div class="st"><i class="dot d-a"></i>Latest beta</div></div><span class="b">24B5040e</span></li>
+        </ul>
+        <footer>A newer beta of the same version is installed. Only the older beta is superseded.</footer>
+      </article>
+      <article class="card detail">
+        <header><h3>visionOS 27.0</h3><p>final not installed</p></header>
+        <ul class="rows">
+          <li class="row"><i class="box"><span class="sr">Not selected</span></i><div><div class="n">visionOS 27.0 <span class="bt">Beta 4</span></div><div class="st"><i class="dot d-o"></i>Release available</div></div><span class="b">24O5300f</span></li>
+          <li class="row ghost"><span></span><div><div class="n">visionOS 27.0</div><div class="st">In release data · not installed</div></div><span class="b">24O340</span></li>
+        </ul>
+        <footer>The final exists, but it isn’t on this Mac. Stewed tells you, and leaves the beta alone.</footer>
+      </article>
+    </div>
+    <ol class="rules">
+      <li class="card rule"><div><h3>Same platform, same version.</h3><p>A beta is superseded only when a newer beta or the final of the same version is installed on this Mac.</p></div></li>
+      <li class="card rule"><div><h3>Release data alone never counts.</h3><p>Knowing the final shipped isn’t enough. You might still need the beta.</p></div></li>
+      <li class="card rule"><div><h3>A later version never counts.</h3><p>Installing iOS 27.2 doesn’t supersede an iOS 27.1 beta.</p></div></li>
+      <li class="card rule"><div><h3>Some runtimes can’t be deleted.</h3><p>Runtimes bundled with Xcode, and legacy runtimes, are listed but never deleted.</p></div></li>
+    </ol>
+    <div class="card status">
+      <h3>Status</h3>
+      <p>Each runtime gets one status, in this order. The words say what it means; the colour only repeats it.</p>
+      <ul>
+        <li><i class="dot d-g"></i><span><b>Bundled with Xcode</b> or <b>Legacy</b> <span class="w">· can’t be deleted</span></span></li>
+        <li><i class="dot d-g"></i><span><b>Installed</b> <span class="w">· a final release</span></span></li>
+        <li><i class="dot d-o"></i><span><b>Release installed</b> <span class="w">· <strong>superseded</strong></span></span></li>
+        <li><i class="dot d-o"></i><span><b>Newer beta installed</b> <span class="w">· <strong>superseded</strong></span></span></li>
+        <li><i class="dot d-o"></i><span><b>Release available</b> <span class="w">· <strong>kept</strong>, the final isn’t on this Mac</span></span></li>
+        <li><i class="dot d-a"></i><span><b>Newer beta available</b> <span class="w">· <strong>kept</strong>, the newer beta isn’t on this Mac</span></span></li>
+        <li><i class="dot d-a"></i><span><b>Latest beta</b> <span class="w">· <strong>kept</strong></span></span></li>
+      </ul>
+    </div>
+    <div class="card shortcut"><span><b>Select Superseded Betas</b> <kbd><span aria-hidden="true">⌥⌘B</span><span class="sr">Option Command B</span></kbd> selects exactly the superseded ones. You still confirm every delete.</span><a href="/help/runtime-status" class="chev">How statuses work</a></div>
+  </div>
+</section>
+
+<section class="paper grid s" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow">Features</p>
+      <h2 id="features-title">A Mac app for a messy folder.</h2>
+      <p class="intro">Stewed is a front end for <code>simctl</code>. It shows what’s installed, what it costs in disk space, and what you can let go.</p>
+    </div>
+    <div class="feat">
+      <div class="copy">
+        <p class="dwg" aria-hidden="true">Fig. 2 · Delete confirmation</p>
+        <h3>Every delete is confirmed.</h3>
+        <p>Deleting a runtime can’t be undone, so Stewed always asks first, and <b>Cancel</b> is the default button. There’s no “Don’t ask again”.</p>
+        <ul class="ticks">
+          <li>Lists each runtime with its build and size, and the total you’ll free.</li>
+          <li>Also deletes the simulators that only those runtimes could run.</li>
+          <li>Warns you when a booted simulator will be shut down first.</li>
+          <li>Reminds you that runtimes can be downloaded again from <span class="menu-path">Xcode ▸ Settings ▸ Components</span>.</li>
+        </ul>
+      </div>
+      <div class="plate sheetplate"><picture><source srcset="assets/screenshots/delete-n0-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/screenshots/delete-n0-light.png" width="420" height="241" alt="The delete confirmation sheet, titled “Delete 2 simulator runtimes?”. It lists iOS 27.0 Beta 5 and watchOS 27.0 Beta 5 with their builds and sizes, and warns that a booted iPhone 17 Pro will be shut down first. Cancel is the default button."></picture></div>
+    </div>
+    <div class="feat flip">
+      <div class="copy">
+        <p class="dwg" aria-hidden="true">Fig. 3 · Simulators</p>
+        <h3>Simulators, too.</h3>
+        <p>See every simulator grouped by runtime, with its state and how much data it holds. Simulators whose runtime is gone are grouped at the bottom.</p>
+        <ul class="ticks">
+          <li>Boot <kbd><span aria-hidden="true">⌘B</span><span class="sr">Command B</span></kbd> and shut down <kbd><span aria-hidden="true">⇧⌘B</span><span class="sr">Shift Command B</span></kbd> from the menu bar.</li>
+          <li>Erase contents, or delete simulators you no longer need.</li>
+          <li>Delete Unavailable… removes simulators that can’t boot.</li>
+        </ul>
+      </div>
+      <div class="plate"><img src="assets/screenshots/02-simulators-context-menu.png" alt="The simulators list, grouped by runtime, with a context menu open on a simulator."></div>
+    </div>
+    <ul class="topics">
+      <li class="card topic"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18M7 13h10M7 16h6"/></svg></span><h3>Runtimes at a glance</h3><p>Name, build, status, simulators and size, grouped by platform. Sizes match Finder.</p></li>
+      <li class="card topic"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg></span><h3>Superseded detection</h3><p>An info bar shows how much space superseded betas use. One click selects them.</p></li>
+      <li class="card topic"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M15 4.5v15M17.5 9h1M17.5 12h1"/></svg></span><h3>The whole story</h3><p>The inspector shows where a runtime lives, which Xcode shipped it, and what replaced it.</p></li>
+      <li class="card topic"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M5 16V6a2.5 2.5 0 0 1 2.5-2.5H15"/></svg></span><h3>Copy and export</h3><p><kbd><span aria-hidden="true">⌘C</span><span class="sr">Command C</span></kbd> copies one line per row. <span class="menu-path">File ▸ Export List…</span> saves CSV or JSON. Drag rows out as text.</p></li>
+      <li class="card topic"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3.5v4.5h-4.5"/></svg></span><h3>Stays current</h3><p>Runtimes Xcode downloads in the background appear on their own. Release data refreshes automatically, and works offline from a cache.</p></li>
+      <li class="card topic"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1.5M9.5 10H11M13 10h1.5M16.5 10H18M6 14h12"/></svg></span><h3>Made for the Mac</h3><p>Full menus, keyboard shortcuts, Dark Mode and VoiceOver. One window, no clutter.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="paper grid s" aria-labelledby="req-title">
+  <div class="wrap">
+    <div class="shead"><p class="eyebrow">Requirements</p><h2 id="req-title">What you need.</h2></div>
+    <div class="reqgrid">
+      <div class="card req"><div class="k"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg></span></div><h3>macOS 27 or later</h3><p>Stewed is a native SwiftUI app for macOS 27 or later.</p></div>
+      <div class="card req"><div class="k"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 19 8.5-8.5M12 5.5l6.5 6.5M10 8.5l5.5-5.5 5.5 5.5-5.5 5.5"/></svg></span></div><h3>Xcode</h3><p>A full copy of Xcode. The Command Line Tools on their own don’t include simulators.</p><a href="/help/xcode" class="chev">Choosing an Xcode</a></div>
+      <div class="card req"><div class="k"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4.2 4.2 0 0 0 .4-8.4A5.6 5.6 0 0 0 7.2 9.4 4.6 4.6 0 0 0 7 18.5z"/></svg></span><span class="required">Required</span></div><h3>An iCloud account</h3><p>Stewed’s release data lives in a public CloudKit database that only signed-in iCloud users can read. That keeps out anonymous abuse, and means no key ships inside the app.</p><p>Stewed only reads that public data. Nothing is saved to your iCloud. Until you sign in, Stewed shows a sign-in screen and nothing else.</p><a href="/help/icloud" class="chev">Why Stewed needs iCloud</a></div>
+    </div>
+    <dl class="identity">
+      <div><dt>Version</dt><dd>1.0.0 beta 2</dd></div>
+      <div><dt>Channel</dt><dd>Beta</dd></div>
+      <div><dt>Price</dt><dd>Free</dd></div>
+      <div><dt>License</dt><dd>MIT</dd></div>
+      <div><dt>Signing</dt><dd>Developer ID, notarized</dd></div>
+      <div><dt>Updates</dt><dd>Sparkle, optional beta channel</dd></div>
+    </dl>
+    <p class="why">Why not the Mac App Store? Stewed runs <code class="inline-code">xcrun simctl</code>, which a sandboxed app can’t do.</p>
+  </div>
+</section>
+
+<section class="paper grid s os" aria-labelledby="os-title">
+  <div class="wrap">
+    <span class="mit">MIT LICENSE</span>
+    <h2 id="os-title">Free, and MIT licensed.</h2>
+    <p class="l">Stewed is MIT licensed. The source is coming soon.</p>
+    <ul class="pkgs">
+      <li><a class="card pkg" href="https://github.com/brightdigit/SimulatorServices"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg></span><div><h3>SimulatorServices</h3><p>The Swift package Stewed uses to run <code>simctl</code>.</p></div></a></li>
+      <li><a class="card pkg" href="https://github.com/brightdigit/BushelCloud"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4.2 4.2 0 0 0 .4-8.4A5.6 5.6 0 0 0 7.2 9.4 4.6 4.6 0 0 0 7 18.5z"/><path d="M10 14h5M12.5 11.5v5"/></svg></span><div><h3>BushelCloud</h3><p>Syncs Apple’s release data into the public CloudKit database.</p></div></a></li>
+    </ul>
+    <p class="honest">Stewed deletes runtimes with Xcode’s own <code class="inline-code">xcrun simctl runtime delete</code>.</p>
+  </div>
+</section>
+
+<section class="band final" aria-labelledby="final-title">
+  <div class="wrap">
+    <picture><source srcset="assets/icons/AppIcon-Dark-256.png" media="(prefers-color-scheme: dark)"><img src="assets/icons/AppIcon-Default-256.png" alt=""></picture>
+    <h2 id="final-title">Clear out the old betas.</h2>
+    <p>Free for macOS 27 or later.</p>
+    <div class="cta-row"><a class="btn" href="https://downloads.example.invalid/stewed/v1.0.0-beta.2/Stewed-1.0.0-beta.2.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg><span><b>Download the Beta</b><small>Version 1.0.0 beta 2 · Pre-release</small></span></a></div>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <picture><source srcset="assets/icons/AppIcon-Dark-256.png" media="(prefers-color-scheme: dark)"><img class="ic" src="assets/icons/AppIcon-Default-256.png" alt=""></picture>
+    <p class="by">Stewed is developed by <a href="https://brightdigit.com"><svg class="bd-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 49" role="img" aria-label="BrightDigit" > <path fill="currentColor" d="M37.9 21.2a3 3 0 0 1-.7-.3c-1-.4-2-.7-2.5-.7-.7 0-1.3.4-2 1.1-.6.8-1 1.5-1 2.1v8.8c0 1 .6 1.7 1.7 2l1.4.3.8.1c.2 0 .2.2.2.3 0 .2 0 .3-.2.3h-9.8l-.1-.3c0-.2.3-.4.9-.4 1.4-.2 2-1 2-2.3V22c0-.5-.2-1-.8-1.1l-.9-.3-.7-.1a.8.8 0 0 1-.3-.2V20c0-.1 0-.2.2-.3l5-2.4.3-.1c.2 0 .3.2.3.5v3.1l.1.3c.1 0 .4-.3.8-1 1.3-1.7 2.3-2.5 3.1-2.5.5 0 1.2.1 2.1.5 1 .4 1.4.7 1.4 1 0 .2-.1.7-.4 1.3-.3.6-.6.9-1 .9M44.7 11.6c-.6 0-1-.2-1.5-.5-.4-.3-.6-.8-.6-1.4 0-.6.2-1.1.6-1.4a2 2 0 0 1 1.4-.6c.5 0 1 .2 1.4.7.3.4.5.8.5 1.3s-.1 1-.5 1.3c-.3.4-.8.6-1.3.6m-4.1 23.6c-.1 0-.2-.1-.2-.3 0-.2.3-.4 1-.4 1.3-.2 2-1 2-2.3V22c0-.5-.3-1-.9-1.1l-.8-.3a8 8 0 0 1-.7-.1 1 1 0 0 1-.4-.2V20c0-.1 0-.2.3-.3l5-2.4.2-.1c.3 0 .4.2.4.5v14.6c0 1.3.7 2 2 2.3.7 0 1 .2 1 .4s0 .3-.2.3ZM65.5 24.2a7 7 0 0 0-1.3-4.5 4.4 4.4 0 0 0-3.7-1.7c-2 0-3.3.9-4.1 2.7a8.7 8.7 0 0 0 .7 7c.9 1.6 2.1 2.3 3.7 2.3 1.5 0 2.7-.5 3.5-1.5.8-1 1.2-2.5 1.2-4.3M56 39.3l-.8 1c-.2.3-.3.8-.3 1.3s.2 1 .6 1.6c.3.6.8 1 1.5 1.5a9 9 0 0 0 10.5-.2c1.6-1 2.4-2.3 2.4-3.7 0-1.4-.7-2.3-2-2.8-.7-.2-2.3-.3-4.9-.4-2.6 0-4.2-.1-5-.2l-1 1-1 1M66.5 19l5.2-.3.6.1.3.7.1 1.1v.6H67.8l.3.5.3.8c.2.4.2 1 .2 1.7s-.1 1.5-.5 2.4c-.4.8-1 1.5-1.6 2.2a8.9 8.9 0 0 1-8.4 1.7 31.2 31.2 0 0 0-1.7 1.1c-.8.5-1.2 1-1.2 1.4 0 1 1.8 1.7 5.5 1.7s6 .1 7.2.3a5 5 0 0 1 2.7 1.3c1 1 1.5 2.2 1.5 3.5 0 1-.5 2.2-1.4 3.4-1.7 2-4.2 3.4-7.6 4.1-1.2.3-2.5.4-3.8.4-2.5 0-4.4-.5-5.6-1.4-1.3-.8-2-2-2-3.2 0-.7.2-1.2.5-1.7l1.3-1.3 1.6-1.2c.6-.4 1.2-1 1.7-1.7a6 6 0 0 1-3.2-1.2c-.9-.7-1.3-1.3-1.3-2s.2-1.2.5-1.5l1.3-.8 1.6-.6c.6-.2 1-.5 1.5-.8a7.8 7.8 0 0 1-3.4-2.4c-.8-1-1.2-2-1.2-3.3 0-2.2.8-4 2.4-5.4a8.7 8.7 0 0 1 6-2.1c2.2 0 4 .6 5.4 1.9M79.6 20l.1.6.2-.1.8-1c1.5-1.6 3-2.4 4.5-2.4 2 0 3.4.5 4.3 1.3 1.2 1.2 1.7 3 1.7 5.7v8.1c0 1.3.7 2 2.1 2.3.7 0 1 .2 1 .4s-.1.3-.2.3h-8.7c-.2 0-.2-.1-.2-.3 0-.2.3-.4.9-.4 1.4-.2 2-1 2-2.3v-8c0-1.8 0-3-.3-3.6-.5-1.2-1.6-1.8-3.3-1.8-1 0-2 .5-3.2 1.3-1.2.9-1.7 1.9-1.7 2.9v9.2c0 1.3.7 2 2 2.3.7 0 1 .2 1 .4s0 .3-.2.3h-8.7c-.1 0-.2-.1-.2-.3 0-.2.3-.4.9-.4 1.4-.2 2.1-1 2.1-2.3V8c0-.6-.3-1-.9-1.2l-.8-.2-.7-.1a.9.9 0 0 1-.4-.2V6c0-.1 0-.3.3-.4l5-2.3.2-.1c.2 0 .4.1.4.4ZM101 20.2c-.1 0-.2 0-.2.2V31c0 .8.2 1.4.6 1.9.3.4.8.6 1.3.6s1 0 1.4-.2a29.4 29.4 0 0 0 1.8-1.2l.6-.2.3.1v.6c-1.7 2-3.2 3-4.6 3-1.5 0-2.6-.4-3.3-1.3-.7-1-1.1-2-1.1-3.3V20h-1.5c-.3 0-.5 0-.5-.3v-.4a21.7 21.7 0 0 0 3.4-3l1-1.2c.4-.5.8-.8 1-.8.2 0 .3.1.3.3l-.7 2.6c0 .2.2.3.4.3h5c.5 0 .8.9.8 2.5h-.2ZM134.2 11.6c-.5 0-1-.2-1.4-.5-.4-.3-.6-.8-.6-1.4 0-.6.2-1.1.6-1.4a2 2 0 0 1 1.4-.6c.5 0 1 .2 1.3.7.4.4.6.8.6 1.3s-.2 1-.5 1.3c-.4.4-.8.6-1.4.6m-4 23.6c-.2 0-.2-.1-.2-.3 0-.2.3-.4.9-.4 1.4-.2 2-1 2-2.3V22c0-.5-.2-1-.8-1.1l-.9-.3-.7-.1a.9.9 0 0 1-.3-.2V20c0-.1 0-.2.2-.3l5-2.4.3-.1c.2 0 .3.2.3.5v14.6c0 1.3.7 2 2.1 2.3.6 0 1 .2 1 .4s-.1.3-.2.3ZM155 24.2a7 7 0 0 0-1.3-4.5 4.4 4.4 0 0 0-3.6-1.7c-2 0-3.4.9-4.2 2.7a8.7 8.7 0 0 0 .7 7c1 1.6 2.2 2.3 3.7 2.3s2.7-.5 3.5-1.5c.9-1 1.3-2.5 1.3-4.3m-9.7 15.1-.7 1c-.2.3-.3.8-.3 1.3s.2 1 .5 1.6c.4.6.9 1 1.5 1.5a9 9 0 0 0 10.5-.2c1.6-1 2.4-2.3 2.4-3.7 0-1.4-.7-2.3-2-2.8-.6-.2-2.2-.3-4.8-.4-2.6 0-4.3-.1-5-.2l-1 1c-.5.3-.8.6-1 1M156 19l5.3-.3.5.1.3.7.2 1.1-.1.6h-4.7l.2.5.4.8.2 1.7c0 .7-.2 1.5-.6 2.4-.3.8-.9 1.5-1.6 2.2a8.9 8.9 0 0 1-8.4 1.7 31.2 31.2 0 0 0-1.7 1.1c-.8.5-1.2 1-1.2 1.4 0 1 1.9 1.7 5.5 1.7 3.7 0 6.1.1 7.3.3a5 5 0 0 1 2.7 1.3c1 1 1.5 2.2 1.5 3.5 0 1-.5 2.2-1.5 3.4-1.6 2-4.1 3.4-7.5 4.1-1.2.3-2.5.4-3.9.4-2.4 0-4.3-.5-5.6-1.4-1.3-.8-2-2-2-3.2 0-.7.3-1.2.6-1.7l1.2-1.3 1.7-1.2c.6-.4 1.1-1 1.7-1.7a6 6 0 0 1-3.2-1.2c-1-.7-1.4-1.3-1.4-2s.2-1.2.6-1.5l1.3-.8 1.6-.6 1.4-.8a7.8 7.8 0 0 1-3.4-2.4c-.7-1-1.1-2-1.1-3.3 0-2.2.8-4 2.4-5.4a8.6 8.6 0 0 1 5.9-2.1c2.2 0 4 .6 5.4 1.9M167.9 11.6c-.6 0-1-.2-1.4-.5-.4-.3-.7-.8-.7-1.4 0-.6.2-1.1.6-1.4a2 2 0 0 1 1.4-.6c.6 0 1 .2 1.4.7.4.4.6.8.6 1.3s-.2 1-.6 1.3c-.3.4-.8.6-1.3.6m-4 23.6c-.2 0-.3-.1-.3-.3 0-.2.3-.4 1-.4 1.3-.2 2-1 2-2.3V22c0-.5-.2-1-.8-1.1l-.9-.3-.7-.1a.9.9 0 0 1-.3-.2l-.1-.3.3-.3 5-2.4.3-.1c.2 0 .3.2.3.5v14.6c0 1.3.7 2 2.1 2.3.6 0 1 .2 1 .4s-.1.3-.3.3ZM179.8 20.2l-.1.2V31c0 .8.2 1.4.5 1.9.4.4.8.6 1.3.6.6 0 1 0 1.4-.2a29.4 29.4 0 0 0 1.8-1.2l.7-.2.3.1-.1.6c-1.6 2-3.1 3-4.6 3-1.4 0-2.5-.4-3.2-1.3-.8-1-1.2-2-1.2-3.3V20h-1.4c-.4 0-.6 0-.6-.3l.1-.4a21.7 21.7 0 0 0 3.4-3l1-1.2c.4-.5.7-.8 1-.8.2 0 .3.1.3.3l-.7 2.6c0 .2.1.3.3.3h5c.6 0 .8.9.8 2.5h-.1Z" /> <path fill="currentColor" d="M12.8 30.4c1.4 1.5 3 2.5 4.6 3 2 .7 3.6.3 4.9-1a4.4 4.4 0 0 0 1.1-4.6 10 10 0 0 0-2.7-4.4c-2.7-2.7-5.2-3.8-7.6-3.2a5 5 0 0 0-2.4 1.3c-1.3 1.3-1.6 2.7-1.1 4.3.4 1.3 1.4 2.8 3 4.5ZM8.9 8.5c.2-.1.3-.1.4 0 .2.1 0 .8-.3 2a28.6 28.6 0 0 0-1 5.3c-.4 3.5-.1 5.8.8 6.9l.2-.4.3-.7 1.2-1.5c.7-.7 1.6-1.2 2.7-1.6a8.8 8.8 0 0 1 9.6 2.1 8.9 8.9 0 0 1 .1 12.7 7.2 7.2 0 0 1-6.5 2.1c-2.5-.4-4.8-1.5-6.7-3.5a13.1 13.1 0 0 1-4-8.7A37 37 0 0 1 8.3 9.6l.6-1M121.5 31.4c1.6-1.6 2.6-3.1 3-4.5.5-1.5.1-3-1.1-4.2a5 5 0 0 0-2.4-1.4c-2.4-.5-5 .5-7.6 3.3a10 10 0 0 0-2.8 4.3 4.4 4.4 0 0 0 1.2 4.7c1.3 1.3 3 1.6 4.9 1 1.6-.6 3.2-1.6 4.6-3Zm4.3-20.7a37 37 0 0 1 2.6 13.7 13.1 13.1 0 0 1-10.7 12.1c-2.6.4-4.8-.3-6.5-2a8.9 8.9 0 0 1 .1-12.7 9 9 0 0 1 9.6-2.2 7.5 7.5 0 0 1 3.9 3.1 16.4 16.4 0 0 1 .4 1.1c1-1 1.3-3.3 1-6.9a39.3 39.3 0 0 0-1.5-7.3h.5l.6 1.1" /> </svg> </a></p>
+    <nav aria-label="Footer"><a href="/help">Help</a><a href="/releases">Release Notes</a><a href="/press">Press Kit</a><a href="/support">Support</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="https://brightdigit.com">brightdigit.com</a></nav>
+    <p>© 2026 BrightDigit. Stewed is free. MIT licensed, source coming soon.</p>
+    <p>Xcode, macOS and iCloud are trademarks of Apple Inc. Stewed isn’t affiliated with or endorsed by Apple.</p>
+    <p class="dwg" aria-hidden="true">DWG. STW-001 · Home</p>
+  </div>
+</footer>
+</body>
+</html>

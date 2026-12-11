@@ -1,0 +1,31 @@
+---
+// Small icons for the releases pages: a download arrow and the GitHub mark.
+// Always decorative (aria-hidden); the link text names the action.
+import GitHubMark from './GitHubMark.astro';
+
+export interface Props {
+  name: 'download' | 'github';
+  class?: string;
+}
+
+const { name, class: className = 'size-[15px]' } = Astro.props;
+---
+
+{
+  name === 'download' ? (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class={className}
+    >
+      <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+    </svg>
+  ) : (
+    <GitHubMark class={className} />
+  )
+}

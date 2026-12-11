@@ -1,0 +1,214 @@
+---
+// /help — the help index (WEBSITE.md §9.4, design 04-help). No search field in v1
+// (§5.6.1). Cards come from the help collection grouped by topic, plus
+// HELP_EXTRA_LINKS (“Runtimes you can’t delete” → /help/runtime-status#cant-delete).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OpensFromBadge from '../../components/OpensFromBadge.astro';
+import PageHeaderBand from '../../components/PageHeaderBand.astro';
+import HelpCard from '../../components/help/HelpCard.astro';
+import { APP_REPO_URL, REPO_PUBLIC } from '../../config';
+import { HELP_EXTRA_LINKS, HELP_TOPICS } from '../../lib/help';
+
+const LEDE = 'How Stewed decides what’s safe to delete, and what to do when something goes wrong.';
+
+const POPULAR = [
+  { label: 'Deleting runtimes safely', href: '/help/deleting-runtimes' },
+  { label: 'Statuses', href: '/help/runtime-status' },
+  { label: 'A delete failed', href: '/help/simctl-errors' },
+];
+
+const articles = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
+const groups = HELP_TOPICS.map((topic) => ({
+  ...topic,
+  cards: [
+    ...articles
+      .filter((article) => article.data.topic === topic.id)
+      .map((article) => ({
+        href: `/help/${article.id}`,
+        title: article.data.title,
+        description: article.data.description,
+        opensFrom: article.data.opensFrom,
+      })),
+    ...HELP_EXTRA_LINKS.filter((link) => link.topic === topic.id).map((link) => ({ ...link, opensFrom: undefined })),
+  ],
+})).filter((group) => group.cards.length > 0);
+---
+
+<BaseLayout title="Help" description={LEDE}>
+  <PageHeaderBand title="Stewed Help" crumb="Help" lede={LEDE} size="xl">
+    <div class="popular">
+      <span class="lbl" id="popular-label">Popular</span>
+      <ul aria-labelledby="popular-label">
+        {
+          POPULAR.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </PageHeaderBand>
+  <div class="paper paper-grid">
+    <div class="wrap">
+      <nav aria-label="Topics">
+        <ul class="chips">
+          {
+            groups.map((group) => (
+              <li>
+                <a href={`#${group.id}`}>{group.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <p class="keyline">
+        <OpensFromBadge glyphOnly /> Articles marked like this open from a Help button or screen in the app.
+      </p>
+      <div class="help-groups">
+        {
+          groups.map((group) => (
+            <section class="help-group" aria-labelledby={group.id}>
+              <h2 id={group.id}>{group.label}</h2>
+              <ul class="cards">
+                {group.cards.map((card) => (
+                  <li>
+                    <HelpCard {...card} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+        <p class="more">
+          Can’t find an answer? Visit <a href="/support" class="link-underline">Support</a>{
+            REPO_PUBLIC && (
+              <>
+                {' '}or <a href={`${APP_REPO_URL}/issues`} class="link-underline">open an issue</a>
+              </>
+            )
+          }.
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .popular {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 24px;
+  }
+
+  .popular ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+  }
+
+  .popular .lbl {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--on-bp-2);
+    margin-right: 4px;
+  }
+
+  .popular a,
+  .popular a:hover {
+    display: inline-block;
+    background: #FFFFFF;
+    color: var(--bp-2);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 980px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 20px 0 0;
+  }
+
+  .chips a {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 6px 13px;
+    border-radius: 980px;
+  }
+
+  .chips a:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  .keyline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .help-groups {
+    padding: 40px 0 88px;
+  }
+
+  .help-group + .help-group {
+    margin-top: 48px;
+  }
+
+  .help-group h2 {
+    font-size: 28px;
+    letter-spacing: 0.004em;
+    margin-bottom: 16px;
+    scroll-margin-top: 90px;
+  }
+
+  .help-group .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    list-style: none;
+  }
+
+  .help-groups .more {
+    margin-top: 56px;
+    font-size: 16px;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 1024px) {
+    .help-group .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .help-group .cards {
+      grid-template-columns: 1fr;
+    }
+
+    .help-groups {
+      padding: 28px 0 64px;
+    }
+
+    .help-group h2 {
+      font-size: 24px;
+    }
+  }
+</style>

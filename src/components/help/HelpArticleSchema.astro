@@ -1,0 +1,46 @@
+---
+// JSON-LD for a help article (WEBSITE.md §17): TechArticle + BreadcrumbList.
+// Goes in HelpLayout's `head` slot.
+import { APP_NAME, COMPANY_NAME, COMPANY_URL, SITE_URL } from '../../config';
+import { canonicalUrl } from '../../lib/paths';
+
+export interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  updated: Date;
+  topicLabel: string;
+}
+
+const { slug, title, description, updated, topicLabel } = Astro.props;
+const url = canonicalUrl(SITE_URL, `/help/${slug}`);
+const publisher = { '@type': 'Organization', name: COMPANY_NAME, url: COMPANY_URL };
+
+const graph = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    dateModified: updated.toISOString().slice(0, 10),
+    inLanguage: 'en',
+    articleSection: topicLabel,
+    about: { '@type': 'SoftwareApplication', name: APP_NAME, operatingSystem: 'macOS', applicationCategory: 'DeveloperApplication' },
+    author: publisher,
+    publisher,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: APP_NAME, item: canonicalUrl(SITE_URL, '/') },
+      { '@type': 'ListItem', position: 2, name: 'Help', item: canonicalUrl(SITE_URL, '/help') },
+      { '@type': 'ListItem', position: 3, name: title, item: url },
+    ],
+  },
+];
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />

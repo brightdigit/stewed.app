@@ -1,0 +1,4 @@
+# Temporary exceptions for scripts/check-links.js: one root-relative path per line.
+# Use only for a page that lands in a later PR, and remove the line when it does.
+# The app's help URLs (APP_HELP_URLS in src/config.ts) can never be listed here.
+

@@ -1,0 +1,60 @@
+---
+# WEBSITE.md §12. Plain-English terms adapted from month.bar's and atleast.app's, minus
+# month.bar's non-commercial limit and the App Store sections. The maintainer reviews
+# the wording in the PR; there's no “Draft” banner (§5.6.6).
+title: "Terms of Use"
+description: "The terms for using the Stewed app for Mac and stewed.app: MIT licensed, provided as is, and deletes are permanent."
+lede: "Stewed is free and MIT licensed. Here’s what that means for you."
+updated: 2026-11-01
+---
+
+import {
+  APP_REPO_URL,
+  COMPANY_LEGAL_NAME,
+  MIT_LICENSE_URL,
+  REPO_PUBLIC,
+  SUPPORT_EMAIL,
+} from '../../config';
+import { licenseUrl } from '../../lib/legal';
+
+export const LICENSE_URL = licenseUrl(REPO_PUBLIC, APP_REPO_URL, MIT_LICENSE_URL);
+
+These terms cover your use of the Stewed app for Mac and the stewed.app website, both from {COMPANY_LEGAL_NAME}, a Michigan company (“BrightDigit”, “we”). By using either, you agree to them. They’re plain on purpose.
+
+## The app is free and MIT licensed
+
+{REPO_PUBLIC ? (
+  <p>Stewed is free, and its source code is released under the <a href={LICENSE_URL}>MIT License</a>. The MIT License governs the software, including your rights to use, copy, change and share it. If anything here conflicts with the license, the license wins.</p>
+) : (
+  <p>Stewed is free and released under the <a href={LICENSE_URL}>MIT License</a>. Its source code is coming soon. The MIT License governs the software, including your rights to use, copy, change and share it. If anything here conflicts with the license, the license wins.</p>
+)}
+
+## Provided as is
+
+As the MIT License says, Stewed is provided **“as is”, without warranty of any kind**, express or implied, including the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event is {COMPANY_LEGAL_NAME} liable for any claim, damages or other liability, whether in contract, tort or otherwise, arising from, out of or in connection with Stewed or your use of it.
+
+## Deleting is permanent
+
+Stewed deletes simulator runtimes, and simulators if you choose, only after you confirm. Deletes can’t be undone. When a simulator is deleted, its data, such as installed apps and their files, is lost. You can download runtimes again from <span class="menu-path">Xcode ▸ Settings ▸ Components</span>, but Stewed can’t bring back a deleted simulator or its data.
+
+Stewed shows a status for each runtime to help you decide, based on what’s installed and on release data. A status is guidance, not a guarantee. You’re responsible for what you choose to delete, and the no-warranty terms above cover deletes too.
+
+## iCloud and Apple services
+
+Stewed needs a signed-in iCloud account to read release data. Your use of iCloud, Xcode and Apple’s other services is covered by Apple’s terms. The release data is provided for information only, and may be incomplete, wrong or late.
+
+## Names and trademarks
+
+“Stewed” and the Stewed icon belong to BrightDigit. The MIT License covers the code, not the name or icon, so please use a different name and icon if you ship your own build. Apple, Xcode, macOS, iOS, watchOS, tvOS, visionOS and iCloud are trademarks of Apple Inc. Stewed isn’t affiliated with or endorsed by Apple.
+
+## This website
+
+You may link to and quote this site. Screenshots and the <a href="/press">press kit</a> may be used to write about Stewed. Our <a href="/privacy">Privacy Policy</a> explains what the app and this site do with your data.
+
+## Governing law
+
+These terms are governed by the laws of the State of Michigan, USA, without regard to its conflict-of-law rules.
+
+## Changes and contact
+
+We may update these terms and will change the date at the top when we do. Questions? Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.

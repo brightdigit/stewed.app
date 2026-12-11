@@ -1,0 +1,49 @@
+---
+// Every regular page (WEBSITE.md §5.5): <html lang="en">, BaseHead, skip link,
+// Nav, LaunchBanner (beta state only, §7.3; off on the home page, whose hero holds
+// the form it links to), an optional `banner` slot,
+// <main id="content"> and Footer.
+//
+//   <BaseLayout title="Support" description="…">
+//     <Fragment slot="head"><Schema … /></Fragment>   extra <head> content (JSON-LD…)
+//     <Fragment slot="banner">…</Fragment>             under the nav, after LaunchBanner
+//     …page…
+//   </BaseLayout>
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import LaunchBanner from '../components/LaunchBanner.astro';
+import '../styles/global.css';
+
+export type Props = HeadProps & {
+  /** Page name in the footer’s aria-hidden drawing line (“DWG. STW-001 · Help”). */
+  drawing?: string;
+  /** Show the LaunchBanner (beta state only). The home page turns it off (R10.1). */
+  launchBanner?: boolean;
+};
+
+const { drawing, launchBanner = true, ...props } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead {...props} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#content"
+      class="sr-only z-[60] rounded-lg bg-white px-3 py-2 font-semibold text-black no-underline focus:not-sr-only focus:fixed focus:top-2 focus:left-4"
+    >
+      Skip to content
+    </a>
+    <Nav />
+    {launchBanner && <LaunchBanner />}
+    <slot name="banner" />
+    <main id="content" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <Footer drawing={drawing ?? props.title ?? 'Home'} />
+  </body>
+</html>

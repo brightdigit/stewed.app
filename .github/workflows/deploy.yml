@@ -1,0 +1,96 @@
+name: Build and deploy
+
+# Every PR (any base branch, so stacked PRs get checks) builds and checks the
+# site. Only a push to main deploys to GitHub Pages (WEBSITE.md §20).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Deploys share the "pages" group and never cancel each other. PR builds get a group
+# per branch: in one shared group, GitHub would cancel all but the newest pending
+# run, and parallel stacked PRs would lose their checks.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.head_ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build site
+        run: npm run build
+
+      - name: Check links and app help URLs
+        run: npm run check:links
+
+      - name: Validate JSON-LD
+        run: npm run check:schema
+
+      # Every form target and inline script is allowed by the page's CSP (§17).
+      - name: Check Content-Security-Policy
+        run: npm run check:csp
+
+      # Refuses sample release data and the sample download host (R4.2).
+      - name: Check deploy readiness
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/check-deploy-ready.js
+
+      - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: './dist'
+
+  # Stewed's release CI stages each build as a draft Release on this repo plus a
+  # releases.json PR. Merging that PR is what publishes the build, so publish the
+  # drafts it lists before the site (and the appcast) points at them (WEBSITE.md §21).
+  publish-releases:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Publish staged Releases
+        run: node scripts/publish-staged-releases.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, publish-releases]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

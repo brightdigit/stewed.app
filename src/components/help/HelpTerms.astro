@@ -1,0 +1,61 @@
+---
+// A term/description list (design 05 “terms”): terms beside their descriptions
+// on wide screens, stacked on narrow ones, between two hairlines.
+//
+//   <HelpTerms items={[{ term: 'The list', description: '…' }]} />
+// Descriptions may contain inline HTML (trusted, authored in this repo).
+export interface Props {
+  items: ReadonlyArray<{ term: string; description: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="help-terms">
+  {
+    items.map((item) => (
+      <>
+        <dt>{item.term}</dt>
+        <dd set:html={item.description} />
+      </>
+    ))
+  }
+</dl>
+
+<style is:global>
+  .help-terms {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 10px 20px;
+    padding: 18px 0;
+    border-top: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .help-terms dt {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  .help-terms dd {
+    color: var(--text-2);
+    font-size: 16px;
+  }
+
+  .help-terms dd strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media (max-width: 820px) {
+    .help-terms {
+      grid-template-columns: 1fr;
+      gap: 2px 0;
+    }
+
+    .help-terms dd {
+      margin-bottom: 10px;
+    }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+title: "Release data unavailable"
+description: "Why Stewed sometimes shows statuses from your Mac only, and how to retry."
+topic: troubleshooting
+order: 3
+opensFrom: "the offline banner, sidebar and inspector"
+updated: 2026-12-10
+related: [runtime-status]
+---
+
+import Kbd from '../../components/Kbd.astro';
+import HelpInShort from '../../components/help/HelpInShort.astro';
+
+<HelpInShort>
+
+- Stewed keeps the last release data it loaded and ships with a recent copy, so it usually works offline.
+- Without release data you can still delete runtimes, and Select Superseded Betas still works.
+- Click **Retry**, or choose <span class="menu-path">View ▸ Refresh</span> <Kbd keys="⌘R" />, once you’re back online.
+
+</HelpInShort>
+
+## What release data adds
+
+Stewed works out most of what it needs from the runtimes on your Mac. Release data, read from BrightDigit’s public CloudKit database, adds:
+
+- The beta, RC or final label for every runtime Apple lists (from Apple’s simulator index), including the “Beta N” and “RC N” pills next to runtime names.
+- The statuses “Release available” and “Newer beta available”.
+- The inspector’s **Shipped with**, **Released** and **Replaced by**.
+
+Release data never supersedes a beta on its own — a newer runtime still has to be installed on your Mac. [How runtime statuses work](/help/runtime-status)
+
+## How fresh it is
+
+The bar at the bottom of the sidebar shows how old the data is, for example “Release data updated 2 minutes ago”.
+
+Stewed refreshes release data when it launches and when you come back to it, at most once an hour. To refresh now, choose <span class="menu-path">View ▸ Refresh</span> <Kbd keys="⌘R" /> or click the refresh button in the sidebar.
+
+## When Stewed can’t load it
+
+Stewed keeps the last release data it loaded, and every copy of Stewed ships with a recent snapshot.
+
+When your Mac isn’t connected to the internet (or can’t reach iCloud), Stewed stays in its main window and shows a banner using the data already on your Mac:
+
+> Can’t reach iCloud. Statuses use release data from 2 hours ago.
+
+The banner has **Retry** and **Show Details…** buttons (Show Details… opens the Activity window at the failed fetch), and it clears on its own when your connection returns. Being offline never asks you to sign in to iCloud.
+
+Only when Stewed has neither a cache nor a snapshot does it show:
+
+> Can’t load release data. Statuses use only the runtimes installed on this Mac.
+
+In that case the banner has a **Retry** button, the sidebar shows “Release data unavailable”, and the inspector notes that release data is unavailable.
+
+## What still works
+
+- Deleting runtimes and simulators.
+- <span class="menu-path">Runtime ▸ Select Superseded Betas</span> <Kbd keys="⌥⌘B" />.
+- The statuses Release installed, Newer beta installed and Latest beta, which need only the runtimes on your Mac.
+
+Nothing shows “Unknown”. A beta that nothing on your Mac supersedes shows Latest beta until release data is back.
+
+## If it keeps happening
+
+- Check your internet connection, then click **Retry**.

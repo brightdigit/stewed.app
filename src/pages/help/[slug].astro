@@ -1,0 +1,39 @@
+---
+// Renders each help article (src/content/help/*.md(x)) with HelpLayout
+// (WEBSITE.md §9.3), plus TechArticle/BreadcrumbList JSON-LD, the Related box and
+// “Suggest an edit” (REPO_PUBLIC only). The route must keep producing every
+// APP_HELP_URLS path. A `related` entry that doesn't resolve fails the build.
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import HelpLayout from '../../layouts/HelpLayout.astro';
+import HelpArticleSchema from '../../components/help/HelpArticleSchema.astro';
+import HelpRelated from '../../components/help/HelpRelated.astro';
+import { helpToc, helpTopicLabel, resolveRelated } from '../../lib/help';
+
+export const getStaticPaths = (async () => {
+  const articles = await getCollection('help');
+  const index = articles.map((article) => ({ id: article.id, title: article.data.title }));
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, related: resolveRelated(entry.id, entry.data.related, index) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, related } = Astro.props;
+const { Content, headings } = await render(entry);
+// Adds JSX h2s with fixed ids (e.g. #cant-delete) that Astro doesn't collect.
+const toc = helpToc(entry.body ?? '', headings);
+---
+
+<HelpLayout entry={entry} headings={toc}>
+  <HelpArticleSchema
+    slot="head"
+    slug={entry.id}
+    title={entry.data.title}
+    description={entry.data.description}
+    updated={entry.data.updated}
+    topicLabel={helpTopicLabel(entry.data.topic)}
+  />
+  <Content />
+  <HelpRelated slot="after" links={related} sourcePath={entry.filePath} />
+</HelpLayout>

@@ -1,0 +1,48 @@
+---
+// Mac keyboard shortcut in one <kbd> keycap with glyphs and an accessible name
+// (WEBSITE.md §5.5, §18).
+//
+//   <Kbd keys="⌥⌘B" />              → keycap ⌥⌘B, read as “Option Command B”
+//   <Kbd keys={['⌘', ',']} />        → read as “Command Comma”
+//   <Kbd keys={['Return']} />        → a named key
+//
+// A string is split into characters; pass an array for multi-letter key names.
+// The glyphs are aria-hidden and the spoken name is visually hidden text, which
+// gives the same result as aria-label without putting aria-label on a <kbd>
+// (a generic element, where axe reports it as prohibited).
+export interface Props {
+  keys: string | ReadonlyArray<string>;
+  /** Override the spoken name. */
+  label?: string;
+  class?: string;
+}
+
+const NAMES: Record<string, string> = {
+  '⌘': 'Command',
+  '⌥': 'Option',
+  '⇧': 'Shift',
+  '⌃': 'Control',
+  '⌫': 'Delete',
+  '⌦': 'Forward Delete',
+  '⎋': 'Escape',
+  '↩': 'Return',
+  '⏎': 'Return',
+  '⇥': 'Tab',
+  '␣': 'Space',
+  '←': 'Left Arrow',
+  '→': 'Right Arrow',
+  '↑': 'Up Arrow',
+  '↓': 'Down Arrow',
+  ',': 'Comma',
+  '.': 'Period',
+  '/': 'Slash',
+  '?': 'Question Mark',
+  fn: 'Function',
+};
+
+const { keys, label, class: className } = Astro.props;
+const list = typeof keys === 'string' ? Array.from(keys) : [...keys];
+const spoken = label ?? list.map((key) => NAMES[key] ?? key).join(' ');
+---
+
+<kbd class:list={['kbd', className]}><span aria-hidden="true">{list.join('')}</span><span class="sr-only">{spoken}</span></kbd>

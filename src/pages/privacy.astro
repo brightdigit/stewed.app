@@ -1,0 +1,26 @@
+---
+// Renders src/content/legal/privacy.mdx with ContentLayout (WEBSITE.md §11).
+import { getEntry, render } from 'astro:content';
+import ContentLayout from '../layouts/ContentLayout.astro';
+import LegalSummaryCards from '../components/LegalSummaryCards.astro';
+import { ANALYTICS, BETA_SIGNUP } from '../config';
+import { assertPrivacyDescribesSignup, assertPrivacyMatchesAnalytics } from '../lib/legal';
+
+const entry = await getEntry('legal', 'privacy');
+if (!entry) throw new Error('Missing src/content/legal/privacy.mdx');
+// The website section matches ANALYTICS.provider (R11.1, R11.7).
+assertPrivacyMatchesAnalytics(ANALYTICS.provider, entry.body ?? '');
+// The page names the waitlist form's service and tags from BETA_SIGNUP (R11.7).
+assertPrivacyDescribesSignup(entry.body ?? '', BETA_SIGNUP.tags);
+const { Content } = await render(entry);
+---
+
+<ContentLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  lede={entry.data.lede}
+  updated={entry.data.updated}
+>
+  <LegalSummaryCards slot="before" />
+  <Content />
+</ContentLayout>

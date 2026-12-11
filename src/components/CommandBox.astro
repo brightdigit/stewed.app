@@ -1,0 +1,61 @@
+---
+// A shell command in SF Mono with a non-selectable `$` prompt and a Copy button
+// (WEBSITE.md §5.5). Without JavaScript the command is plain selectable text and
+// the button stays hidden. After copying, the button reads “Copied” for 2 s and
+// the polite live region announces it.
+//
+//   <CommandBox command={HOMEBREW.install} />
+//   <CommandBox command="xcodebuild -downloadPlatform iOS" class="my-4" />
+import { ANALYTICS } from '../config';
+import { commandCopyEventClasses } from '../lib/analytics';
+
+export interface Props {
+  command: string;
+  /** Spoken name of the Copy button, e.g. “Copy the Homebrew command”. */
+  copyLabel?: string;
+  class?: string;
+}
+
+const { command, copyLabel = 'Copy command', class: className } = Astro.props;
+// “Copy brew command” for Homebrew commands; nothing for others.
+const copyEventClasses = commandCopyEventClasses(ANALYTICS, command);
+---
+
+<div data-command-box class:list={['cmd', className]}>
+  <span aria-hidden="true" class="p">$</span>
+  <!-- tabindex: a long command scrolls at phone widths, so keyboard users must be able
+       to reach it (axe scrollable-region-focusable). -->
+  <code data-command tabindex="0">{command}</code>
+  <button type="button" data-copy hidden aria-label={copyLabel} class:list={['copybtn', ...copyEventClasses]}>
+    <span data-copy-text>Copy</span>
+  </button>
+  <span data-copy-status class="sr-only" aria-live="polite"></span>
+</div>
+
+<script>
+  // Bundled once per page however many CommandBoxes there are.
+  function setUp(box: HTMLElement) {
+    const button = box.querySelector<HTMLButtonElement>('[data-copy]');
+    const text = box.querySelector<HTMLElement>('[data-copy-text]');
+    const status = box.querySelector<HTMLElement>('[data-copy-status]');
+    const command = box.querySelector<HTMLElement>('[data-command]')?.textContent ?? '';
+    if (!button || !text || !status || !navigator.clipboard) return;
+    button.hidden = false;
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(command.trim());
+      } catch {
+        return;
+      }
+      text.textContent = 'Copied';
+      status.textContent = 'Copied';
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        text.textContent = 'Copy';
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-command-box]').forEach(setUp);
+</script>

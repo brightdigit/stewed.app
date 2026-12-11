@@ -1,0 +1,127 @@
+---
+// 404 (WEBSITE.md §16, design 11-404): one full blue band with a small dashed
+// drawing of the icon and a dimension line (aria-hidden), “404 / page not found”,
+// the heading and two buttons. GitHub Pages serves dist/404.html for missing paths.
+// noindex on purpose; lighthouserc.json exempts it from the SEO budget.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AppIcon from '../components/AppIcon.astro';
+---
+
+<BaseLayout title="Page not found" description="We couldn’t find the page you’re looking for." noindex drawing="404">
+  <section class="band not-found" aria-labelledby="nf-title">
+    <div class="wrap">
+      <div class="draw" aria-hidden="true">
+        <svg viewBox="0 0 300 132" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <g opacity=".55">
+              <line x1="0" y1="46" x2="300" y2="46" stroke-dasharray="2 4"></line>
+              <line x1="150" y1="0" x2="150" y2="100" stroke-dasharray="2 4"></line>
+              <rect x="110" y="6" width="80" height="80" rx="18" stroke-dasharray="4 4"></rect>
+            </g>
+            <line x1="40" y1="112" x2="260" y2="112"></line>
+            <line x1="40" y1="106" x2="40" y2="118"></line>
+            <line x1="260" y1="106" x2="260" y2="118"></line>
+          </g>
+        </svg>
+        <AppIcon size={80} priority />
+      </div>
+      <p class="code">404 / page not found</p>
+      <h1 id="nf-title">This page has been cleaned up.</h1>
+      <p class="l">We couldn’t find the page you’re looking for. It may have moved, or the link may be out of date.</p>
+      <div class="acts">
+        <a class="pill" href="/">Go to the home page</a>
+        <a class="btn-2" href="/help">Browse Help</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .not-found {
+    text-align: center;
+    padding: 72px 0 96px;
+    min-height: 620px;
+  }
+
+  .not-found .draw {
+    position: relative;
+    width: 300px;
+    height: 132px;
+    margin: 0 auto;
+    color: var(--on-bp-2);
+  }
+
+  .not-found .draw svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .not-found .draw img {
+    position: absolute;
+    left: 110px;
+    top: 6px;
+    width: 80px;
+    height: 80px;
+    opacity: 0.95;
+    filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.28));
+  }
+
+  .not-found .code {
+    font-family: var(--font-code);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    color: var(--on-bp);
+    margin-top: 6px;
+  }
+
+  .not-found h1 {
+    font-size: 56px;
+    line-height: 1.06;
+    letter-spacing: -0.012em;
+    font-weight: 700;
+    margin-top: 18px;
+  }
+
+  .not-found p.l {
+    font-size: 21px;
+    line-height: 1.43;
+    color: var(--on-bp);
+    max-width: 620px;
+    margin: 16px auto 0;
+  }
+
+  .not-found .acts {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .not-found .acts .pill {
+    font-size: 15px;
+    padding: 10px 18px;
+  }
+
+  @media (max-width: 820px) {
+    .not-found {
+      padding: 48px 0 64px;
+      min-height: 0;
+    }
+
+    .not-found h1 {
+      font-size: 36px;
+    }
+
+    .not-found p.l {
+      font-size: 18px;
+    }
+
+    .not-found .draw {
+      transform: scale(0.85);
+    }
+  }
+</style>

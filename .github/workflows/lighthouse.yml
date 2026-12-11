@@ -1,0 +1,56 @@
+name: Lighthouse CI
+
+# Budgets are in lighthouserc.json (WEBSITE.md §19).
+# Pull requests only (any base branch, so stacked PRs get checks). A push to main
+# is already a merged PR, so it isn't audited twice.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: mobile
+            script: lighthouse
+          - preset: desktop
+            script: lighthouse:desktop
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+
+      - name: Build site
+        run: npm run build
+
+      - name: Run Lighthouse CI (${{ matrix.preset }})
+        run: npm run ${{ matrix.script }}
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+      - name: Upload Lighthouse results (${{ matrix.preset }})
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-results-${{ matrix.preset }}
+          path: .lighthouseci/
+          include-hidden-files: true

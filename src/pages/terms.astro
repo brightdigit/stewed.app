@@ -1,0 +1,18 @@
+---
+// Renders src/content/legal/terms.mdx with ContentLayout (WEBSITE.md §12).
+import { getEntry, render } from 'astro:content';
+import ContentLayout from '../layouts/ContentLayout.astro';
+
+const entry = await getEntry('legal', 'terms');
+if (!entry) throw new Error('Missing src/content/legal/terms.mdx');
+const { Content } = await render(entry);
+---
+
+<ContentLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  lede={entry.data.lede}
+  updated={entry.data.updated}
+>
+  <Content />
+</ContentLayout>
