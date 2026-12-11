@@ -238,7 +238,7 @@ export const DOWNLOAD_HOSTS: ReadonlyArray<{
 
 // The app's hard-coded help URLs (§9.1). check-links fails if any is missing.
 export const APP_HELP_URLS = [
-  '/help', '/help/deleting-runtimes', '/help/simctl', '/help/simctl-errors', '/help/icloud', '/help/xcode',
+  '/help', '/help/deleting-runtimes', '/help/simctl', '/help/simctl-errors', '/help/xcode',
   '/help/release-data', '/help/runtime-status', '/help/runtime-status#cant-delete',
   '/help/simulators', '/help/install', '/help/keyboard-shortcuts', '/help/copy-and-export',
 ] as const;
@@ -613,7 +613,6 @@ The app links to these paths. They are an API: **they must exist, keep their anc
 | `/help/deleting-runtimes` | Delete confirmation, Help (?) button (app SPEC §4.2) | Deleting runtimes safely |
 | `/help/simctl` | “Can’t Read from simctl” screen (a failed first read), Help (?) button (§4.4, #149) | Can’t Read from simctl |
 | `/help/simctl-errors` | `simctl` failure alert, Help (?) button (§4.4) | When a delete fails |
-| `/help/icloud` | Sign In to iCloud screen and the iCloud warning banner (§4.4) | Why Stewed needs iCloud |
 | `/help/xcode` | Xcode Is Required screen (§4.4) and Settings ▸ Xcode | Xcode and the Command Line Tools |
 | `/help/release-data` | Offline banner, and “Release data unavailable” in the sidebar bottom bar and inspector (§4.4) | Release data unavailable |
 | `/help/runtime-status` | Inspector ▸ Release ▸ Status, and the superseded-betas info bar. `#cant-delete` covers Bundled with Xcode and Legacy | How runtime statuses work |
@@ -654,7 +653,7 @@ The slug is the file name. `/help/[slug].astro` renders each with HelpLayout. `l
 
 Header “Stewed Help”, lede “How Stewed decides what’s safe to delete, and what to do when something goes wrong.” A “Popular” row: Deleting runtimes safely, Why iCloud?, Statuses, A delete failed. Topic chips (anchors). Cards grouped by topic in this order:
 
-- **Getting started:** Installing and updating Stewed (`install`), Why Stewed needs iCloud (`icloud`), Xcode and the Command Line Tools (`xcode`).
+- **Getting started:** Installing and updating Stewed (`install`), Xcode and the Command Line Tools (`xcode`).
 - **Runtimes:** How runtime statuses work (`runtime-status`), Deleting runtimes safely (`deleting-runtimes`), Runtimes you can’t delete (→ `/help/runtime-status#cant-delete`).
 - **Simulators:** Managing simulators (`simulators`).
 - **Troubleshooting:** Can’t Read from simctl (`simctl`), When a delete fails (`simctl-errors`), Release data unavailable (`release-data`).
@@ -702,27 +701,19 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - Other causes, phrased generally: the runtime is in use or changed while deleting; try again after quitting Simulator, or restart the Mac. If it keeps failing, contact support with what `simctl` reported (copy it from the alert).
 - Related: deleting-runtimes, simulators, `/support`.
 
-**`icloud` — Why Stewed needs iCloud.**
-- Stewed reads release data (Apple’s beta/RC/final runtime labels, which Xcode shipped a runtime, when a final came out, what replaced it) from a public CloudKit database run by BrightDigit. Only signed-in iCloud users can read it, which keeps out anonymous abuse and means no key ships in the app.
-- What you see when you’re not signed in (or iCloud is restricted or needs attention): with cached or bundled release data on the Mac, the main window stays usable with an iCloud warning banner above the Runtimes list (“You’re not signed in to iCloud…”, “iCloud is restricted on this Mac…”, or “iCloud isn’t available right now…”, with **Sign In to iCloud…** or **Open System Settings**). Only when Stewed has no release data at all does it show the full-window screen (**Sign In to iCloud**, or **iCloud Isn’t Available** when the account needs attention) with an alert (**You’re Not Signed In to iCloud**, **iCloud Is Restricted**, or **iCloud Isn’t Available**). The screen says “Stewed uses your iCloud account to load Apple’s release data.” plus a sentence for the status. At launch Stewed doesn’t wait for iCloud: the main window opens with no banner, and a banner or the screen appears only if the answer needs one. The banner has a **Show Details…** button (opens the Activity window). Being offline isn’t treated as signed out: it opens the main window with the offline banner instead (→ `release-data`). (If Xcode is missing, “Xcode Is Required” comes first.)
-- What Stewed does with it: checks that you’re signed in, then reads public records. It never writes to your iCloud and doesn’t ask for your name, email or contacts.
-- Fixing it: click **Sign In to iCloud…** or **Open System Settings** and sign in to or verify your Apple Account. Mention Apple’s System Status page for “iCloud Account & Sign In” issues when iCloud isn’t available right now. Stewed re-checks on account change, app activation or network return (no relaunch, no polling) and refreshes release data once iCloud is usable.
-- `opensFrom`: the Sign In to iCloud screen and the iCloud warning banner.
-- Related: release-data, xcode, `/privacy`.
-
 **`xcode` — Xcode and the Command Line Tools.**
 - Stewed needs a full copy of Xcode. The Command Line Tools on their own don’t include simulators.
 - “Xcode Is Required” screen: **Get Xcode** (default) and **Choose Xcode…**. Stewed notices when Xcode appears (in `/Applications` or via `xcode-select`) and opens its main window, no relaunch.
 - Settings ▸ Xcode: lists **Automatic** (default) first, then each installed Xcode, newest first (e.g. “Xcode-beta 27.3 (27C5045e)”), with a note under the pop-up saying which Xcode is in use and why. Automatic uses the Xcode selected with `xcode-select` when it’s a full Xcode, otherwise the newest installed Xcode, betas included. Picking one pins it; if the pinned Xcode is deleted, Stewed clears the pin and goes back to Automatic (reinstalling it doesn’t pin it again). Changing the setting re-reads runtimes and simulators from that Xcode straight away. The chosen Xcode runs every `simctl` command and decides “Shipped with” in the inspector. Choose Xcode… on the required screen sets the same setting.
 - `opensFrom`: the Xcode Is Required screen and Settings ▸ Xcode.
-- Related: icloud, install.
+- Related: install.
 
 **`release-data` — Release data unavailable.**
 - What release data adds: the beta, RC or final label for every runtime Apple lists (from Apple’s simulator index, including “Beta N” and “RC N” pills), “Release available”, “Newer beta available”, Shipped with, Released, Replaced by. Release data still never supersedes a beta on its own.
 - Freshness: the sidebar’s bottom bar shows “Release data updated {time} ago”. Stewed refreshes when it launches and when you come back to it, at most once an hour; View ▸ Refresh ⌘R forces it.
-- Offline: Stewed keeps the last data it loaded and ships with a recent snapshot. When not connected to the internet (or unable to reach iCloud), it stays in the main window and shows “Can’t reach iCloud. Statuses use release data from {age}.” with **Retry** and **Show Details…** (clears when the network returns; never asks you to sign in). Only when it has neither a cache nor a snapshot does it show “Can’t load release data. Statuses use only the runtimes installed on this Mac.” with **Retry**, “Release data unavailable” in the sidebar, and a note in the inspector. Account issues show the iCloud warning banner instead (→ `icloud`).
+- Offline: Stewed keeps the last data it loaded and ships with a recent snapshot. When not connected to the internet (or unable to reach iCloud), it stays in the main window and shows “Can’t reach iCloud. Statuses use release data from {age}.” with **Retry** and **Show Details…** (clears when the network returns; never asks you to sign in). Only when it has neither a cache nor a snapshot does it show “Can’t load release data. Statuses use only the runtimes installed on this Mac.” with **Retry**, “Release data unavailable” in the sidebar, and a note in the inspector.
 - What still works: deleting, Select Superseded Betas, and the statuses Release installed, Newer beta installed and Latest beta. Nothing shows “Unknown”.
-- If it persists: check your connection and that you’re signed in to iCloud (→ `icloud`).
+- If it persists: check your connection.
 - `opensFrom`: the offline banner, sidebar and inspector.
 
 **`simulators` — Managing simulators.**
@@ -735,13 +726,13 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - Related: deleting-runtimes, keyboard-shortcuts.
 
 **`install` — Installing and updating Stewed.**
-- Requirements: macOS 27 or later, a full Xcode, a signed-in iCloud account.
+- Requirements: macOS 27 or later, a full Xcode.
 - Download: the DMG from the home page; open it and drag Stewed to Applications. It’s signed with Developer ID and notarized by Apple. Text follows the release state: in `beta`, “Homebrew arrives with 1.0”; in `released`, CommandBox `HOMEBREW.install` and `HOMEBREW.upgrade`.
 - Updates: Sparkle checks on its own; Stewed ▸ Check for Updates… checks now.
 - Betas: turn on Stewed ▸ Settings… ▸ Include beta updates (off by default). Leaving the beta: turn it off; Stewed never downgrades, so you stay on your beta until the next stable release, which is newer.
 - Why not the Mac App Store: Stewed runs `xcrun simctl`, which a sandboxed app can’t.
 - Uninstall: quit Stewed and move it to the Trash (or `HOMEBREW.uninstall` if you installed with Homebrew). Your runtimes and simulators aren’t affected.
-- Related: `/releases`, icloud, xcode.
+- Related: `/releases`, xcode.
 
 **`keyboard-shortcuts` — Keyboard shortcuts.** Tables from app SPEC §5, grouped by menu, glyphs in `<kbd>`: Settings… ⌘,; Export List… ⇧⌘E; Close Window ⌘W; Copy ⌘C; Copy Paths / Copy UDIDs ⌥⌘C; Delete… ⌘⌫ (always confirms); Select All ⌘A; Find ⌘F; Hide/Show Sidebar ⌃⌘S; Hide/Show Inspector ⌥⌘I; Refresh ⌘R; Select Superseded Betas ⌥⌘B; Show in Finder / Show Data in Finder ⇧⌘R; Boot ⌘B; Shut Down ⇧⌘B; Window ▸ Stewed ⌘0; Window ▸ Activity ⌥⌘0; Help ▸ Stewed Help ⌘? (opens `stewed.app/help`). Plus selection: click, ⌘-click, ⇧-click; in the delete confirmation Return/Esc/⌘. cancel and Tab then Space deletes. Note that Edit ▸ Copy, Delete and Show in Finder follow the focused table.
 
@@ -819,7 +810,7 @@ No “Draft” banner. The maintainer reviews the wording in the PR.
 
 - Header “Support”, lede “Answers to common questions, and how to reach us.”
 - Contact cards: “Report a bug or request a feature” → GitHub issues (`REPO_PUBLIC` only), “Include your macOS, Xcode and Stewed versions.”; “Email support” → `mailto:` `SUPPORT_EMAIL`. Without `REPO_PUBLIC`, email is the only card.
-- FAQ (`<details>`, each with an `id` for deep links), as designed: Is it safe to delete a beta runtime?; Why does Stewed need iCloud?; A beta says “Release available”. Why isn’t it selected?; Can I use Stewed with just the Command Line Tools?; Why isn’t Stewed on the Mac App Store?; How do I get beta versions?; How do I uninstall Stewed? (the `brew` line only mentions Homebrew “if you installed with Homebrew”). Added 2026-11-24 from the pain-point research (§1.2): Will deleting a runtime break Xcode?; Why is “System Data” so big on my Mac?; Does Delete Unavailable free runtime space?; Does Stewed need sudo, or System Integrity Protection turned off?; A runtime I deleted came back after a restart. Why? Each links to its help article.
+- FAQ (`<details>`, each with an `id` for deep links), as designed: Is it safe to delete a beta runtime?; A beta says “Release available”. Why isn’t it selected?; Can I use Stewed with just the Command Line Tools?; Why isn’t Stewed on the Mac App Store?; How do I get beta versions?; How do I uninstall Stewed? (the `brew` line only mentions Homebrew “if you installed with Homebrew”). Added 2026-11-24 from the pain-point research (§1.2): Will deleting a runtime break Xcode?; Why is “System Data” so big on my Mac?; Does Delete Unavailable free runtime space?; Does Stewed need sudo, or System Integrity Protection turned off?; A runtime I deleted came back after a restart. Why? Each links to its help article.
 - Closing card → `/help`.
 
 ---
