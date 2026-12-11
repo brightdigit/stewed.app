@@ -3,8 +3,8 @@
 // primary button (or beta waitlist email form) and what sits beside it. Used on
 // blue in the home hero (inside the `#download` block) and again in the closing section.
 //
-//   comingSoon  disabled “Not available yet” + the waitlist form beside it
-//   beta        the waitlist form (email field + “Join the Waitlist”), nothing beside it
+//   comingSoon  the waitlist form (email field + “Join the Waitlist”), nothing beside it
+//   beta        the same waitlist form, nothing beside it
 //   released    “Download for Mac” → latestStable.dmg.url + Homebrew CommandBox
 //
 // `beside={false}` drops what sits beside the button (the closing section).
@@ -50,7 +50,7 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
           <small>{primary.sub}</small>
         </span>
       </a>
-    ) : primary.kind === 'betaSignup' ? (
+    ) : (
       <WaitlistForm
         label={primary.label}
         action={primary.action}
@@ -59,29 +59,6 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
         location={location}
         sub={showSub ? primary.sub : undefined}
         measure={id ? 'cta' : undefined}
-      />
-    ) : (
-      <span class="btn" aria-disabled="true" data-measure={id ? 'cta' : undefined}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d={arrow} />
-        </svg>
-        <span>
-          <b>{primary.label}</b>
-          <small>{primary.sub}</small>
-        </span>
-      </span>
-    )
-  }
-
-  {
-    showBeside && beside.kind === 'betaSignup' && (
-      <WaitlistForm
-        label={beside.label}
-        action={beside.action}
-        tags={beside.tags}
-        inputId={inputId}
-        location={location}
-        class="cta-beside-form"
       />
     )
   }
@@ -147,10 +124,6 @@ const arrow = 'M12 3v12m0 0-5-5m5 5 5-5M4 20h16';
     font-size: 13px;
     color: var(--on-bp-2);
     letter-spacing: -0.008em;
-  }
-
-  .cta-row .cta-beside-form {
-    align-self: center;
   }
 
   .cta-row .cta-brew {

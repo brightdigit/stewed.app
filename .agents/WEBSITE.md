@@ -528,8 +528,8 @@ Derived at build time from the validated releases (`deriveReleaseState(releases)
 | Launch banner | none | “Stewed is in beta. Join the waitlist by email”, linking to the `/#download` form (email field + **Join the Waitlist**), a plain form POST to BrightDigit’s Buttondown (`BETA_SIGNUP`) | none |
 | Nav pill | hidden | “Get the Beta” → `/#download` | “Download” → `/#download` |
 | Hero chip | “Coming soon to the Mac” | none | none |
-| Primary button | disabled “Not available yet”, sub “Free · Open source · macOS 27” (“Free · macOS 27” if not `REPO_PUBLIC`) | The waitlist form (email field + **Join the Waitlist**), sub “Version {v} beta {n} · Free pre-release” | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
-| Beside the button | The waitlist form (email field + **Join the Waitlist**) | none | CommandBox `HOMEBREW.install` |
+| Primary button | The waitlist form (email field + **Join the Waitlist**), sub “Free · Open source” (“Free” if not `REPO_PUBLIC`); no disabled button | The waitlist form (email field + **Join the Waitlist**), sub “Version {v} beta {n} · Free pre-release” | **Download for Mac**, sub “Version {v} · Free” → `latestStable.dmg.url` |
+| Beside the button | none | none | CommandBox `HOMEBREW.install` |
 | Requirements line | macOS 27 or later · Xcode · iCloud account | same | same |
 | Secondary line | — | [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) | [Latest beta: {v} beta {n}](/releases#{tag}) (only if `latestBeta`) · [Release notes](/releases) · All releases on GitHub (`REPO_PUBLIC` only) |
 
@@ -1016,7 +1016,7 @@ Run before a PR leaves draft, and fully in the Wave 2 QA issue:
 - [ ] **Nothing fake (R5.4):** no window chrome, console, code snippet or glass; pins don’t cover app UI; the delete sheet is the N = 0 image everywhere.
 - [ ] axe passes in light and dark on every page Lighthouse audits.
 - [ ] With the sample data: beta state everywhere (banner, “Get the Beta”, Download the Beta 1.0.0 beta 2, Include beta updates note, no brew command).
-- [ ] With test fixtures swapped in locally: `released` state (stable button, brew command, “Latest beta” link only when a newer beta exists) and `comingSoon` (chip, disabled button, no Download nav pill, empty `/releases`, empty but valid appcast).
+- [ ] With test fixtures swapped in locally: `released` state (stable button, brew command, “Latest beta” link only when a newer beta exists) and `comingSoon` (chip, waitlist form only, no Download nav pill, empty `/releases`, empty but valid appcast).
 - [ ] `/appcast.xml` is valid XML, newest build first, betas have `sparkle:channel` beta, stable items don’t, enclosure has url/length/type/edSignature, every `releaseNotesLink` page exists.
 - [ ] Every `APP_HELP_URLS` path loads, including `#cant-delete`.
 - [ ] `REPO_PUBLIC = false`: no link to the private repos anywhere in `dist/` (`grep -r 'github.com/brightdigit/Stewed\|github.com/brightdigit/stewed.app' dist` finds nothing). `true`: the gated links appear.
@@ -1055,7 +1055,7 @@ Still open. None of them blocks the build; the site’s design doesn’t depend 
 
 1. ~~`DOWNLOAD_HOSTS` for GitHub Release assets~~ Resolved (#38): `DOWNLOAD_HOSTS` lists GitHub (`github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com`) with GitHub’s privacy statement; the sample host stays until `#26` replaces the sample data.
 2. **Delete-sheet simulator count.** The site now uses an N = 0 re-render with the checkbox hidden (§5.6.10). The app’s own mockup source and SPEC §4.2’s success message still need the fix (issue in brightdigit/Stewed); re-render from the fixed source when it lands. Also wanted from the real-assets issue: a `simulators-dark` screenshot (the Simulators image is light in dark mode).
-3. ~~Coming-soon CTA destination~~ Resolved: the coming-soon state shows the Join the Waitlist form beside the disabled button (§7.3), 2026-12-10.
+3. ~~Coming-soon CTA destination~~ Resolved: the coming-soon state shows the Join the Waitlist form alone, with no disabled button (§7.3), 2026-12-10.
 4. **Trademark note.** Is a “Stewed and the Stewed icon are trademarks of BrightDigit” line wanted in the footer, or only in the terms?
 5. ~~Release-notes source~~ Resolved: What to Test for betas, What’s New for stables (§21.2).
 6. **Feed length.** The appcast lists every release. If it grows large, should it keep only the newest N per channel? (It must always keep the newest of each channel.)

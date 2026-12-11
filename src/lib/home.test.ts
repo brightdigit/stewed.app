@@ -42,21 +42,22 @@ describe('downloadCta (WEBSITE.md §7.3)', () => {
   });
 
   describe('comingSoon', () => {
-    it('shows the chip, a disabled button and the waitlist form, and no secondary line', () => {
+    it('shows the chip and only the waitlist form (no disabled button), and no secondary line', () => {
       const cta = downloadCta(SOON, options(false));
       expect(cta.showComingSoonChip).toBe(true);
-      expect(cta.primary).toEqual({ kind: 'disabled', label: 'Not available yet', sub: 'Free · macOS 27' });
-      expect(cta.beside).toEqual({
+      expect(cta.primary).toEqual({
         kind: 'betaSignup',
         label: 'Join the Waitlist',
+        sub: 'Free',
         action: 'https://buttondown.com/api/emails/embed-subscribe/brightdigit',
         tags: ['stewed', 'stewed-beta-261210'],
       });
+      expect(cta.beside).toEqual({ kind: 'none' });
       expect(cta.secondary).toEqual([]);
     });
 
     it('says “Open source” only when the repo is public', () => {
-      expect(downloadCta(SOON, options(true)).primary.sub).toBe('Free · Open source · macOS 27');
+      expect(downloadCta(SOON, options(true)).primary.sub).toBe('Free · Open source');
     });
   });
 

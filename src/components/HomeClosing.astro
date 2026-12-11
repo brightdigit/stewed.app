@@ -18,7 +18,7 @@ const { cta } = Astro.props;
     <AppIcon size={112} />
     <h2 id="final-title">Clear out old runtimes and simulators.</h2>
     <p>Free for macOS {MIN_MACOS} or later.</p>
-    <DownloadCta cta={cta} location="closing" beside={false} />
+    <DownloadCta cta={cta} location="closing" beside={false} sub={cta.state !== 'comingSoon'} />
   </div>
 </section>
 

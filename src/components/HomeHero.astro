@@ -33,7 +33,7 @@ const pins = [
   { left: '90%', reach: '9.6%' },
 ];
 // One line under the CTA (R10.1): the beta form's sub line, the requirements, then
-// the secondary links. Download and disabled buttons carry their sub inside.
+// the secondary links. The download button carries its sub inside.
 const meta = [
   ...(cta.primary.kind === 'betaSignup' ? [{ label: cta.primary.sub }] : []),
   { label: `macOS ${MIN_MACOS} or later` },

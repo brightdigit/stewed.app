@@ -22,11 +22,9 @@ export interface HomeOptions {
 
 export type CtaPrimary =
   | { kind: 'download'; label: string; sub: string; href: string; channel: 'stable'; version: string }
-  | { kind: 'betaSignup'; label: string; sub: string; action: string; tags: readonly string[] }
-  | { kind: 'disabled'; label: string; sub: string };
+  | { kind: 'betaSignup'; label: string; sub: string; action: string; tags: readonly string[] };
 
 export type CtaBeside =
-  | { kind: 'betaSignup'; label: string; action: string; tags: readonly string[] }
   | { kind: 'none' }
   | { kind: 'homebrew'; command: string };
 
@@ -70,14 +68,14 @@ export function downloadCta(release: ReleaseState, options: HomeOptions): Downlo
       return {
         state: 'comingSoon',
         showComingSoonChip: true,
+        // The waitlist form alone (no disabled button). The requirements line already
+        // names macOS, so the sub is just the price.
         primary: {
-          kind: 'disabled',
-          label: 'Not available yet',
-          sub: options.repoPublic
-            ? `Free · Open source · macOS ${options.minMacos}`
-            : `Free · macOS ${options.minMacos}`,
+          kind: 'betaSignup',
+          ...waitlist,
+          sub: options.repoPublic ? 'Free · Open source' : 'Free',
         },
-        beside: { kind: 'betaSignup', ...waitlist },
+        beside: { kind: 'none' },
         secondary: [],
       };
     case 'beta':
