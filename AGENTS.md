@@ -41,7 +41,7 @@ make check-schema # JSON-LD on every page: types, required fields, per-page type
 make check-csp    # every page's forms, scripts and styles are allowed by its CSP meta tag (run after make build)
 make lighthouse         # Lighthouse CI against dist/ (mobile emulation)
 make lighthouse-desktop # Lighthouse CI against dist/ (desktop emulation)
-make check-deploy # refuses sample release data / download hosts (CI runs it on main only)
+make check-deploy # builds with sample release data hidden, then refuses placeholder data / hosts (CI runs the check on main only)
 ```
 
 Before opening a PR: `make build`, `make check-links`, `make check-schema`, `make check-csp` and `make test` must pass.

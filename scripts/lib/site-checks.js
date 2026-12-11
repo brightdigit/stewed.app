@@ -88,28 +88,49 @@ export const SAMPLE_HOST = 'downloads.example.invalid';
 /**
  * Deploy guard (WEBSITE.md R4.2, §20.3). Returns a list of problems; empty means
  * ready. `releasesJson` is the file's text, or null when it doesn't exist yet.
+ *
+ * Real data: the sample host must be gone from DOWNLOAD_HOSTS and releases.json.
+ * Sample data (`"sample": true`): the deploy build hides it (HIDE_SAMPLE_RELEASES=1)
+ * and the site ships in the comingSoon state, so the built site is checked instead.
+ * `distFiles` is every text file in dist/ as `{ path, text }` (path relative to
+ * dist/, `/`-separated), or null when there is no build. It must contain no sample
+ * host, no release-notes page for a sample tag and no appcast item.
  */
-export function deployProblems({ configSource, releasesJson }) {
+export function deployProblems({ configSource, releasesJson, distFiles = null }) {
   const problems = [];
-  const hosts = constBlock(configSource, 'DOWNLOAD_HOSTS');
-  if (hosts === null) {
-    problems.push('src/config.ts has no DOWNLOAD_HOSTS.');
-  } else if (stripComments(hosts).includes(SAMPLE_HOST)) {
-    problems.push(`DOWNLOAD_HOSTS in src/config.ts still lists the sample host ${SAMPLE_HOST}.`);
-  }
+  let data = null;
   if (releasesJson !== null) {
-    let data;
     try {
       data = JSON.parse(releasesJson);
     } catch (error) {
       problems.push(`src/data/releases.json isn't valid JSON: ${error.message}`);
+      return problems;
     }
-    if (data && data.sample === true) {
-      problems.push('src/data/releases.json is sample data ("sample": true). Replace it with a real release.');
+  }
+  const hosts = constBlock(configSource, 'DOWNLOAD_HOSTS');
+  if (hosts === null) problems.push('src/config.ts has no DOWNLOAD_HOSTS.');
+
+  if (data?.sample === true) {
+    const hint = 'Build with HIDE_SAMPLE_RELEASES=1 so the site ships without the sample data.';
+    if (distFiles === null) {
+      problems.push(`src/data/releases.json is sample data and there is no dist/ to check. ${hint}`);
+      return problems;
     }
-    if (releasesJson.includes(SAMPLE_HOST)) {
-      problems.push(`src/data/releases.json still uses the sample host ${SAMPLE_HOST}.`);
+    const tags = new Set((Array.isArray(data.releases) ? data.releases : []).map((r) => r?.tag).filter(Boolean));
+    for (const { path, text } of distFiles) {
+      if (text.includes(SAMPLE_HOST)) problems.push(`dist/${path} mentions the sample host ${SAMPLE_HOST}. ${hint}`);
+      const page = /^releases\/([^/]+)\/index\.html$/.exec(path);
+      if (page && tags.has(page[1])) problems.push(`dist/${path} is a page for the sample release ${page[1]}. ${hint}`);
+      if (path === 'appcast.xml' && /<item[\s>]/.test(text)) problems.push(`dist/appcast.xml lists sample releases. ${hint}`);
     }
+    return problems;
+  }
+
+  if (hosts !== null && stripComments(hosts).includes(SAMPLE_HOST)) {
+    problems.push(`DOWNLOAD_HOSTS in src/config.ts still lists the sample host ${SAMPLE_HOST}.`);
+  }
+  if (releasesJson !== null && releasesJson.includes(SAMPLE_HOST)) {
+    problems.push(`src/data/releases.json still uses the sample host ${SAMPLE_HOST}.`);
   }
   return problems;
 }

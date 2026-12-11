@@ -86,9 +86,40 @@ describe('deployProblems', () => {
     const config = `// downloads.example.invalid\n${realConfig}`;
     expect(deployProblems({ configSource: config, releasesJson: null })).toEqual([]);
   });
-  it('fails on sample release data', () => {
+  it('fails on sample release data with no build to check', () => {
     const problems = deployProblems({ configSource: realConfig, releasesJson: '{"sample": true, "releases": []}' });
-    expect(problems.join('\n')).toMatch(/sample/);
+    expect(problems.join('\n')).toMatch(/HIDE_SAMPLE_RELEASES/);
+  });
+
+  describe('sample data hidden from the build (pre-launch)', () => {
+    const sampleJson = JSON.stringify({
+      sample: true,
+      releases: [{ tag: 'v1.0.0-beta.2', dmg: { url: 'https://downloads.example.invalid/a.dmg' } }],
+    });
+    const cleanDist = [
+      { path: 'index.html', text: '<p>Coming soon to the Mac</p>' },
+      { path: 'releases/index.html', text: '<p>No releases yet.</p>' },
+      { path: 'appcast.xml', text: '<rss><channel><title>Stewed</title></channel></rss>' },
+    ];
+    const check = (distFiles) => deployProblems({ configSource: sampleConfig, releasesJson: sampleJson, distFiles });
+
+    it('passes a clean build, even with the sample host still in DOWNLOAD_HOSTS', () => {
+      expect(check(cleanDist)).toEqual([]);
+    });
+    it('fails when a built file mentions the sample host', () => {
+      const dist = [...cleanDist, { path: 'privacy/index.html', text: 'downloads.example.invalid' }];
+      expect(check(dist).join('\n')).toMatch(/privacy\/index\.html/);
+    });
+    it('fails on a page for a sample release', () => {
+      const dist = [...cleanDist, { path: 'releases/v1.0.0-beta.2/index.html', text: '<p>notes</p>' }];
+      expect(check(dist).join('\n')).toMatch(/v1\.0\.0-beta\.2/);
+    });
+    it('fails when the appcast has items', () => {
+      const dist = cleanDist.map((f) =>
+        f.path === 'appcast.xml' ? { ...f, text: '<rss><channel><item><title>x</title></item></channel></rss>' } : f,
+      );
+      expect(check(dist).join('\n')).toMatch(/appcast/);
+    });
   });
   it('passes real release data', () => {
     expect(deployProblems({ configSource: realConfig, releasesJson: '{"sample": false, "releases": []}' })).toEqual([]);

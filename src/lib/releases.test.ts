@@ -8,7 +8,9 @@ import {
   getReleaseState,
   getReleases,
   loadReleases,
+  publishedDownloadHosts,
   ReleasesError,
+  sampleHidden,
   releaseNotesPath,
   releaseTitle,
   releaseVersionLabel,
@@ -94,6 +96,35 @@ describe('loadReleases: the committed data', () => {
         $schema: './releases.schema.json',
       }),
     ).toHaveLength(1);
+  });
+});
+
+describe('hiding the sample data for the pre-launch deploy (R4.2)', () => {
+  it('hideSample drops sample data, so the site is in the comingSoon state', () => {
+    const releases = loadReleases(sample, { downloadHosts: HOSTS, hideSample: true });
+    expect(releases).toEqual([]);
+    expect(deriveReleaseState(releases).state).toBe('comingSoon');
+  });
+  it('hideSample leaves real data alone', () => {
+    const real = { ...released, sample: false };
+    expect(loadReleases(real, { downloadHosts: HOSTS, hideSample: true })).toHaveLength(released.releases.length);
+  });
+  it('still validates sample data before hiding it', () => {
+    const broken = { ...sample, releases: [{ ...sample.releases[0], build: -1 }] };
+    expect(() => loadReleases(broken, { downloadHosts: HOSTS, hideSample: true })).toThrow(ReleasesError);
+  });
+  it('sampleHidden needs HIDE_SAMPLE_RELEASES=1 and sample data', () => {
+    expect(sampleHidden({ HIDE_SAMPLE_RELEASES: '1' }, { sample: true })).toBe(true);
+    expect(sampleHidden({}, { sample: true })).toBe(false);
+    expect(sampleHidden({ HIDE_SAMPLE_RELEASES: '1' }, { sample: false })).toBe(false);
+  });
+  it('publishedDownloadHosts drops the sample host only when hidden', () => {
+    const hosts = [
+      { name: 'GitHub', hostnames: ['github.com'] },
+      { name: 'Sample', hostnames: ['downloads.example.invalid'] },
+    ];
+    expect(publishedDownloadHosts(hosts, true).map((h) => h.name)).toEqual(['GitHub']);
+    expect(publishedDownloadHosts(hosts, false).map((h) => h.name)).toEqual(['GitHub', 'Sample']);
   });
 });
 

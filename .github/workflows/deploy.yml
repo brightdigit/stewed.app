@@ -41,8 +41,13 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # On main, the deploy build hides releases.json while it's sample data, so the
+      # site ships in the comingSoon state until the first real release (R4.2, #26).
+      # PR builds keep the sample data (beta state, §6.5).
       - name: Build site
         run: npm run build
+        env:
+          HIDE_SAMPLE_RELEASES: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
 
       - name: Check links and app help URLs
         run: npm run check:links
@@ -54,7 +59,8 @@ jobs:
       - name: Check Content-Security-Policy
         run: npm run check:csp
 
-      # Refuses sample release data and the sample download host (R4.2).
+      # Refuses the sample download host with real data, and checks dist/ has no
+      # trace of the sample data while it's hidden (R4.2).
       - name: Check deploy readiness
         if: github.ref == 'refs/heads/main'
         run: node scripts/check-deploy-ready.js

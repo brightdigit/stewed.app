@@ -2,9 +2,11 @@
 // Inline list of the download host names from DOWNLOAD_HOSTS (“GitHub”, “A and B”),
 // each linked to its privacy policy when it has one. Used in the privacy page's
 // Updates section (R11.4). Never hard-code the host in copy.
+// The sample host is left out when the deploy build hides the sample data.
 import { DOWNLOAD_HOSTS } from '../config';
+import { publishedDownloadHosts } from '../lib/releases';
 
-const hosts = DOWNLOAD_HOSTS;
+const hosts = publishedDownloadHosts(DOWNLOAD_HOSTS);
 ---
 
 {hosts.map((host, i) => <Fragment>{i === 0 ? '' : i === hosts.length - 1 ? ' and ' : ', '}{host.privacyUrl ? <a href={host.privacyUrl}>{host.name}</a> : host.name}</Fragment>)}

@@ -149,6 +149,11 @@ export interface LoadOptions {
   downloadHosts?: DownloadHosts;
   /** Where the data came from, for error messages. */
   source?: string;
+  /**
+   * Drop sample data (`"sample": true`) after validating it, so the site builds in the
+   * comingSoon state. Set for the deploy build on main (HIDE_SAMPLE_RELEASES=1, R4.2).
+   */
+  hideSample?: boolean;
 }
 
 /** Thrown by loadReleases(); `issues` holds one readable line per problem. */
@@ -209,6 +214,7 @@ export function loadReleases(json: unknown, options: LoadOptions = {}): Release[
   }
   const hostProblems = hostnameProblems(result.data.releases, options.downloadHosts ?? DOWNLOAD_HOSTS);
   if (hostProblems.length > 0) throw new ReleasesError(source, hostProblems);
+  if (options.hideSample && result.data.sample === true) return [];
   return [...result.data.releases].sort((a, b) => b.build - a.build);
 }
 
@@ -261,11 +267,41 @@ export function releaseNotesPath(release: Pick<Release, 'tag'>): string {
   return `/releases/${release.tag}/`;
 }
 
+/** The placeholder download host the sample data uses (§6.5). Never deployed. */
+export const SAMPLE_HOST = 'downloads.example.invalid';
+
+/**
+ * Whether this build hides the sample data: HIDE_SAMPLE_RELEASES=1 (set for the
+ * deploy build on main, R4.2) and src/data/releases.json is `"sample": true`.
+ * The deployed site is then in the comingSoon state until the first real release.
+ */
+export function sampleHidden(
+  env: Record<string, string | undefined> = (globalThis as { process?: { env: Record<string, string | undefined> } })
+    .process?.env ?? {},
+  data: { sample?: boolean } = releasesData,
+): boolean {
+  return env.HIDE_SAMPLE_RELEASES === '1' && data.sample === true;
+}
+
+/**
+ * DOWNLOAD_HOSTS as the privacy page names them: without the sample host when the
+ * sample data is hidden, so the deployed site never mentions it.
+ */
+export function publishedDownloadHosts<H extends { readonly hostnames: readonly string[] }>(
+  hosts: readonly H[],
+  hidden: boolean = sampleHidden(),
+): H[] {
+  return hidden ? hosts.filter((host) => !host.hostnames.every((name) => name === SAMPLE_HOST)) : [...hosts];
+}
+
 let cached: Release[] | null = null;
 
-/** Every release in src/data/releases.json, validated, newest build first. Throws on invalid data. */
+/**
+ * Every release in src/data/releases.json, validated, newest build first. Throws on
+ * invalid data. Empty when the sample data is hidden (sampleHidden()).
+ */
 export function getReleases(): Release[] {
-  cached ??= loadReleases(releasesData);
+  cached ??= loadReleases(releasesData, { hideSample: sampleHidden() });
   return cached;
 }
 

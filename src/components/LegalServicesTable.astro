@@ -3,8 +3,9 @@
 // page always names the real download host (R11.4, §5.6.4).
 import { ANALYTICS, DOWNLOAD_HOSTS } from '../config';
 import { privacyServices } from '../lib/legal';
+import { publishedDownloadHosts } from '../lib/releases';
 
-const rows = privacyServices(DOWNLOAD_HOSTS, ANALYTICS.provider);
+const rows = privacyServices(publishedDownloadHosts(DOWNLOAD_HOSTS), ANALYTICS.provider);
 ---
 
 <table class="legal-services">

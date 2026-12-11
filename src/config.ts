@@ -78,8 +78,9 @@ export const ANALYTICS: {
 // (decided 2026-11-26, WEBSITE.md §2). Asset URLs are github.com/…/releases/download/…
 // and redirect to GitHub's asset hosts, so all three are listed. Every download URL in
 // releases.json must use one of these hostnames, so the privacy page always names the
-// real download host. The sample host goes when the sample data does (#26); the deploy
-// job refuses it.
+// real download host. The sample host goes when the sample data does (#26). Until then
+// the deploy build hides both (HIDE_SAMPLE_RELEASES=1), and the deploy job refuses the
+// host with real data.
 export const DOWNLOAD_HOSTS: ReadonlyArray<{
   name: string; // shown on the privacy page, e.g. "GitHub"
   hostnames: string[]; // exact hostnames used in releases.json URLs

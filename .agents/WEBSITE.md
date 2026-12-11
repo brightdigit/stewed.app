@@ -247,7 +247,7 @@ export const APP_HELP_URLS = [
 Requirements:
 
 - **R4.1** The build fails if a release URL’s hostname isn’t in `DOWNLOAD_HOSTS` (§6.3).
-- **R4.2** The deploy job fails if `DOWNLOAD_HOSTS` still contains `downloads.example.invalid` or `releases.json` has `"sample": true` (§20.3). Placeholders never reach `stewed.app`.
+- **R4.2** Placeholders never reach `stewed.app` (§20.3). With real data, the deploy job fails if `DOWNLOAD_HOSTS` or `releases.json` still contains `downloads.example.invalid`. While `releases.json` has `"sample": true` (before the first real release), the deploy build on `main` sets `HIDE_SAMPLE_RELEASES=1`, which drops the sample data (after validating it) and the sample host from the privacy page, so the site ships in the `comingSoon` state. The deploy job then fails if `dist/` mentions the sample host anywhere, has a page for a sample tag, or has an appcast item.
 - **R4.3** `REPO_PUBLIC === false` means no rendered page links to `github.com/brightdigit/Stewed` or `github.com/brightdigit/stewed.app`. (Links to `github.com/brightdigit/SimulatorServices` and other public BrightDigit repos are fine.)
 - There’s no hand-set release state. It’s derived from `releases.json` (§7).
 
@@ -454,7 +454,7 @@ Release notes are Markdown from CI. Render them to HTML at build time with raw H
 
 ### 6.5 Sample data (initial commit)
 
-Until the first real release, the file holds **clearly fake, beta-only** sample data. It drives the beta state, the releases page and the appcast in development and PR builds. The maintainer (or the first real release job) replaces it, and the deploy guard (R4.2) refuses to publish it.
+Until the first real release, the file holds **clearly fake, beta-only** sample data. It drives the beta state, the releases page and the appcast in development and PR builds. The maintainer (or the first real release job) replaces it. The deploy build hides it, so `stewed.app` is in the `comingSoon` state until then, and the deploy guard (R4.2) checks that none of it was published.
 
 ```json
 {
@@ -943,13 +943,13 @@ The Nav pill (“Get the Beta” / “Download”) and the launch banner only sc
 
 - **R20.1** Every PR (any base branch, so stacked PRs get checks) runs: install, `make test`, `make build`, `make check-links`, `make check-schema`, `make check-csp`, and Lighthouse.
 - **R20.2** A push to `main` builds, checks, publishes the staged Releases that `releases.json` lists (§21, R21.3), and deploys to GitHub Pages. Nothing else deploys or publishes a Release.
-- **R20.3** The deploy refuses placeholder data (R4.2).
+- **R20.3** The deploy never publishes placeholder data (R4.2): it hides sample data and refuses the sample host.
 - **R20.4** No Claude/agent workflows.
 - **R20.5** The workflows need no secrets except the optional `LHCI_GITHUB_APP_TOKEN`. Publishing staged Releases uses the workflow’s own `GITHUB_TOKEN` (`contents: write`, in that job only).
 
 ### 20.2 Workflows *(non-normative; copy atleast.app’s)*
 
-- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v7` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build`, `npm run check:links`, `npm run check:schema`, `npm run check:csp`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v5` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v5`, environment `github-pages`.
+- `.github/workflows/deploy.yml`: on `push: [main]`, `pull_request` (all branches), `workflow_dispatch`. Permissions `contents: read, pages: write, id-token: write`; concurrency group `pages`, `cancel-in-progress: false` for pushes; PR runs get a group per branch (`pr-<head_ref>`, cancelling superseded runs), because in one shared group GitHub cancels all but the newest pending run and parallel stacked PRs would lose their checks. Job `build`: checkout, `actions/setup-node@v7` with Node 24 and npm cache, `npm ci`, `npm test`, `npm run build` (with `HIDE_SAMPLE_RELEASES=1` on `main`, R4.2), `npm run check:links`, `npm run check:schema`, `npm run check:csp`; on `main` only, `node scripts/check-deploy-ready.js` (R4.2), then `actions/upload-pages-artifact@v5` with `./dist`. Job `publish-releases` (main only, after `build`, `contents: write`): `node scripts/publish-staged-releases.js`, which publishes every draft Release whose tag `releases.json` lists and fails if an entry has no Release at all. Job `deploy` (main only, after both): `actions/deploy-pages@v5`, environment `github-pages`.
 - `.github/workflows/lighthouse.yml`: on `pull_request` (all branches) only, with a per-branch concurrency group that cancels superseded runs; parallel `mobile` and `desktop` matrix legs build, run `npm run lighthouse` / `npm run lighthouse:desktop`, and upload `.lighthouseci/` as separate artifacts (`lighthouse-results-mobile`, `lighthouse-results-desktop`).
 - No `lfs: true` unless LFS is adopted.
 
@@ -963,7 +963,7 @@ The Nav pill (“Get the Beta” / “Download”) and the launch banner only sc
 - Checks that `dist/appcast.xml` exists and every `/releases/{tag}` it links to exists.
 - `scripts/check-links.allow` for temporary exceptions (one per line). The app help URLs can never be allow-listed.
 
-`scripts/check-deploy-ready.js` fails if `releases.json` has `"sample": true` or `DOWNLOAD_HOSTS` contains `downloads.example.invalid`.
+`scripts/check-deploy-ready.js` runs after the build. With real data it fails if `releases.json` or `DOWNLOAD_HOSTS` contains `downloads.example.invalid`. With sample data it fails unless `dist/` has no trace of it (no sample host, no sample release pages, an empty appcast), i.e. the build was made with `HIDE_SAMPLE_RELEASES=1`.
 
 ### 20.4 GitHub Pages and DNS
 

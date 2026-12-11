@@ -43,8 +43,10 @@ check-schema:
 check-csp:
 	$(NPM) run check:csp
 
-# Refuses placeholder release data and download hosts (runs on main in CI).
+# Builds as main's deploy does (sample release data hidden), then refuses placeholder
+# release data and download hosts (runs on main in CI).
 check-deploy:
+	HIDE_SAMPLE_RELEASES=1 $(NPM) run build
 	$(NPM) run check:deploy
 
 # After `make build` (mobile emulation, Lighthouse default).
