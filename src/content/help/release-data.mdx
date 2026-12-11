@@ -3,8 +3,8 @@ title: "Release data unavailable"
 description: "Why Stewed sometimes shows statuses from your Mac only, and how to retry."
 topic: troubleshooting
 order: 3
-opensFrom: "the offline banner"
-updated: 2026-11-01
+opensFrom: "the offline banner, sidebar and inspector"
+updated: 2026-12-08
 related: [runtime-status, icloud]
 ---
 
@@ -23,11 +23,11 @@ import HelpInShort from '../../components/help/HelpInShort.astro';
 
 Stewed works out most of what it needs from the runtimes on your Mac. Release data, read from BrightDigit’s public CloudKit database, adds:
 
+- The beta, RC or final label for every runtime Apple lists (from Apple’s simulator index), including the “Beta N” and “RC N” pills next to runtime names.
 - The statuses “Release available” and “Newer beta available”.
-- The “Beta N” and “RC” pills next to runtime names.
 - The inspector’s **Shipped with**, **Released** and **Replaced by**.
 
-[How runtime statuses work](/help/runtime-status)
+Release data never supersedes a beta on its own — a newer runtime still has to be installed on your Mac. [How runtime statuses work](/help/runtime-status)
 
 ## How fresh it is
 
@@ -37,13 +37,21 @@ Stewed refreshes release data when it launches and when you come back to it, at 
 
 ## When Stewed can’t load it
 
-Stewed keeps the last release data it loaded, and every copy of Stewed ships with a recent copy. So when it’s offline, it usually just shows the data’s age.
+Stewed keeps the last release data it loaded, and every copy of Stewed ships with a recent snapshot.
 
-Only when it has neither does Stewed show a banner:
+When your Mac isn’t connected to the internet (or can’t reach iCloud), Stewed stays in its main window and shows a banner using the data already on your Mac:
+
+> Can’t reach iCloud. Statuses use release data from 2 hours ago.
+
+The banner has a **Retry** button and clears on its own when your connection returns. Being offline never asks you to sign in to iCloud.
+
+Only when Stewed has neither a cache nor a snapshot does it show:
 
 > Can’t load release data. Statuses use only the runtimes installed on this Mac.
 
-The banner has a **Retry** button, the sidebar shows “Release data unavailable”, and the inspector notes that release data is unavailable.
+In that case the banner has a **Retry** button, the sidebar shows “Release data unavailable”, and the inspector notes that release data is unavailable.
+
+If the problem is your iCloud account rather than your connection, Stewed shows the iCloud warning banner instead. [Why Stewed needs iCloud](/help/icloud)
 
 ## What still works
 

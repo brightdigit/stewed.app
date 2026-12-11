@@ -4,7 +4,7 @@ description: "Stewed needs a full copy of Xcode. Choose which one it uses in Set
 topic: getting-started
 order: 3
 opensFrom: "the Xcode Is Required screen and Settings ▸ Xcode"
-updated: 2026-11-01
+updated: 2026-12-08
 related: [icloud, install]
 ---
 
@@ -39,9 +39,9 @@ Stewed notices when Xcode appears, in the Applications folder or through `xcode-
 
 ## Choosing which Xcode Stewed uses
 
-Choose <span class="menu-path">Stewed ▸ Settings…</span> <Kbd keys="⌘," /> and pick from the **Xcode** pop-up menu:
+Choose <span class="menu-path">Stewed ▸ Settings…</span> <Kbd keys="⌘," /> and pick from the **Xcode** pop-up menu. It lists **Automatic** first, followed by each installed copy of Xcode, newest first (for example, “Xcode-beta 27.3 (27C5045e)”). A note under the pop-up tells you which Xcode is in use and why.
 
 - **Automatic**, the default, uses the Xcode selected with `xcode-select` when that’s a full Xcode. Otherwise it uses the newest Xcode installed, betas included.
-- **A specific Xcode** pins that one. If you later delete it, Stewed goes back to Automatic.
+- **A specific Xcode** pins that one. If you later delete it, Stewed clears the pin and goes back to Automatic — reinstalling that Xcode doesn’t pin it again.
 
-The Xcode you choose runs every `simctl` command, and it decides what the inspector shows under **Shipped with**. **Choose Xcode…** on the Xcode Is Required screen changes the same setting.
+Changing the setting re-reads your runtimes and simulators from that Xcode straight away. The Xcode you choose runs every `simctl` command, and it decides what the inspector shows under **Shipped with**. **Choose Xcode…** on the Xcode Is Required screen changes the same setting.

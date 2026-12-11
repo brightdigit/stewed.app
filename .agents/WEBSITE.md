@@ -609,15 +609,15 @@ The app links to these paths. They are an API: **they must exist, keep their anc
 
 | Path | Opened from in the app | Title |
 |---|---|---|
-| `/help` | Help ▸ Stewed Help | Stewed Help |
+| `/help` | Help ▸ Stewed Help (⌘?) | Stewed Help |
 | `/help/deleting-runtimes` | Delete confirmation, Help (?) button (app SPEC §4.2) | Deleting runtimes safely |
 | `/help/simctl` | “Can’t Read from simctl” screen (a failed first read), Help (?) button (§4.4, #149) | Can’t Read from simctl |
 | `/help/simctl-errors` | `simctl` failure alert, Help (?) button (§4.4) | When a delete fails |
-| `/help/icloud` | Sign In to iCloud screen (§4.4) | Why Stewed needs iCloud |
+| `/help/icloud` | Sign In to iCloud screen and the iCloud warning banner (§4.4) | Why Stewed needs iCloud |
 | `/help/xcode` | Xcode Is Required screen (§4.4) and Settings ▸ Xcode | Xcode and the Command Line Tools |
-| `/help/release-data` | Offline banner and “Release data unavailable” in the sidebar/inspector (§4.4) | Release data unavailable |
-| `/help/runtime-status` | Inspector status, info bar. `#cant-delete` covers Bundled with Xcode and Legacy | How runtime statuses work |
-| `/help/simulators` | Simulators screen | Managing simulators |
+| `/help/release-data` | Offline banner, and “Release data unavailable” in the sidebar bottom bar and inspector (§4.4) | Release data unavailable |
+| `/help/runtime-status` | Inspector ▸ Release ▸ Status, and the superseded-betas info bar. `#cant-delete` covers Bundled with Xcode and Legacy | How runtime statuses work |
+| `/help/simulators` | Simulators screen: info bar, inspector, and Delete / Erase / Delete Unavailable confirmations (§4.3) | Managing simulators |
 | `/help/install` | Not linked from the app yet; Support and Releases link to it | Installing and updating Stewed |
 | `/help/keyboard-shortcuts` | Reference | Keyboard shortcuts |
 | `/help/copy-and-export` | Reference (⌘C, Export List…, drag out) | Copying and exporting lists |
@@ -670,19 +670,20 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - What gets deleted: a runtime is the disk image that lets Xcode run one version of iOS, watchOS, tvOS or visionOS in Simulator; several GB each; Stewed deletes it with `xcrun simctl runtime delete`. Doesn’t touch Xcode, projects or other runtimes. Bundled with Xcode and Legacy runtimes are listed but Delete is off (→ `runtime-status#cant-delete`).
 - Choosing: Runtime ▸ Select Superseded Betas ⌥⌘B or the info bar’s Select selects exactly “Release installed” and “Newer beta installed”. Or click / ⌘-click / ⇧-click. Then Edit ▸ Delete Runtimes… ⌘⌫, the toolbar trash button, or the context menu. “Release available” and “Newer beta available” are never auto-selected.
 - The confirmation: always shown, no setting or shortcut skips it; lists name, build, size and the total; “Also delete the N simulators that use them” (on by default); booted-simulator warning (shut down first); Cancel is default, Return and Esc cancel, click Delete or Tab to it and press Space. Callout: “Why doesn’t Return delete?”
-- Simulators that go with it: deletes only simulators that **no remaining installed runtime** can run. A beta and the final of the same version share simulators, so deleting a beta whose final is installed usually deletes none, and N is often 0 (the checkbox is hidden then). Turning it off keeps every simulator; ones that can’t boot move to Unavailable, where Delete Unavailable… removes them.
-- After you delete: rows disappear; the status bar reports e.g. “Deleted 2 runtimes — 12.7 GB freed.” with Done; decimal GB like Finder. On failure → `simctl-errors`.
+- Simulators that go with it: deletes only simulators that **no remaining installed runtime** can run. A beta and the final of the same version share a runtime identifier and share simulators, so deleting a beta whose final is installed leaves its simulators alone (N = 0, checkbox hidden). The checkbox (“Also delete the simulator that uses them” / “Also delete the N simulators that use them”) appears only when deleting the last installed runtime with that identifier. Turning it off keeps every simulator; ones that can’t boot move to Unavailable, where Delete Unavailable… removes them.
+- After you delete: rows disappear; the status bar reports e.g. “Deleted 2 runtimes — 12.7 GB freed.” (plus simulator count when simulators were deleted) with Done; decimal GB like Finder. On failure → `simctl-errors`.
 - Getting a runtime back: Xcode ▸ Settings… ⌘, ▸ Components ▸ Get; or CommandBox `xcodebuild -downloadPlatform iOS`. Stewed notices new runtimes on its own.
 - Related: runtime-status, simctl-errors, simulators, keyboard-shortcuts.
 
 **`runtime-status` — How runtime statuses work.**
-- One status per runtime, from the first rule that matches. Table with StatusDot + label + meaning, in the app’s order: Deleting… (spinner); Bundled with Xcode / Legacy (grey); Installed (grey, a final); Release installed (orange); Newer beta installed (orange); Release available (orange); Newer beta available (accent); Latest beta (accent). Note: accent dots use your system accent colour; the site shows them in blue.
-- The rules in plain words: same platform and same version (`X.Y`) only; something newer must be **installed on this Mac** to supersede a beta; release data alone never does; a later version never does (27.2 doesn’t supersede a 27.1 beta); versions compare numerically (27.9 < 27.10).
+- One status per runtime, from the first rule that matches. Table with StatusDot + label + meaning, in the app’s order: Deleting… (spinner); Bundled with Xcode / Legacy (grey); Installed (grey, a final — never superseded); Release installed (orange); Newer beta installed (orange); Release available (orange); Newer beta available (accent); Latest beta (accent). Note: accent dots use your system accent colour; the site shows them in blue.
+- The rules in plain words: same platform and same version (`X.Y`) only; something newer must be **installed on this Mac** to supersede a beta or RC; release data alone never does; a later version never does (27.2 doesn’t supersede a 27.1 beta); finals are never superseded even if Apple ships a newer build of the same version; versions compare numerically (27.9 < 27.10).
 - “Release available” vs “Release installed”, with the tip to download the final in Xcode first. If both a newer beta and the final exist in release data, “Release available” wins.
-- Pills: “Beta N” and “RC” come from release data; a pill is hidden when Stewed can’t be sure which beta it is. Some RCs become the final: when Apple ships an RC’s build unchanged, the runtime turns **Installed**, with nothing new downloaded.
+- Pills and labels: beta, RC and final come from Apple’s own runtime labels in Apple’s simulator index, not from matching SDK builds. Pills show “Beta N” or “RC N” from Apple’s label (every runtime Apple lists has a label). Release candidates are superseded the same way betas are (by a later installed RC or the final), showing **Release installed** or **Newer beta installed**, not **Installed**. Some RCs become the final: when Apple ships an RC’s build unchanged, release data marks that build final and the runtime turns **Installed**, with nothing new downloaded.
+- Inspector Release fields: **Shipped with** names the Xcode (“Xcode 27.0 (27A266a)”; a prerelease Xcode shows its own beta/RC label, e.g. “Xcode 27.0 Beta 1 (27A5194q)”, “Xcode 27.2 RC 1 (27B48)”); **Released** shows the date; **Replaced by** names the final release that replaced it with its date (“iOS 27.0 (24A430), Sep 9, 2026”; a beta replaced only by a newer beta shows “—”). All three show “—” when unknown.
 - Offline: Release installed, Newer beta installed and Latest beta still work from your Mac alone. There’s no “Unknown” status (→ `release-data`).
-- Inspector fields Shipped with (Xcode), Released and Replaced by show “—” when unknown.
 - `## Runtimes you can’t delete` with `id="cant-delete"`: runtimes bundled with Xcode and legacy runtimes that aren’t disk images are listed but can’t be deleted; Delete is disabled, Select Superseded Betas skips them, and the inspector says why. Stewed doesn’t delete legacy runtimes (that would need administrator access). A final bundled with Xcode still counts as installed for superseding a downloaded beta.
+- `opensFrom`: Inspector ▸ Release ▸ Status and the superseded-betas info bar.
 - Related: deleting-runtimes, release-data.
 
 **`simctl` — Can’t Read from simctl.**
@@ -702,31 +703,35 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - Related: deleting-runtimes, simulators, `/support`.
 
 **`icloud` — Why Stewed needs iCloud.**
-- Stewed reads release data (which Xcode shipped a runtime, when a final came out, what replaced it) from a public CloudKit database run by BrightDigit. Only signed-in iCloud users can read it, which keeps out anonymous abuse and means no key ships in the app.
-- The whole app needs a signed-in account, including deleting runtimes. Until you sign in, Stewed shows “Sign In to iCloud” and nothing else. (If Xcode is missing, “Xcode Is Required” comes first.)
+- Stewed reads release data (Apple’s beta/RC/final runtime labels, which Xcode shipped a runtime, when a final came out, what replaced it) from a public CloudKit database run by BrightDigit. Only signed-in iCloud users can read it, which keeps out anonymous abuse and means no key ships in the app.
+- What you see when you’re not signed in (or iCloud is restricted or needs attention): with cached or bundled release data on the Mac, the main window stays usable with an iCloud warning banner above the Runtimes list (“You’re not signed in to iCloud…”, “iCloud is restricted on this Mac…”, or “iCloud isn’t available right now…”, with **Sign In to iCloud…** or **Open System Settings**). Only when Stewed has no release data at all does it show the full-window screen (**Sign In to iCloud**, or **iCloud Isn’t Available** when the account needs attention) with an alert (**You’re Not Signed In to iCloud**, **iCloud Is Restricted**, or **iCloud Isn’t Available**). The screen says “Stewed uses your iCloud account to load Apple’s release data.” plus a sentence for the status. At launch, if checking takes more than a second, it shows “Checking your iCloud account…”. Being offline isn’t treated as signed out: it opens the main window with the offline banner instead (→ `release-data`). (If Xcode is missing, “Xcode Is Required” comes first.)
 - What Stewed does with it: checks that you’re signed in, then reads public records. It never writes to your iCloud and doesn’t ask for your name, email or contacts.
-- Fixing it: click **Open System Settings** and sign in to your Apple Account. The message differs if there’s no account, iCloud is restricted (for example by Screen Time or a management profile), or iCloud is temporarily unavailable. Stewed notices the change on its own; no relaunch.
-- Related: release-data, `/privacy`.
+- Fixing it: click **Sign In to iCloud…** or **Open System Settings** and sign in to or verify your Apple Account. Mention Apple’s System Status page for “iCloud Account & Sign In” issues when iCloud isn’t available right now. Stewed re-checks on account change, app activation or network return (no relaunch, no polling) and refreshes release data once iCloud is usable.
+- `opensFrom`: the Sign In to iCloud screen and the iCloud warning banner.
+- Related: release-data, xcode, `/privacy`.
 
 **`xcode` — Xcode and the Command Line Tools.**
 - Stewed needs a full copy of Xcode. The Command Line Tools on their own don’t include simulators.
 - “Xcode Is Required” screen: **Get Xcode** (default) and **Choose Xcode…**. Stewed notices when Xcode appears (in `/Applications` or via `xcode-select`) and opens its main window, no relaunch.
-- Settings ▸ Xcode: **Automatic** (default) uses the Xcode selected with `xcode-select` when it’s a full Xcode, otherwise the newest installed Xcode, betas included. Or pick one to pin it. If a pinned Xcode is deleted, Stewed goes back to Automatic. The chosen Xcode runs every `simctl` command and decides “Shipped with” in the inspector. Choose Xcode… on the required screen sets the same setting.
+- Settings ▸ Xcode: lists **Automatic** (default) first, then each installed Xcode, newest first (e.g. “Xcode-beta 27.3 (27C5045e)”), with a note under the pop-up saying which Xcode is in use and why. Automatic uses the Xcode selected with `xcode-select` when it’s a full Xcode, otherwise the newest installed Xcode, betas included. Picking one pins it; if the pinned Xcode is deleted, Stewed clears the pin and goes back to Automatic (reinstalling it doesn’t pin it again). Changing the setting re-reads runtimes and simulators from that Xcode straight away. The chosen Xcode runs every `simctl` command and decides “Shipped with” in the inspector. Choose Xcode… on the required screen sets the same setting.
+- `opensFrom`: the Xcode Is Required screen and Settings ▸ Xcode.
 - Related: icloud, install.
 
 **`release-data` — Release data unavailable.**
-- What release data adds: “Release available”, “Newer beta available”, Beta N/RC pills, Shipped with, Released, Replaced by.
+- What release data adds: the beta, RC or final label for every runtime Apple lists (from Apple’s simulator index, including “Beta N” and “RC N” pills), “Release available”, “Newer beta available”, Shipped with, Released, Replaced by. Release data still never supersedes a beta on its own.
 - Freshness: the sidebar’s bottom bar shows “Release data updated {time} ago”. Stewed refreshes when it launches and when you come back to it, at most once an hour; View ▸ Refresh ⌘R forces it.
-- Offline: Stewed keeps the last data it loaded and ships with a recent copy, so usually it just shows the data’s age. Only when it has neither does it show “Can’t load release data. Statuses use only the runtimes installed on this Mac.” with **Retry**, and the sidebar shows “Release data unavailable”.
+- Offline: Stewed keeps the last data it loaded and ships with a recent snapshot. When not connected to the internet (or unable to reach iCloud), it stays in the main window and shows “Can’t reach iCloud. Statuses use release data from {age}.” with **Retry** (clears when the network returns; never asks you to sign in). Only when it has neither a cache nor a snapshot does it show “Can’t load release data. Statuses use only the runtimes installed on this Mac.” with **Retry**, “Release data unavailable” in the sidebar, and a note in the inspector. Account issues show the iCloud warning banner instead (→ `icloud`).
 - What still works: deleting, Select Superseded Betas, and the statuses Release installed, Newer beta installed and Latest beta. Nothing shows “Unknown”.
 - If it persists: check your connection and that you’re signed in to iCloud (→ `icloud`).
+- `opensFrom`: the offline banner, sidebar and inspector.
 
 **`simulators` — Managing simulators.**
 - Simulators screen (sidebar ▸ All Simulators or Unavailable): grouped by runtime, with state (Booted has a green dot) and data size; “Unavailable — runtime not installed” last.
-- Commands (act on the selection): Boot ⌘B, Shut Down ⇧⌘B, Show Data in Finder ⇧⌘R, Copy UDIDs ⌥⌘C, Copy Data Paths, Erase Contents… (confirms), Delete N Simulators… ⌘⌫ (confirms, Cancel default).
-- Unavailable: the info bar counts simulators whose runtime isn’t installed; **Delete Unavailable…** confirms, then removes exactly those.
+- Commands (act on the selection): Boot ⌘B, Shut Down ⇧⌘B, Show Data in Finder ⇧⌘R, Copy UDIDs ⌥⌘C, Copy Data Paths, Erase Contents…, Delete N Simulators… ⌘⌫. Erase Contents…, Delete N Simulators… and Delete Unavailable… open confirmation sheets with a Help (?) button; Cancel is default (Return/Esc cancel) and the destructive button has no key equivalent.
+- Unavailable: the info bar counts simulators whose runtime isn’t installed and offers **Delete Unavailable…** with a Help (?) button; it confirms, then removes exactly those.
 - Inspector: a summary and **Show Runtime**.
 - Deleting a simulator deletes its apps and data. It can’t be undone.
+- `opensFrom`: the Simulators info bar, inspector and confirmation sheets.
 - Related: deleting-runtimes, keyboard-shortcuts.
 
 **`install` — Installing and updating Stewed.**
@@ -738,7 +743,7 @@ Each outline is the required content. Wording may be tightened; facts may not ch
 - Uninstall: quit Stewed and move it to the Trash (or `HOMEBREW.uninstall` if you installed with Homebrew). Your runtimes and simulators aren’t affected.
 - Related: `/releases`, icloud, xcode.
 
-**`keyboard-shortcuts` — Keyboard shortcuts.** Tables from app SPEC §5, grouped by menu, glyphs in `<kbd>`: Settings… ⌘,; Export List… ⇧⌘E; Close Window ⌘W; Copy ⌘C; Copy Paths / Copy UDIDs ⌥⌘C; Delete… ⌘⌫ (always confirms); Select All ⌘A; Find ⌘F; Hide/Show Sidebar ⌃⌘S; Hide/Show Inspector ⌥⌘I; Refresh ⌘R; Select Superseded Betas ⌥⌘B; Show in Finder / Show Data in Finder ⇧⌘R; Boot ⌘B; Shut Down ⇧⌘B; Window ▸ Stewed ⌘0. Plus selection: click, ⌘-click, ⇧-click; in the delete confirmation Return/Esc/⌘. cancel and Tab then Space deletes. Note that Edit ▸ Copy, Delete and Show in Finder follow the focused table.
+**`keyboard-shortcuts` — Keyboard shortcuts.** Tables from app SPEC §5, grouped by menu, glyphs in `<kbd>`: Settings… ⌘,; Export List… ⇧⌘E; Close Window ⌘W; Copy ⌘C; Copy Paths / Copy UDIDs ⌥⌘C; Delete… ⌘⌫ (always confirms); Select All ⌘A; Find ⌘F; Hide/Show Sidebar ⌃⌘S; Hide/Show Inspector ⌥⌘I; Refresh ⌘R; Select Superseded Betas ⌥⌘B; Show in Finder / Show Data in Finder ⇧⌘R; Boot ⌘B; Shut Down ⇧⌘B; Window ▸ Stewed ⌘0; Help ▸ Stewed Help ⌘? (opens `stewed.app/help`). Plus selection: click, ⌘-click, ⇧-click; in the delete confirmation Return/Esc/⌘. cancel and Tab then Space deletes. Note that Edit ▸ Copy, Delete and Show in Finder follow the focused table.
 
 **`copy-and-export` — Copying and exporting lists.**
 - ⌘C copies one line per selected row: runtimes as `iOS 27.0 Beta 5 (24A5318c) <path>`, simulators as `iPhone 17 Pro (iOS 27.0) Booted <UDID>` (examples).

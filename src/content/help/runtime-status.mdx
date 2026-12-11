@@ -3,8 +3,8 @@ title: "How runtime statuses work"
 description: "What “Release installed”, “Newer beta installed”, “Release available” and the others mean."
 topic: runtimes
 order: 1
-opensFrom: "the inspector and the info bar"
-updated: 2026-11-24
+opensFrom: "Inspector ▸ Release ▸ Status and the superseded-betas info bar"
+updated: 2026-12-08
 related: [deleting-runtimes, release-data]
 ---
 
@@ -29,12 +29,12 @@ Every runtime has one status. Stewed checks these rules from top to bottom, and 
 | --- | --- |
 | <StatusDot color="spinner">Deleting…</StatusDot> | The runtime is being deleted. |
 | <StatusDot color="grey">Bundled with Xcode</StatusDot> <br /> <StatusDot color="grey">Legacy</StatusDot> | Stewed can’t delete it, even if it’s a beta. [Runtimes you can’t delete](#cant-delete) |
-| <StatusDot color="grey">Installed</StatusDot> | A final release. |
-| <StatusDot color="orange">Release installed</StatusDot> | A beta whose final release is installed on this Mac. Safe to delete. |
-| <StatusDot color="orange">Newer beta installed</StatusDot> | A beta with a newer beta of the same version installed on this Mac. Safe to delete. |
-| <StatusDot color="orange">Release available</StatusDot> | The newest beta you have of its version. The final release is out, but it isn’t installed on this Mac. |
-| <StatusDot color="accent">Newer beta available</StatusDot> | The newest beta you have of its version. A newer beta is out, but it isn’t installed on this Mac. |
-| <StatusDot color="accent">Latest beta</StatusDot> | Anything else: the newest beta of its version, as far as Stewed knows. This includes a beta with no release data yet. |
+| <StatusDot color="grey">Installed</StatusDot> | A final release. A final is never superseded, even if Apple ships a newer build of the same version. |
+| <StatusDot color="orange">Release installed</StatusDot> | A beta or RC whose final release is installed on this Mac. Safe to delete. |
+| <StatusDot color="orange">Newer beta installed</StatusDot> | A beta or RC with a newer beta or RC of the same version installed on this Mac. Safe to delete. |
+| <StatusDot color="orange">Release available</StatusDot> | The newest beta or RC you have of its version. The final release is out, but it isn’t installed on this Mac. |
+| <StatusDot color="accent">Newer beta available</StatusDot> | The newest beta or RC you have of its version. A newer beta or RC is out, but it isn’t installed on this Mac. |
+| <StatusDot color="accent">Latest beta</StatusDot> | Anything else: the newest beta or RC of its version, as far as Stewed knows. This includes a beta with no release data yet. |
 
 In the app, the blue dots use your Mac’s accent colour. They’re shown in blue here.
 
@@ -46,6 +46,7 @@ Only the two orange “installed” statuses are selected by <span class="menu-p
 - **Installed on this Mac.** A beta is superseded only when a newer beta or the final of the same version is installed on this Mac. It doesn’t matter whether that newer runtime can be deleted itself, so a final bundled with Xcode still counts.
 - **Release data alone never supersedes a beta.** Knowing that a final exists isn’t enough, because you might still need the beta until the final is on your Mac.
 - **A later version never supersedes an earlier one.** A 27.2 beta doesn’t replace a 27.1 beta. They’re different runtimes, and projects can need either.
+- **Finals are never superseded.** A final release always stays **Installed**, even if Apple ships or you install a newer build of the same version. Only betas and release candidates can be superseded.
 - **Versions compare as numbers**, part by part, so 27.9 comes before 27.10.
 
 ## Release available or Release installed?
@@ -60,15 +61,27 @@ If release data has both a newer beta and the final of a version, “Release ava
 
 ## Beta and RC pills
 
-A runtime’s name can carry a pill such as “Beta 5” or “RC”. Both come from release data. When Stewed can’t be sure which beta a runtime is, it hides the pill rather than guess.
+Whether a runtime is a beta, a release candidate or a final comes from Apple’s own runtime labels in Apple’s simulator index, not from matching SDK builds.
 
-Release candidates count as betas. Some become the final: when Apple ships an RC’s build unchanged as the final release, Stewed shows that runtime as **Installed**. Nothing new is downloaded.
+A runtime’s name shows a pill such as “Beta 5” or “RC 1” from Apple’s label. Every runtime Apple lists has a label, so Stewed doesn’t have to guess.
+
+Release candidates are prereleases, so they’re superseded the same way betas are — by a later installed RC or the final of the same platform and version. A superseded RC shows **Release installed** or **Newer beta installed**, not **Installed**.
+
+Some RCs become the final: when Apple ships an RC’s build unchanged as the final release, release data marks that build final and Stewed shows the runtime as **Installed**, with nothing new downloaded.
+
+## Release details in the inspector
+
+When release data matches a runtime, the inspector’s **Release** section fills in three details:
+
+- **Shipped with** names the Xcode that included the runtime, such as “Xcode 27.0 (27A266a)”. A prerelease Xcode shows its own beta or RC label, such as “Xcode 27.0 Beta 1 (27A5194q)” or “Xcode 27.2 RC 1 (27B48)”.
+- **Released** shows the date it was released.
+- **Replaced by** names the final release that replaced it, with its release date — for example, “iOS 27.0 (24A430), Sep 9, 2026”. A beta replaced only by a newer beta shows “—”.
+
+All three fields show “—” when Stewed doesn’t have a match or release data isn’t loaded.
 
 ## Without release data
 
 Release installed, Newer beta installed and Latest beta need only the runtimes on your Mac, so they work offline. Without release data, a beta that nothing on your Mac supersedes shows Latest beta. There’s no “Unknown” status. [Release data unavailable](/help/release-data)
-
-The inspector’s **Shipped with** (the Xcode that included the runtime), **Released** and **Replaced by** come from release data. Each shows “—” when Stewed doesn’t know.
 
 <h2 id="cant-delete">Runtimes you can’t delete</h2>
 
@@ -80,10 +93,10 @@ Runtimes bundled with Xcode, and legacy runtimes that aren’t disk images, are 
 
 Stewed doesn’t delete legacy runtimes, because that would need administrator access.
 
+A final release that’s bundled with Xcode still counts as installed. A downloaded beta of the same version shows “Release installed”, and you can delete that beta.
+
 ## Runtimes Stewed can’t see
 
 Stewed lists the runtimes that `simctl` reports. Sometimes a runtime stays on disk after macOS and Xcode lose track of it, in `/System/Library/AssetsV2` or `/Library/Developer/CoreSimulator/Volumes`. `simctl` doesn’t list it, so Stewed can’t show it or delete it.
 
 macOS protects those folders, so deleting them by hand fails with “Operation not permitted”. Stewed never asks for an administrator password, or for System Integrity Protection to be turned off.
-
-A final release that’s bundled with Xcode still counts as installed. A downloaded beta of the same version shows “Release installed”, and you can delete that beta.
