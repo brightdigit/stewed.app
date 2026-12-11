@@ -1,10 +1,10 @@
 ---
 // Help articles (WEBSITE.md §5.5, §9, design 05-help-article). All paper: a title
 // block (breadcrumb Stewed / Help / Topic, h1, lede, OpensFromBadge, Updated) on the
-// faint grid, then three columns: a source-list sidebar (232 px, the current page
-// as a tinted capsule), the article (fluid, max 768 px) and an “On this page” TOC
-// (200 px) built from the article's h2s. Under 1024 px it's one column, with the
-// sidebar and the TOC each as a <details>. No window chrome (R5.4).
+// faint grid, then two columns: a source-list sidebar (232 px, the current page
+// as a tinted capsule) and the article (fluid, max 768 px). Under 1024 px it's one
+// column, with the sidebar and an “On this page” TOC each as a <details>. No window
+// chrome (R5.4).
 //
 //   const { Content, headings } = await render(entry);
 //   <HelpLayout entry={entry} headings={headings}><Content /></HelpLayout>
@@ -66,7 +66,6 @@ const updatedIso = data.updated.toISOString().slice(0, 10);
               <span>Updated <time datetime={updatedIso}>{formatLongDate(data.updated)}</time></span>
             </p>
           </header>
-          <div></div>
         </div>
       </div>
     </div>
@@ -133,57 +132,10 @@ const updatedIso = data.updated.toISOString().slice(0, 10);
           </div>
           <slot name="after" />
         </article>
-        {
-          toc.length > 0 ? (
-            <nav class="help-toc" aria-label="On this page">
-              <p>On this page</p>
-              <ul>
-                {toc.map((heading, index) => (
-                  <li>
-                    <a href={`#${heading.slug}`} class:list={[index === 0 && 'on']}>
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : (
-            <div />
-          )
-        }
       </div>
     </div>
   </div>
 </BaseLayout>
-
-<script>
-  // Marks the section being read in the “On this page” rail. Without JS the first
-  // item stays marked, which is still correct at the top of the page.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.help-toc a')];
-  const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
-  if (links.length > 0 && targets.every((target) => target !== null)) {
-    let queued = false;
-    const mark = () => {
-      queued = false;
-      let current = 0;
-      targets.forEach((target, index) => {
-        if (target!.getBoundingClientRect().top < 120) current = index;
-      });
-      links.forEach((link, index) => link.classList.toggle('on', index === current));
-    };
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!queued) {
-          queued = true;
-          requestAnimationFrame(mark);
-        }
-      },
-      { passive: true },
-    );
-    mark();
-  }
-</script>
 
 <style is:global>
   .help-titlegrid {
@@ -193,7 +145,7 @@ const updatedIso = data.updated.toISOString().slice(0, 10);
 
   .help-layout {
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr) 200px;
+    grid-template-columns: 232px minmax(0, 1fr);
     gap: 56px;
     padding: 40px 0 104px;
   }
@@ -286,46 +238,6 @@ const updatedIso = data.updated.toISOString().slice(0, 10);
     display: none;
   }
 
-  .help-toc {
-    position: sticky;
-    top: 76px;
-    align-self: start;
-    font-size: 13.5px;
-  }
-
-  .help-toc p {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .help-toc ul {
-    list-style: none;
-    border-left: 1px solid var(--border-soft);
-  }
-
-  .help-toc a {
-    display: block;
-    padding: 4px 0 4px 12px;
-    margin-left: -1px;
-    border-left: 2px solid transparent;
-    color: var(--text-2);
-    text-decoration: none;
-  }
-
-  .help-toc a:hover {
-    color: var(--text);
-  }
-
-  .help-toc a.on {
-    border-left-color: var(--accent);
-    color: var(--text);
-    font-weight: 600;
-  }
-
   .mobile-toc {
     display: none;
   }
@@ -382,10 +294,6 @@ const updatedIso = data.updated.toISOString().slice(0, 10);
 
     .help-side .mob .list {
       padding: 0 8px 12px;
-    }
-
-    .help-toc {
-      display: none;
     }
 
     .mobile-toc {
