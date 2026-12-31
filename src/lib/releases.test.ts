@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DOWNLOAD_HOSTS } from '../config';
+import committed from '../data/releases.json';
 import sample from './__fixtures__/releases-sample.json';
 import comingSoon from './__fixtures__/releases-coming-soon.json';
 import released from './__fixtures__/releases-released.json';
@@ -77,10 +79,15 @@ describe('loadReleases: the committed data', () => {
   });
 
   it('getReleases() reads src/data/releases.json with DOWNLOAD_HOSTS from src/config.ts', () => {
+    const expected = loadReleases(committed, {
+      downloadHosts: DOWNLOAD_HOSTS,
+      hideSample: sampleHidden(),
+    });
     const releases = getReleases();
     const builds = releases.map((r) => r.build);
+    expect(releases).toEqual(expected);
     expect(builds).toEqual([...builds].sort((a, b) => b - a));
-    expect(getReleaseState()).toEqual(deriveReleaseState(releases));
+    expect(getReleaseState()).toEqual(deriveReleaseState(expected));
   });
 
   it('sorts by build, newest first, whatever the file order or dates', () => {
