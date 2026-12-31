@@ -1,6 +1,6 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { describe, expect, it } from 'vitest';
-import sample from '../data/releases.json';
+import sample from './__fixtures__/releases-sample.json';
 import released from './__fixtures__/releases-released.json';
 import { appcastReleases, escapeXml, renderAppcast, rfc2822, SPARKLE_NS } from './appcast';
 import { loadReleases, upsertRelease, type Release } from './releases';
