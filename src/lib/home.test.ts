@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import sample from '../data/releases.json';
+import sample from './__fixtures__/releases-sample.json';
 import comingSoon from './__fixtures__/releases-coming-soon.json';
 import released from './__fixtures__/releases-released.json';
 import { downloadCta, jsonLdScript, softwareApplicationJsonLd, type HomeOptions } from './home';
